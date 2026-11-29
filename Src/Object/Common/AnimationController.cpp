@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "../../Manager/Common/SceneManager.h"
 #include "AnimationController.h"
 
@@ -7,7 +7,7 @@ AnimationController::AnimationController(int modelId)
 	, playType_(-1)
 	, playAnim_()
 	, isLoop_(true)
-	, SpecificLoop_(false)
+	, specificLoop_(false)
 	, isReversing_(false)
 	, isStop_(false)
 	, spStart_(0.0f)
@@ -17,7 +17,7 @@ AnimationController::AnimationController(int modelId)
 
 void AnimationController::Add(int type, float speed, const std::wstring path)
 {
-	// ŠO•”FBX‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğ’Ç‰Á‚·‚é
+	// å¤–éƒ¨FBXã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’è¿½åŠ ã™ã‚‹
 	Animation animation;
 	animation.model = MV1LoadModel(path.c_str());
 	animation.animIndex = -1;
@@ -27,7 +27,7 @@ void AnimationController::Add(int type, float speed, const std::wstring path)
 
 void AnimationController::Add(int type, float speed, int handleId)
 {
-	// ƒnƒ“ƒhƒ‹ID‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğ’Ç‰Á‚·‚é
+	// ãƒãƒ³ãƒ‰ãƒ«IDã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’è¿½åŠ ã™ã‚‹
 	Animation animation;
 	animation.model = handleId;
 	animation.animIndex = -1;
@@ -37,7 +37,7 @@ void AnimationController::Add(int type, float speed, int handleId)
 
 void AnimationController::AddInFbx(int type, float speed, int animIndex)
 {
-	// “¯‚¶FBX“à‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ğ€”õ
+	// åŒã˜FBXå†…ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æº–å‚™
 	Animation animation;
 	animation.model = -1;
 	animation.animIndex = animIndex;
@@ -47,56 +47,56 @@ void AnimationController::AddInFbx(int type, float speed, int animIndex)
 
 void AnimationController::Play(int type, bool isLoop)
 {
-	// w’è‚³‚ê‚½ƒAƒjƒ[ƒVƒ‡ƒ“‚ª‘¶İ‚µ‚È‚¢ê‡‚Íˆ—‚µ‚È‚¢
+	// æŒ‡å®šã•ã‚ŒãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒå­˜åœ¨ã—ãªã„å ´åˆã¯å‡¦ç†ã—ãªã„
 	if (playType_ == type)
 	{
-		// “¯‚¶ƒAƒjƒ[ƒVƒ‡ƒ“‚¾‚Á‚½‚çÄ¶‚ğŒp‘±‚·‚é
+		// åŒã˜ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã ã£ãŸã‚‰å†ç”Ÿã‚’ç¶™ç¶šã™ã‚‹
 		return;
 	}
 
 	if (playType_ != -1)
 	{
-		// ƒ‚ƒfƒ‹‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğŠO‚·
+		// ãƒ¢ãƒ‡ãƒ«ã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å¤–ã™
 		MV1DetachAnim(modelId_, playAnim_.attachNo);
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“í•Ê‚ğ•ÏX
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç¨®åˆ¥ã‚’å¤‰æ›´
 	playType_ = type;
 	playAnim_ = animations_[type];
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	playAnim_.step = 0.0f;
 
-	// ƒ‚ƒfƒ‹‚ÉƒAƒjƒ[ƒVƒ‡ƒ“‚ğ•t‚¯‚é
+	// ãƒ¢ãƒ‡ãƒ«ã«ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ä»˜ã‘ã‚‹
 	if (playAnim_.model == -1)
 	{
-		// ƒ‚ƒfƒ‹‚Æ“¯‚¶ƒtƒ@ƒCƒ‹‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğƒAƒ^ƒbƒ`‚·‚é
+		// ãƒ¢ãƒ‡ãƒ«ã¨åŒã˜ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ã‚¢ã‚¿ãƒƒãƒã™ã‚‹
 		playAnim_.attachNo = MV1AttachAnim(modelId_, playAnim_.animIndex);
 	}
 	else
 	{
-		// •Ê‚Ìƒ‚ƒfƒ‹ƒtƒ@ƒCƒ‹‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“‚ğƒAƒ^ƒbƒ`‚·‚é
-		// DxModelViewer‚ğŠm”F‚·‚é‚±‚Æ(‘å‘Ì0‚©1)
+		// åˆ¥ã®ãƒ¢ãƒ‡ãƒ«ãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ã‚¢ã‚¿ãƒƒãƒã™ã‚‹
+		// DxModelViewerã‚’ç¢ºèªã™ã‚‹ã“ã¨(å¤§ä½“0ã‹1)
 		int animIdx = 0;
 		playAnim_.attachNo = MV1AttachAnim(modelId_, animIdx, playAnim_.model);
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‘ŠÔ‚Ìæ“¾
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç·æ™‚é–“ã®å–å¾—
 	playAnim_.totalTime = MV1GetAttachAnimTotalTime(modelId_, playAnim_.attachNo);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ‹[ƒv
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ«ãƒ¼ãƒ—
 	isLoop_ = isLoop;
 }
 
 void AnimationController::Update(void)
 {
 	if (isStop_)return;
-	// Œo‰ßŠÔ‚Ìæ“¾
+	// çµŒéæ™‚é–“ã®å–å¾—
 	float deltaTime = SceneManager::GetInstance().GetDeltaTime();
 
-	if (SpecificLoop_)
+	if (specificLoop_)
 	{
-		// ”½“]‚Ì”»’è
+		// åè»¢ã®åˆ¤å®š
 		if (playAnim_.step >= spEnd_)
 		{
 			playAnim_.step = spEnd_;
@@ -108,7 +108,7 @@ void AnimationController::Update(void)
 			isReversing_ = false;
 		}
 
-		// Œ»İ‚Ì•ûŒü‚ÉŠî‚Ã‚¢‚ÄƒXƒeƒbƒv‚ği‚ß‚é/–ß‚·
+		// ç¾åœ¨ã®æ–¹å‘ã«åŸºã¥ã„ã¦ã‚¹ãƒ†ãƒƒãƒ—ã‚’é€²ã‚ã‚‹/æˆ»ã™
 		if (isReversing_)
 		{
 			playAnim_.step -= (deltaTime * playAnim_.speed);
@@ -120,38 +120,38 @@ void AnimationController::Update(void)
 	}
 	else {
 
-		// Ä¶
+		// å†ç”Ÿ
 		playAnim_.step += (deltaTime * playAnim_.speed);
 
-		// ƒAƒjƒ[ƒVƒ‡ƒ“‚ªI—¹‚µ‚½‚ç
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒçµ‚äº†ã—ãŸã‚‰
 		if (playAnim_.step > playAnim_.totalTime)
 		{
 			if (isLoop_)
 			{
-				// ƒ‹[ƒvÄ¶
+				// ãƒ«ãƒ¼ãƒ—å†ç”Ÿ
 				playAnim_.step = 0.0f;
 			}
 			else
 			{
-				// ƒ‹[ƒv‚µ‚È‚¢
+				// ãƒ«ãƒ¼ãƒ—ã—ãªã„
 				playAnim_.step = playAnim_.totalTime;
 			}
 		}
 	}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“İ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¨­å®š
 	MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
 }
 
 void AnimationController::Release(void)
 {
-	// ‰Â•Ï’·”z—ñ‚ğƒNƒŠƒA‚·‚é
+	// å¯å¤‰é•·é…åˆ—ã‚’ã‚¯ãƒªã‚¢ã™ã‚‹
 	animations_.clear();
 }
 
 int AnimationController::GetPlayType(int type) const
 {
-	// w’è‚³‚ê‚½ƒAƒjƒ[ƒVƒ‡ƒ“‚ª‘¶İ‚µ‚È‚¢ê‡‚Íˆ—‚µ‚È‚¢
+	// æŒ‡å®šã•ã‚ŒãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒå­˜åœ¨ã—ãªã„å ´åˆã¯å‡¦ç†ã—ãªã„
 	auto it = animations_.find(type);
 	if (it == animations_.end()) {
 		return -1;
@@ -160,29 +160,29 @@ int AnimationController::GetPlayType(int type) const
 	return playType_;
 }
 
-bool AnimationController::IsEnd(void) const
+bool AnimationController::GetIsEnd(void) const
 {
 	bool ret = false;
 
 	if (isLoop_)
 	{
-		// ƒ‹[ƒvİ’è‚³‚ê‚Ä‚¢‚é‚È‚çA
-		// –³ğŒ‚ÅI—¹‚µ‚È‚¢‚ğ•Ô‚·
+		// ãƒ«ãƒ¼ãƒ—è¨­å®šã•ã‚Œã¦ã„ã‚‹ãªã‚‰ã€
+		// ç„¡æ¡ä»¶ã§çµ‚äº†ã—ãªã„ã‚’è¿”ã™
 		return ret;
 	}
 
 	if (playAnim_.step >= playAnim_.totalTime)
 	{
-		// Ä¶ŠÔ‚ğ‰ß‚¬‚½‚çtrue
+		// å†ç”Ÿæ™‚é–“ã‚’éããŸã‚‰true
 		return true;
 	}
 
 	return ret;
 }
 
-bool AnimationController::IsEnd(int type) const
+bool AnimationController::GetIsEnd(int type) const
 {
-	// w’èƒAƒjƒ[ƒVƒ‡ƒ“‚ª–¢“o˜^‚È‚çI—¹‚µ‚Ä‚¢‚È‚¢ˆµ‚¢‚Æ‚·‚é
+	// æŒ‡å®šã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒæœªç™»éŒ²ãªã‚‰çµ‚äº†ã—ã¦ã„ãªã„æ‰±ã„ã¨ã™ã‚‹
 	auto it = animations_.find(type);
 	if (it == animations_.end()) {
 		return false;
@@ -192,14 +192,14 @@ bool AnimationController::IsEnd(int type) const
 
 	if (isLoop_)
 	{
-		// ƒ‹[ƒvİ’è‚³‚ê‚Ä‚¢‚é‚È‚çA
-		// –³ğŒ‚ÅI—¹‚µ‚È‚¢‚ğ•Ô‚·
+		// ãƒ«ãƒ¼ãƒ—è¨­å®šã•ã‚Œã¦ã„ã‚‹ãªã‚‰ã€
+		// ç„¡æ¡ä»¶ã§çµ‚äº†ã—ãªã„ã‚’è¿”ã™
 		return ret;
 	}
 
 	if (playAnim_.step >= playAnim_.totalTime)
 	{
-		// Ä¶ŠÔ‚ğ‰ß‚¬‚½‚çtrue
+		// å†ç”Ÿæ™‚é–“ã‚’éããŸã‚‰true
 		return true;
 	}
 
@@ -209,7 +209,7 @@ bool AnimationController::IsEnd(int type) const
 
 const AnimationController::Animation& AnimationController::GetPlayAnim(int type) const
 {
-	// w’è‚³‚ê‚½ƒAƒjƒ[ƒVƒ‡ƒ“‚ª‘¶İ‚µ‚È‚¢ê‡‚Íˆ—‚µ‚È‚¢
+	// æŒ‡å®šã•ã‚ŒãŸã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãŒå­˜åœ¨ã—ãªã„å ´åˆã¯å‡¦ç†ã—ãªã„
 	auto it = animations_.find(type);
 	if (it == animations_.end()) {
 		static const Animation emptyAnim;
@@ -220,20 +220,20 @@ const AnimationController::Animation& AnimationController::GetPlayAnim(int type)
 
 void AnimationController::SetSpecificTime(float start, float end, bool SpecificLoop)
 {
-	// “Á’è‚ÌŠÔ‚ğƒ‹[ƒv‚·‚éƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	// ç‰¹å®šã®æ™‚é–“ã‚’ãƒ«ãƒ¼ãƒ—ã™ã‚‹ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿ
 	spStart_ = start;
 	spEnd_ = end;
-	SpecificLoop_ = SpecificLoop;
+	specificLoop_ = SpecificLoop;
 }
 
 void AnimationController::Add(int type, float speed, Animation& animation)
 {
-	// ƒAƒjƒ[ƒVƒ‡ƒ“’Ç‰Á‚Ì‹¤’Êˆ—
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¿½åŠ ã®å…±é€šå‡¦ç†
 	animation.speed = speed;
 
 	if (animations_.count(type) == 0)
 	{
-		// ’Ç‰Á
+		// è¿½åŠ 
 		animations_.emplace(type, animation);
 	}
 }

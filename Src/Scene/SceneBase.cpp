@@ -5,7 +5,7 @@
 
 SceneBase::SceneBase(void) 
 	: resMng_(ResourceManager::GetInstance())
-	, sceMng_(SceneManager::GetInstance())
-	, sonMng_(SoundManager::GetInstance())
+	, scnMng_(SceneManager::GetInstance())
+	, sndMng_(SoundManager::GetInstance())
 {
 }

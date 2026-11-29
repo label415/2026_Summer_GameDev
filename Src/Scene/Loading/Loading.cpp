@@ -1,22 +1,52 @@
-#include <string>
+ï»¿#include <string>
 #include <DxLib.h>
 #include "../../Manager/Common/ResourceManager.h"
+#include "../../UI/FontUI.h"
 #include "../../Application.h"
 #include "Loading.h"
 
 Loading::Loading(void)
 	: loadTimer_(0)
 	, isLoading_(false)
+	, fontUI_(nullptr)
 {
+}
+
+Loading::~Loading(void) = default;
+
+void Loading::Load(void)
+{
+	// æç”»ä½ç½®ã‚’è¨ˆç®—ã—ã¦FontUIã‚’ç”Ÿæˆ
+	const Vector2F pos = {
+		Application::SCREEN_SIZE.x - FONT_ADJUST.x,
+		Application::SCREEN_SIZE.y - FONT_ADJUST.y
+	};
+
+	fontUI_ = std::make_unique<FontUI>(
+		LOADING_TEXT,
+		pos,
+		FONT_SIZE,
+		FONT_THICKNESS,
+		FONT_COLOR);
 }
 
 void Loading::Update(void)
 {
-	if (!isLoading_) return;
+	if (!isLoading_)return;
 
 	loadTimer_++;
 
-	// “Ç’†‚Ì‚à‚Ì‚ª‚È‚­‚È‚Á‚½‚ç or Å’áƒ[ƒhŠÔŒo‰ß
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ã®ãƒ‰ãƒƒãƒˆã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æ›´æ–°
+	if (fontUI_)
+	{
+		int dotCount = (loadTimer_ / DOT_ANIM_INTERVAL) % DOT_ANIM_CYCLE;
+		std::wstring text =
+			std::wstring(LOADING_TEXT) + std::wstring(dotCount, L'.');
+		fontUI_->SetText(text);
+		fontUI_->Update();
+	}
+
+	// èª­è¾¼ä¸­ã®ã‚‚ã®ãŒãªããªã£ãŸã‚‰ or æœ€ä½ãƒ­ãƒ¼ãƒ‰æ™‚é–“çµŒé
 	if (GetASyncLoadNum() == 0 && loadTimer_ >= MIN_LOAD_TIME)
 	{
 		loadTimer_ = 0;
@@ -26,38 +56,33 @@ void Loading::Update(void)
 
 void Loading::Draw(void)
 {
-	if (!isLoading_) return;
+	if (!isLoading_)return;
 
-	// ƒ[ƒh’†‚ÌƒhƒbƒgƒAƒjƒ[ƒVƒ‡ƒ“‚ğì¬
-	int dotCount = (loadTimer_ / DOT_ANIM_INTERVAL) % DOT_ANIM_CYCLE;
-	std::wstring text = 
-		std::wstring(LOADING_TEXT) + std::wstring(dotCount, L'.');
+	// ãƒ­ãƒ¼ãƒ‰ä¸­ã®æ–‡å­—åˆ—ã‚’æç”»
+	if (fontUI_)
+	{
+		fontUI_->Draw();
+	}
+}
 
-	// •`‰æˆÊ’u‚ğŒvZ
-	const Vector2F pos = {
-		Application::SCREEN_SIZE.x - FONT_ADJUST.x,
-		Application::SCREEN_SIZE.y - FONT_ADJUST.y
-	};
-
-	// ƒ[ƒh’†‚Ì•¶š—ñ‚ğ•`‰æ
-	DrawStringFToHandle(
-		pos.x, pos.y,
-		text.c_str(),
-		FONT_COLOR,
-		ResourceManager::GetInstance().LoadFont(
-			ResourceManager::SRC::FONT, FONT_SIZE, FONT_THICKNESS));
+void Loading::Release(void)
+{
+	if (fontUI_)
+	{
+		fontUI_->Release();
+	}
 }
 
 void Loading::StartAsyncLoad(void)
 {
 	isLoading_ = true;
 
-	// ”ñ“¯Šú“Ç‚İ‚İŠJn
+	// éåŒæœŸèª­ã¿è¾¼ã¿é–‹å§‹
 	SetUseASyncLoadFlag(true);
 }
 
 void Loading::EndAsyncLoad(void)
 {
-	// ”ñ“¯Šú“Ç‚İ‚İI—¹
+	// éåŒæœŸèª­ã¿è¾¼ã¿çµ‚äº†
 	SetUseASyncLoadFlag(false);
 }

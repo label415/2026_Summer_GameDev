@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "../Application.h"
 #include "../Template/Vector2Template.h"
 #include "SceneBase.h"
@@ -12,7 +12,7 @@ class EnemyBase;
 class ColliderCapsule;
 class ShadowMap;
 class CollisionManager;
-class UiManager;
+class UIManager;
 class ActorBase;
 class CharacterBase;
 
@@ -24,7 +24,7 @@ public:
 	GameScene(void);
 
 	// デストラクタ
-	~GameScene(void) override = default;
+	~GameScene(void)override = default;
 
 	// 読み込み
 	void Load(void)override;
@@ -33,16 +33,16 @@ public:
 	void LoadEnd(void)override;
 
 	// 更新
-	void Update(void) override;
+	void Update(void)override;
 
 	// 描画
-	void Draw(void) override;
+	void Draw(void)override;
 
 	// オブジェクト描画
 	void ObjectDraw(void);
 
 	// 解放
-	void Release(void) override;
+	void Release(void)override;
 
 private:
 
@@ -67,6 +67,11 @@ private:
 
 	// UI識別ID
 	static constexpr int UI_ID_RESULT = 0;
+	static constexpr int UI_ID_LOCKON = 1;
+
+	// ロックオンUIの中心位置（UV基準）・サイズ
+	static constexpr Vector2F LOCKON_UI_CENTER = { 0.5f, 0.5f };
+	static constexpr float LOCKON_UI_SIZE = 50.0f;
 
 	// プレイヤー用UI配置・スケール定数
 	static constexpr float PLAYER_UI_HP_POS_X_DIV = 4.0f;
@@ -101,7 +106,7 @@ private:
 	std::shared_ptr<Player> player_;
 
 	// エネミー
-	std::shared_ptr<EnemyManager> enemys_;
+	std::shared_ptr<EnemyManager> enemies_;
 
 	// カメラ
 	std::shared_ptr<Camera> camera_;
@@ -110,7 +115,7 @@ private:
 	std::unique_ptr<CollisionManager> collisionManager_;
 
 	// UI管理
-	std::unique_ptr<UiManager> uiManager_;
+	std::unique_ptr<UIManager> uiManager_;
 
 	// UI一括登録
 	void RegisterGameUIs(void);
@@ -121,7 +126,7 @@ private:
 	// シーン変更
 	void UpdateResult(void);
 
-	//UI描画
+	// UI描画
 	void DrawUI(void);
 
 	// コライダー登録

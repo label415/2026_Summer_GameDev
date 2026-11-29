@@ -1,67 +1,65 @@
-#pragma once
+ï»¿#pragma once
 #include <functional>
 #include <memory>
-#include <string>
 #include "ImgUI.h"
+
+class FontUI;
 
 class UIRecovery : public ImgUI
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	UIRecovery(int initCnt = 0);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~UIRecovery(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~UIRecovery(void)override;
 
-	// XV
-	void Update(void) override;
+	// æ›´æ–°
+	void Update(void)override;
 
-	// •`‰æ
-	void Draw(void) override;
+	// æç”»
+	void Draw(void)override;
 
-	// ‰ğ•ú
-	void Release(void) override;
+	// è§£æ”¾
+	void Release(void)override;
 
-	// ƒ‚ƒfƒ‹‘¤‚ÌŒÂ”æ“¾ŠÖ”‚ğƒoƒCƒ“ƒh‚·‚é
+	// ãƒ¢ãƒ‡ãƒ«å´ã®å€‹æ•°å–å¾—é–¢æ•°ã‚’ãƒã‚¤ãƒ³ãƒ‰ã™ã‚‹
 	void BindBottleCnt(std::function<int(void)> countGetter);
 
-	// •\¦—p‚Ì‰ñ•œ•rŒÂ”‚ğİ’è‚·‚éi•\¦ê—pj
+	// è¡¨ç¤ºç”¨ã®å›å¾©ç“¶å€‹æ•°ã‚’è¨­å®šã™ã‚‹ï¼ˆè¡¨ç¤ºå°‚ç”¨ï¼‰
 	void SetBottleCnt(int cnt);
 
 private:
 
-	// ƒAƒCƒeƒ€ƒ{ƒbƒNƒX‚Ì‘å‚«‚³
+	// ã‚¢ã‚¤ãƒ†ãƒ ãƒœãƒƒã‚¯ã‚¹ã®å¤§ãã•
 	static constexpr Vector2F BOX_SIZE = { 0.8f, 0.8f };
 
-	// ‰ñ•œ•r‚Ì‘å‚«‚³
+	// å›å¾©ç“¶ã®å¤§ãã•
 	static constexpr Vector2F BOTTLE_SIZE = { 0.4f, 0.4f };
 
-	// UI‚ÌÀ•W’²®’l
+	// UIã®åº§æ¨™èª¿æ•´å€¤
 	static constexpr Vector2F UI_POS_ADJ = { 8.0f, 1.5f };
 
-	// ƒtƒHƒ“ƒgÀ•W’²®’l
+	// ãƒ•ã‚©ãƒ³ãƒˆåº§æ¨™èª¿æ•´å€¤
 	static constexpr Vector2F FONT_POS_ADJ = { 6.5f, 1.5f };
 
-	// ƒtƒHƒ“ƒg‚ÌF
+	// ãƒ•ã‚©ãƒ³ãƒˆã®è‰²
 	static constexpr int FONT_COLOR = 0xffffff;
 
-	// ƒtƒHƒ“ƒgƒTƒCƒY
+	// ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚º
 	static constexpr int FONT_SIZE = 50;
 
-	// •\¦’†‚Ì‰ñ•œ•rŒÂ”
+	// è¡¨ç¤ºä¸­ã®å›å¾©ç“¶å€‹æ•°
 	int displayCount_;
 
-	// ‰ñ•œ•r‚Ì”‚ğ•\¦‚·‚é•¶š—ñ
-	std::wstring cntfont_;
-
-	// ‰ñ•œ•r—p‰æ‘œUI
+	// å›å¾©ç“¶ç”¨ç”»åƒUI
 	std::unique_ptr<ImgUI> bottleImg_;
 
-	// ‰ñ•œ•rƒJƒEƒ“ƒg—pƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹
-	int font_;
+	// å›å¾©ç“¶ã‚«ã‚¦ãƒ³ãƒˆç”¨ãƒ•ã‚©ãƒ³ãƒˆUI
+	std::unique_ptr<FontUI> countFont_;
 
-	// ƒ‚ƒfƒ‹QÆ—pƒR[ƒ‹ƒoƒbƒN
+	// ãƒ¢ãƒ‡ãƒ«å‚ç…§ç”¨ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	std::function<int(void)> countGetter_;
 
 };

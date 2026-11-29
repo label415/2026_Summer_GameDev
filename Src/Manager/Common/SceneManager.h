@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <chrono>
 #include <vector>
 #include <memory>
@@ -18,7 +18,7 @@ class SceneManager : public Singleton<SceneManager>
 
 public:
 
-	// ƒV[ƒ“–¼
+	// ã‚·ãƒ¼ãƒ³å
 	enum class SCENE_ID
 	{
 		NONE,
@@ -27,105 +27,105 @@ public:
 		PAUSE,
 	};
 
-	// ”wŒiF
+	// èƒŒæ™¯è‰²
 	static constexpr int BACKGROUND_COLOR_R = 0;
 	static constexpr int BACKGROUND_COLOR_G = 0;
 	static constexpr int BACKGROUND_COLOR_B = 0;
 
-	// ƒfƒBƒŒƒNƒVƒ‡ƒiƒ‹ƒ‰ƒCƒg‚Ì•ûŒü
+	// ãƒ‡ã‚£ãƒ¬ã‚¯ã‚·ãƒ§ãƒŠãƒ«ãƒ©ã‚¤ãƒˆã®æ–¹å‘
 	static constexpr VECTOR LIGHT_DIRECTION = { -0.5f, -1.0f, -0.5f };
-	// ƒ‰ƒCƒg‚ÌƒfƒBƒtƒ…[ƒYƒJƒ‰[’l
+	// ãƒ©ã‚¤ãƒˆã®ãƒ‡ã‚£ãƒ•ãƒ¥ãƒ¼ã‚ºã‚«ãƒ©ãƒ¼å€¤
 	static constexpr COLOR_F LIGHT_DIFF_COLOR = { 1.0f, 1.0f, 0.95f, 1.0f };
-	// ƒ‰ƒCƒg‚ÌƒAƒ“ƒrƒGƒ“ƒgƒJƒ‰[’l
+	// ãƒ©ã‚¤ãƒˆã®ã‚¢ãƒ³ãƒ“ã‚¨ãƒ³ãƒˆã‚«ãƒ©ãƒ¼å€¤
 	static constexpr COLOR_F LIGHT_AMB_COLOR = { 0.4f, 0.4f, 0.45f, 1.0f };
 
-	// ƒtƒHƒOƒJƒ‰[’l
+	// ãƒ•ã‚©ã‚°ã‚«ãƒ©ãƒ¼å€¤
 	static constexpr int FOG_COLOR_R = 5;
 	static constexpr int FOG_COLOR_G = 5;
 	static constexpr int FOG_COLOR_B = 5;
-	// ƒtƒHƒO•\¦”ÍˆÍ
+	// ãƒ•ã‚©ã‚°è¡¨ç¤ºç¯„å›²
 	static constexpr float FOG_START = 10000.0f;
 	static constexpr float FOG_END = 20000.0f;
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	void Init(void);
 
-	// 3D‚Ì‰Šú‰»
+	// 3Dã®åˆæœŸåŒ–
 	void Init3D(void);
 
-	// XV
+	// æ›´æ–°
 	void Update(void);
 
-	// •`‰æ
+	// æç”»
 	void Draw(void);
 
-	// ƒŠƒ\[ƒX‚Ì”jŠü
+	// ãƒªã‚½ãƒ¼ã‚¹ã®ç ´æ£„
 	void Release(void);
 
-	// ƒV[ƒ“‘JˆÚ(—v‹‚Ì‚İó‚¯•t‚¯AUpdate‚ÌÅŒã‚ÉÀs‚·‚é)
+	// ã‚·ãƒ¼ãƒ³é·ç§»(è¦æ±‚ã®ã¿å—ã‘ä»˜ã‘ã€Updateã®æœ€å¾Œã«å®Ÿè¡Œã™ã‚‹)
 	void ChangeScene(SCENE_ID sceneId);
 
-	// ƒV[ƒ“’Ç‰Á
+	// ã‚·ãƒ¼ãƒ³è¿½åŠ 
 	void PushScene(SCENE_ID sceneId);
 
-	// ƒV[ƒ“‰ğ•ú(—v‹‚Ì‚İó‚¯•t‚¯AUpdate‚ÌÅŒã‚ÉÀs‚·‚é)
+	// ã‚·ãƒ¼ãƒ³è§£æ”¾(è¦æ±‚ã®ã¿å—ã‘ä»˜ã‘ã€Updateã®æœ€å¾Œã«å®Ÿè¡Œã™ã‚‹)
 	void PopScene(void);
 
-	// ƒfƒ‹ƒ^ƒ^ƒCƒ€‚Ìæ“¾
+	// ãƒ‡ãƒ«ã‚¿ã‚¿ã‚¤ãƒ ã®å–å¾—
 	float GetDeltaTime(void) const { return FIXED_DELTA_TIME; }
 
-	// ƒJƒƒ‰‚Ìæ“¾
+	// ã‚«ãƒ¡ãƒ©ã®å–å¾—
 	std::shared_ptr<Camera> GetCamera(void) const { return camera_; }
 
-	//Œ»İ‚ÌƒV[ƒ“ID
-	const SCENE_ID GetSceneID(void)const { return sceneId_; }
+	// ç¾åœ¨ã®ã‚·ãƒ¼ãƒ³ID
+	SCENE_ID GetSceneID(void) const { return sceneId_; }
 
 private:
 
-	// ŒÅ’èƒtƒŒ[ƒ€ƒŒ[ƒg‚ÆŒÅ’èƒfƒ‹ƒ^ƒ^ƒCƒ€
+	// å›ºå®šãƒ•ãƒ¬ãƒ¼ãƒ ãƒ¬ãƒ¼ãƒˆã¨å›ºå®šãƒ‡ãƒ«ã‚¿ã‚¿ã‚¤ãƒ 
 	static constexpr float FIXED_FPS = 60.0f;
 	static constexpr float FIXED_DELTA_TIME = 1.0f / FIXED_FPS;
 
-	// Œ»İ‚ÌƒV[ƒ“ID
+	// ç¾åœ¨ã®ã‚·ãƒ¼ãƒ³ID
 	SCENE_ID sceneId_;
 
-	// Ÿ‚É‘JˆÚ‚·‚éƒV[ƒ“ID
+	// æ¬¡ã«é·ç§»ã™ã‚‹ã‚·ãƒ¼ãƒ³ID
 	SCENE_ID nextSceneId_;
 
-	// ŠeíƒV[ƒ“
+	// å„ç¨®ã‚·ãƒ¼ãƒ³
 	std::vector<std::unique_ptr<SceneBase>> scenes_;
 
-	// ƒJƒƒ‰
+	// ã‚«ãƒ¡ãƒ©
 	std::shared_ptr<Camera> camera_;
 
-	// ƒ[ƒh‰æ–Ê
+	// ãƒ­ãƒ¼ãƒ‰ç”»é¢
 	std::unique_ptr<Loading> load_;
 
-	// ƒfƒ‹ƒ^ƒ^ƒCƒ€
+	// ãƒ‡ãƒ«ã‚¿ã‚¿ã‚¤ãƒ 
 	std::chrono::system_clock::time_point preTime_;
 
-	// ƒtƒŒ[ƒ€ŠÔ‚ÌŒo‰ßŠÔ
+	// ãƒ•ãƒ¬ãƒ¼ãƒ é–“ã®çµŒéæ™‚é–“
 	float deltaTime_;
 
-	// ƒfƒtƒHƒ‹ƒgƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ğprivate‚É‚µ‚ÄAŠO•”‚©‚ç¶¬‚Å‚«‚È‚¢—l‚É‚·‚é
+	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚’privateã«ã—ã¦ã€å¤–éƒ¨ã‹ã‚‰ç”Ÿæˆã§ããªã„æ§˜ã«ã™ã‚‹
 	SceneManager(void);
 
-	// ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	SceneManager(const SceneManager& instance) = default;
+	// ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	SceneManager(const SceneManager& instance) = delete;
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~SceneManager(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~SceneManager(void)override = default;
 
-	// w’è‚³‚ê‚½ƒV[ƒ“ID‚ÌƒCƒ“ƒXƒ^ƒ“ƒX‚ğ¶¬‚·‚é
+	// æŒ‡å®šã•ã‚ŒãŸã‚·ãƒ¼ãƒ³IDã®ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ç”Ÿæˆã™ã‚‹
 	std::unique_ptr<SceneBase> CreateScene(SCENE_ID sceneId);
 
-	// ƒV[ƒ“‘JˆÚ‚ÌÀs
+	// ã‚·ãƒ¼ãƒ³é·ç§»ã®å®Ÿè¡Œ
 	void DoChangeScene(void);
 
-	// Ï‚Ü‚ê‚Ä‚¢‚é‘SƒV[ƒ“‚Ì‰ğ•ú
+	// ç©ã¾ã‚Œã¦ã„ã‚‹å…¨ã‚·ãƒ¼ãƒ³ã®è§£æ”¾
 	void ReleaseAllScenes(void);
 
-	// ƒŠƒ\[ƒX‰ğ•ú
+	// ãƒªã‚½ãƒ¼ã‚¹è§£æ”¾
 	void ResetSceneResources(void);
 
 };

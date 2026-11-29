@@ -1,9 +1,11 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "../Manager/Common/ResourceManager.h"
 #include "../Manager/Common/SoundManager.h"
-#include "../Manager/Game/UiManager.h"
+#include "../Manager/Game/UIManager.h"
+#include "../Object/Common/Collider2D/ColliderBox2D.h"
+#include "../UI/FontUI.h"
 #include "../UI/ImgUI.h"
 #include "../Utility/AsoUtility.h"
 #include "TitleScene.h"
@@ -12,30 +14,33 @@ TitleScene::TitleScene(void)
 	: SceneBase()
 	, uiManager_(nullptr)
 	, selectIndex_(0)
-	, isHovered(true)
+	, isHovered_(true)
 	, isStickInput_(false)
-	, titleFont_(-1)
 {
 }
 
 void TitleScene::Load(void)
 {
-	// UIŠÇ—‚Ì¶¬
-	uiManager_ = std::make_unique<UiManager>();
+	// ç”»åƒãƒ»ãƒ•ã‚©ãƒ³ãƒˆãƒªã‚½ãƒ¼ã‚¹ã®éåŒæœŸèª­ã¿è¾¼ã¿ã‚’è¦æ±‚
+	resMng_.Load(ResourceManager::SRC::IMG_TITLE);
+	resMng_.Load(ResourceManager::SRC::UI_SELECTION_CURSOR);
+	resMng_.Load(ResourceManager::SRC::FONT);
+}
 
-	// ‰æ‘œ‚Ìƒ[ƒh‚ÆImgUI“o˜^
+void TitleScene::LoadEnd(void)
+{
+	// UIç®¡ç†ã®ç”Ÿæˆ
+	uiManager_ = std::make_unique<UIManager>();
+
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ç”»åƒãƒãƒ³ãƒ‰ãƒ«å–å¾—ã¨UIç™»éŒ²
 	int titleHandle = resMng_.Load(ResourceManager::SRC::IMG_TITLE).handleId_;
 	int selectHandle = resMng_.Load(ResourceManager::SRC::UI_SELECTION_CURSOR).handleId_;
 	constexpr Vector2F halfScreen = Application::HALF_SCREEN_SIZE;
 
-	uiManager_->Add(
-		static_cast<int>(UI_ID::TITLE_LOGO),
-		std::make_unique<ImgUI>(
-			titleHandle,
-			Vector2F(
-				halfScreen.x,
-				halfScreen.y - TITLE_IMG_ADJUST_Y),
-			TITLE_IMG_SIZE));
+	// ã‚¿ã‚¤ãƒˆãƒ«ãƒ­ã‚´
+	uiManager_->Add(static_cast<int>(UI_ID::TITLE_LOGO),
+		std::make_unique<ImgUI>(titleHandle, Vector2F(halfScreen.x,
+			halfScreen.y - TITLE_IMG_ADJUST_Y), TITLE_IMG_SIZE));
 
 	uiManager_->Add(
 		static_cast<int>(UI_ID::CURSOR),
@@ -44,54 +49,63 @@ void TitleScene::Load(void)
 			Vector2F(halfScreen.x, 0.0f),
 			SELECT_IMG_SIZE));
 
-	// ƒtƒHƒ“ƒg‚Ìƒ[ƒh
-	titleFont_ = resMng_.LoadFont(ResourceManager::SRC::FONT, FONT_SIZE, FONT_THICKNESS);
-
-	// ŠeUIƒRƒ‰ƒCƒ_[¶¬
+	// ãƒ¡ãƒ‹ãƒ¥ãƒ¼æ–‡å­—åˆ—ã‚’FontUIã¨ã—ã¦ç™»éŒ²ã—ã€å½“ãŸã‚Šåˆ¤å®šã‚’ä»˜ä¸ã™ã‚‹
 	for (int i = 0; i < LIST_MAX; ++i)
 	{
-		uiBoxs_[i] = std::make_unique<ColliderBox2D>(
+		Vector2F fontPos = {
+			halfScreen.x,
+			(halfScreen.y + FONT_ADJUST.y) + (FONT_INTERVAL * i)
+		};
+		auto fontUI = std::make_unique<FontUI>(
+			titleList_[i],
+			fontPos,
+			FONT_SIZE,
+			FONT_THICKNESS,
+			FONT_COLOR,
+			FontUI::ALIGN::CENTER);
+
+		auto collider = std::make_unique<ColliderBox2D>(
 			ColliderBase2D::TAG::UI,
 			Vector2F(
-				Application::HALF_SCREEN_SIZE.x - BOX_ADJUST.x,
-				(Application::HALF_SCREEN_SIZE.y + BOX_ADJUST.y) + (BOX_Y_INTERVAL * i)),
+				halfScreen.x - BOX_ADJUST.x,
+				(halfScreen.y + BOX_ADJUST.y) + (BOX_Y_INTERVAL * i)),
 			BOX_SIZE);
-	}
-}
+		fontUI->SetCollider(std::move(collider));
 
-void TitleScene::LoadEnd(void)
-{
-	// BGMÄ¶
+		uiManager_->Add(GetMenuUIId(i), std::move(fontUI));
+	}
+
+	// BGMå†ç”Ÿ
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::BGM_TITLE, true);
 
-	// ƒ}ƒEƒXƒJ[ƒ\ƒ‹•\¦‚ğ—LŒø‰»
+	// ãƒã‚¦ã‚¹ã‚«ãƒ¼ã‚½ãƒ«è¡¨ç¤ºã‚’æœ‰åŠ¹åŒ–
 	InputManager::GetInstance().SetMouseFlag(true);
 }
 
 void TitleScene::Update(void)
 {
-	// “ü—ÍŠÇ—ƒCƒ“ƒXƒ^ƒ“ƒX‚ğæ“¾
+	// å…¥åŠ›ç®¡ç†ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’å–å¾—
 	auto& ins = InputManager::GetInstance();
 
-	// ƒ}ƒEƒX”»’è
+	// ãƒã‚¦ã‚¹åˆ¤å®š
 	Vector2F mPos = ins.GetMousePos();
 	for (int i = 0; i < LIST_MAX; ++i)
 	{
-		if (uiBoxs_[i] && uiBoxs_[i]->Contains(mPos))
+		if (uiManager_ && uiManager_->Contains(GetMenuUIId(i), mPos))
 		{
 			ins.SetMouseFlag(true);
 			selectIndex_ = i;
-			isHovered = true;
+			isHovered_ = true;
 			break;
 		}
 	}
 
-	// ƒpƒbƒh“ü—Í
+	// ãƒ‘ãƒƒãƒ‰å…¥åŠ›
 	auto pad = ins.GetJPadInputState(InputManager::JOYPAD_NO::PAD1);
 	float stickZ = ins.GetDirectionXZAKey(pad.AKeyLX, pad.AKeyLY).z;
 	int dirY = (stickZ > STICK_DEAD_ZONE) ? -1 : (stickZ < -STICK_DEAD_ZONE) ? 1 : 0;
 
-	// ƒXƒeƒBƒbƒN“ü—Í‚ª‚ ‚Á‚½ê‡A‘I‘ğƒCƒ“ƒfƒbƒNƒX‚ğXV
+	// ã‚¹ãƒ†ã‚£ãƒƒã‚¯å…¥åŠ›ãŒã‚ã£ãŸå ´åˆã€é¸æŠã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‚’æ›´æ–°
 	if (dirY != 0)
 	{
 		ins.SetMouseFlag(false);
@@ -99,7 +113,7 @@ void TitleScene::Update(void)
 		if (!isStickInput_)
 		{
 			selectIndex_ = (selectIndex_ + dirY + LIST_MAX) % LIST_MAX;
-			isStickInput_ = isHovered = true;
+			isStickInput_ = isHovered_ = true;
 		}
 	}
 	else
@@ -107,17 +121,17 @@ void TitleScene::Update(void)
 		isStickInput_ = false;
 	}
 
-	// ƒJ[ƒ\ƒ‹UI‚ÌÀ•WE•\¦ó‘ÔXV‚¨‚æ‚ÑUIˆêŠ‡XV
+	// ã‚«ãƒ¼ã‚½ãƒ«UIã®åº§æ¨™ãƒ»è¡¨ç¤ºçŠ¶æ…‹æ›´æ–°ãŠã‚ˆã³UIä¸€æ‹¬æ›´æ–°
 	if (uiManager_)
 	{
-		bool showCursor = (isHovered && uiBoxs_[selectIndex_]);
+		const auto* box = dynamic_cast<const ColliderBox2D*>(
+			uiManager_->GetCollider(GetMenuUIId(selectIndex_)));
+		bool showCursor = (isHovered_ && box != nullptr);
 		uiManager_->SetActive(static_cast<int>(UI_ID::CURSOR), showCursor);
 		if (showCursor)
 		{
 			float centerY =
-				uiBoxs_[selectIndex_]->Top()
-				+ (uiBoxs_[selectIndex_]->Bottom()
-					- uiBoxs_[selectIndex_]->Top()) * SELECT_IMG_ADJUST_Y;
+				box->Top() + (box->Bottom() - box->Top()) * SELECT_IMG_ADJUST_Y;
 			constexpr Vector2F halfScreen = Application::HALF_SCREEN_SIZE;
 			uiManager_->SetPos(
 				static_cast<int>(UI_ID::CURSOR),
@@ -126,19 +140,19 @@ void TitleScene::Update(void)
 		uiManager_->Update();
 	}
 
-	// ƒV[ƒ“‘JˆÚ
+	// ã‚·ãƒ¼ãƒ³é·ç§»
 	bool isDecide = ins.IsTrgMouseLeft()
 		|| ins.IsPadBtnNew(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN);
 
-	// Œˆ’è“ü—Í‚ª‚ ‚èA‚©‚Â‘I‘ğ’†‚ÌUI‚ª•\¦‚³‚ê‚Ä‚¢‚é
-	if (isDecide && isHovered)
+	// æ±ºå®šå…¥åŠ›ãŒã‚ã‚Šã€ã‹ã¤é¸æŠä¸­ã®UIãŒè¡¨ç¤ºã•ã‚Œã¦ã„ã‚‹æ™‚
+	if (isDecide && isHovered_)
 	{
-		// ‘I‘ğˆ‚É‰‚¶‚ÄƒV[ƒ“‘JˆÚ‚Ü‚½‚ÍƒAƒvƒŠI—¹
-		if (selectIndex_ == static_cast<int>(LIST::n‚ß‚é))
+		// é¸æŠè‚¢ã«å¿œã˜ã¦ã‚·ãƒ¼ãƒ³é·ç§»ã¾ãŸã¯ã‚¢ãƒ—ãƒªçµ‚äº†
+		if (selectIndex_ == static_cast<int>(LIST::START))
 		{
-			sceMng_.ChangeScene(SceneManager::SCENE_ID::GAME);
+			scnMng_.ChangeScene(SceneManager::SCENE_ID::GAME);
 		}
-		else if (selectIndex_ == static_cast<int>(LIST::ƒQ[ƒ€I—¹))
+		else if (selectIndex_ == static_cast<int>(LIST::QUIT))
 		{
 			Application::GetInstance().SetIsEnd();
 		}
@@ -147,38 +161,18 @@ void TitleScene::Update(void)
 
 void TitleScene::Draw(void)
 {
-	// “o˜^‚³‚ê‚½UIiƒ^ƒCƒgƒ‹ƒƒSEƒJ[ƒ\ƒ‹j‚ğˆêŠ‡•`‰æ
+	// ç™»éŒ²ã•ã‚ŒãŸUIã‚’ä¸€æ‹¬æç”»
 	if (uiManager_)
 	{
 		uiManager_->Draw();
-	}
-
-	// •¶š‚ÆƒRƒ‰ƒCƒ_[•`‰æ
-	for (int i = 0; i < LIST_MAX; ++i)
-	{
-		// •¶š•`‰æ
-		int strW = GetDrawStringWidthToHandle(titleList_[i].c_str(), -1, titleFont_);
-		Vector2F pos = {
-			(Application::SCREEN_SIZE.x - strW) / FONT_ADJUST.x,
-			(Application::HALF_SCREEN_SIZE.y + FONT_ADJUST.y) + (FONT_INTERVAL * i)
-		};
-
-		// •¶š•`‰æ
-		DrawFormatStringFToHandle(
-			pos.x, pos.y,
-			FONT_COLOR,
-			titleFont_,
-			titleList_[i].c_str());
-
 	}
 }
 
 void TitleScene::Release(void)
 {
-	// UIŠÇ—‚Ì‰ğ•ú‚ÆƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹QÆ‚ÌƒŠƒZƒbƒg
+	// UIç®¡ç†ã®è§£æ”¾
 	if (uiManager_)
 	{
 		uiManager_->Release();
 	}
-	titleFont_ = -1;
 }

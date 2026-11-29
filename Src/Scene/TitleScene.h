@@ -1,116 +1,114 @@
-#pragma once  
-#include "../Object/Common/Collider2D/ColliderBox2D.h" 
+ï»¿#pragma once  
 #include "../Application.h"
 #include "SceneBase.h"  
 
 class SkyDome;
-class UiManager;
+class UIManager;
 
 class TitleScene : public SceneBase
 {
 public:
 
-	// ‘I‘ğƒŠƒXƒg
+	// é¸æŠãƒªã‚¹ãƒˆ
 	enum class LIST
 	{
-		n‚ß‚é,
-		ƒQ[ƒ€I—¹,
+		START,
+		QUIT,
 		MAX
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^  
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿  
 	TitleScene(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^  
-	~TitleScene(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿  
+	~TitleScene(void)override = default;
 
-	// “Ç‚İ‚İ  
+	// èª­ã¿è¾¼ã¿  
 	void Load(void)override;
 
-	// “Ç‚İ‚İŒã‚Ì‰Šú‰»  
+	// èª­ã¿è¾¼ã¿å¾Œã®åˆæœŸåŒ–  
 	void LoadEnd(void)override;
 
-	// XV  
-	void Update(void) override;
+	// æ›´æ–°  
+	void Update(void)override;
 
-	// •`‰æ  
-	void Draw(void) override;
+	// æç”»  
+	void Draw(void)override;
 
-	// ‰ğ•ú  
-	void Release(void) override;
+	// è§£æ”¾  
+	void Release(void)override;
 
 private:
 
-	// ƒ^ƒCƒgƒ‹‰æ‘œƒTƒCƒY
+	// ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒã‚µã‚¤ã‚º
 	static constexpr Vector2F TITLE_IMG_SIZE = { 1.0f, 1.0f };
 
-	// ƒ^ƒCƒgƒ‹‰æ‘œYÀ•W’²®’l
+	// ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒYåº§æ¨™èª¿æ•´å€¤
 	static constexpr float TITLE_IMG_ADJUST_Y = 100.0f;
 
-	// ƒtƒHƒ“ƒgÀ•W’²®’l
+	// ãƒ•ã‚©ãƒ³ãƒˆåº§æ¨™èª¿æ•´å€¤
 	static constexpr Vector2F FONT_ADJUST = { 2.0f, 90.0f };
 
-	// ƒtƒHƒ“ƒg“¯m‚ÌYÀ•WŠÔŠu
+	// ãƒ•ã‚©ãƒ³ãƒˆåŒå£«ã®Yåº§æ¨™é–“éš”
 	static constexpr float FONT_INTERVAL = 70.0f;
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[À•W’²®’l
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼åº§æ¨™èª¿æ•´å€¤
 	static constexpr Vector2F BOX_ADJUST = { 150.0f, 75.0f };
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚ÌƒTƒCƒY
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ã‚µã‚¤ã‚º
 	static constexpr Vector2F BOX_SIZE = { 300.0f, 60.0f };
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[“¯m‚ÌYÀ•WŠÔŠu
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼åŒå£«ã®Yåº§æ¨™é–“éš”
 	static constexpr float BOX_Y_INTERVAL = 70.0f;
 
-	// UIƒJ[ƒ\ƒ‹‰æ‘œƒTƒCƒY
+	// UIã‚«ãƒ¼ã‚½ãƒ«ç”»åƒã‚µã‚¤ã‚º
 	static constexpr Vector2F SELECT_IMG_SIZE = { 0.2f, 0.2f };
 
-	//UIƒJ[ƒ\ƒ‹‰æ‘œYÀ•W’²®’l
+	// UIã‚«ãƒ¼ã‚½ãƒ«ç”»åƒYåº§æ¨™èª¿æ•´å€¤
 	static constexpr float SELECT_IMG_ADJUST_Y = 0.5f;
 
-	// ƒRƒ“ƒgƒ[ƒ‰‚Ìƒfƒbƒgƒ][ƒ“
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ã®ãƒ‡ãƒƒãƒˆã‚¾ãƒ¼ãƒ³
 	static constexpr float STICK_DEAD_ZONE = 0.5f;
 
-	// ‘I‘ğƒŠƒXƒg‚ÌÅ‘å’l
+	// é¸æŠãƒªã‚¹ãƒˆã®æœ€å¤§å€¤
 	static constexpr int LIST_MAX = static_cast<int>(LIST::MAX);
 
-	// ƒtƒHƒ“ƒg‚ÌF
+	// ãƒ•ã‚©ãƒ³ãƒˆã®è‰²
 	static constexpr int FONT_COLOR = 0xffffff;
 
-	// ƒtƒHƒ“ƒgƒTƒCƒYE‘¾‚³
+	// ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚ºãƒ»å¤ªã•
 	static constexpr int FONT_SIZE = 30;
 	static constexpr int FONT_THICKNESS = 30;
 
-	// ‘I‘ğƒŠƒXƒg  
+	// é¸æŠãƒªã‚¹ãƒˆ  
 	std::wstring titleList_[LIST_MAX] =
 	{
-		L"GAME START",	// ‘±‚¯‚é
-		L"QUIT",		// ƒQ[ƒ€‚ÌI—¹  
+		L"GAME START",	// ç¶šã‘ã‚‹
+		L"QUIT",		// ã‚²ãƒ¼ãƒ ã®çµ‚äº†  
 	};
 
-	// UI¯•ÊID
+	// UIè­˜åˆ¥ID
 	enum class UI_ID
 	{
 		TITLE_LOGO,
-		CURSOR
+		CURSOR,
+		MENU_START,
+		MENU_QUIT
 	};
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ì”z—ñ
-	std::unique_ptr<ColliderBox2D> uiBoxs_[LIST_MAX];
+	// UIç®¡ç†
+	std::unique_ptr<UIManager> uiManager_;
 
-	// UIŠÇ—
-	std::unique_ptr<UiManager> uiManager_;
-
-	//ƒ|[ƒYƒŠƒXƒg‚Ì‘I‘ğ  
+	// ãƒãƒ¼ã‚ºãƒªã‚¹ãƒˆã®é¸æŠ  
 	int selectIndex_;
 
-	// ƒ^ƒCƒgƒ‹ƒtƒHƒ“ƒg
-	int titleFont_;
+	// é¸æŠã•ã‚Œã¦ã„ã‚‹ã‹ã®åˆ¤å®š
+	bool isHovered_;
 
-	// ‘I‘ğ‚³‚ê‚Ä‚¢‚é‚©‚Ì”»’è
-	bool isHovered;
-
-	// ƒXƒeƒBƒbƒN“ü—Í‚Ì”»’è
+	// ã‚¹ãƒ†ã‚£ãƒƒã‚¯å…¥åŠ›ã®åˆ¤å®š
 	bool isStickInput_;
+
+	// ãƒ¡ãƒ‹ãƒ¥ãƒ¼é …ç›®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‹ã‚‰UIè­˜åˆ¥IDã‚’å–å¾—ã™ã‚‹
+	int GetMenuUIId(int index) const { return static_cast<int>(UI_ID::MENU_START) + index; }
 
 };

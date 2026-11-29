@@ -1,35 +1,41 @@
-#include "../../../Manager/Common/ResourceManager.h"
+ï»¿#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Utility/AsoUtility.h"
 #include "SkyDome.h"
 
 void SkyDome::Update(void)
 {
-	// ƒXƒJƒCƒh[ƒ€‚ğ‚ä‚Á‚­‚è‰ñ“]‚³‚¹‚é
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ ã‚’ã‚†ã£ãã‚Šå›è»¢ã•ã›ã‚‹
 	transform_.quaRot = Quaternion::Mult(transform_.quaRot,
 		Quaternion::AngleAxis(AsoUtility::Deg2RadF(ROT_SPEED_DEG), AsoUtility::AXIS_Y));
 
-	// ƒ‚ƒfƒ‹§ŒäXV
+	// ãƒ¢ãƒ‡ãƒ«åˆ¶å¾¡æ›´æ–°
 	transform_.Update();
 }
 
 void SkyDome::Draw(void)
 {
-	// ƒ‰ƒCƒeƒBƒ“ƒO‚ğ–³Œø‰»‚µ‚Ä•`‰æ
-	SetUseLighting(FALSE);
+	// ãƒ©ã‚¤ãƒ†ã‚£ãƒ³ã‚°ã‚’ç„¡åŠ¹åŒ–ã—ã¦æç”»
+	SetUseLighting(false);
 	MV1DrawModel(transform_.modelId);
-	SetUseLighting(TRUE);
+	SetUseLighting(true);
 }
 
 void SkyDome::InitLoad(void)
 {
-	// ƒXƒJƒCƒh[ƒ€ƒ‚ƒfƒ‹‚Ìƒ[ƒh
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ ãƒ¢ãƒ‡ãƒ«ã®éåŒæœŸèª­ã¿è¾¼ã¿ã‚’è¦æ±‚
+	resMng_.Load(ResourceManager::SRC::MODEL_SKY_DOME);
+}
+
+void SkyDome::InitModel(void)
+{
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ ãƒ¢ãƒ‡ãƒ«ã‚’è¤‡è£½è¨­å®š
 	transform_.SetModel(resMng_.LoadModelDuplicate(
 		ResourceManager::SRC::MODEL_SKY_DOME));
 }
 
 void SkyDome::InitTransform(void)
 {
-	// ƒXƒJƒCƒh[ƒ€‚Ì‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ ã®å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
 	transform_.scl = DEFAULT_SCALE;
 	transform_.quaRot = Quaternion::Identity();
 	transform_.quaRotLocal = Quaternion::Identity();
@@ -42,7 +48,7 @@ void SkyDome::InitTransform(void)
 
 void SkyDome::InitPost(void)
 {
-	// Zƒoƒbƒtƒ@–³Œø(“Ë‚«”²‚¯‘Îô)
+	// Zãƒãƒƒãƒ•ã‚¡ç„¡åŠ¹(çªãæŠœã‘å¯¾ç­–)
 	MV1SetUseZBuffer(transform_.modelId, false);
 	MV1SetWriteZBuffer(transform_.modelId, false);
 }

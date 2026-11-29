@@ -1,57 +1,67 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include <memory>
 #include <vector>
 #include "../../Template/Vector2Template.h"
 
 class UIBase;
+class ColliderBase2D;
 
-class UiManager
+class UIManager
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	UiManager(void) = default;
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	UIManager(void) = default;
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~UiManager(void) = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~UIManager(void) = default;
 
-	// UI‚ğ’Ç‰Á“o˜^‚·‚é
+	// UIã‚’è¿½åŠ ç™»éŒ²ã™ã‚‹
 	void Add(std::unique_ptr<UIBase> ui);
 
-	// ¯•ÊID•t‚«‚ÅUI‚ğ’Ç‰Á“o˜^‚·‚é
+	// è­˜åˆ¥IDä»˜ãã§UIã‚’è¿½åŠ ç™»éŒ²ã™ã‚‹
 	void Add(int id, std::unique_ptr<UIBase> ui);
 
-	// “o˜^’†‚Ì‘SUI‚ğXV‚·‚é
+	// ç™»éŒ²ä¸­ã®å…¨UIã‚’æ›´æ–°ã™ã‚‹
 	void Update(void);
 
-	// “o˜^’†‚Ì‘SUI‚ğ•`‰æ‚·‚é
+	// ç™»éŒ²ä¸­ã®å…¨UIã‚’æç”»ã™ã‚‹
 	void Draw(void);
 
-	// “o˜^’†‚Ì‘SUI‚ğ‰ğ•úE”jŠü‚·‚é
+	// ç™»éŒ²ä¸­ã®å…¨UIã‚’è§£æ”¾ãƒ»ç ´æ£„ã™ã‚‹
 	void Release(void);
 
-	// w’èID‚ÌUI‚Ì—LŒøE–³Œø‚ğİ’è‚·‚é
+	// æŒ‡å®šIDã®UIã®æœ‰åŠ¹ãƒ»ç„¡åŠ¹ã‚’è¨­å®šã™ã‚‹
 	void SetActive(int id, bool active);
 
-	// w’èID‚ÌUI‚ÌÀ•W‚ğİ’è‚·‚é
+	// æŒ‡å®šIDã®UIã®åº§æ¨™ã‚’è¨­å®šã™ã‚‹
 	void SetPos(int id, Vector2F pos);
 
-	// w’èID‚ÌUI‚Ì‰æ‘œƒnƒ“ƒhƒ‹‚ğİ’è‚·‚é
+	// æŒ‡å®šIDã®UIã®ç”»åƒãƒãƒ³ãƒ‰ãƒ«ã‚’è¨­å®šã™ã‚‹
 	void SetImg(int id, int img);
 
-	// w’èID‚Ì‰æ‘œUI‚Ì“§‰ß“x‚ğİ’è‚·‚é
+	// æŒ‡å®šIDã®UIã®é€éåº¦ã‚’è¨­å®šã™ã‚‹
 	void SetAlpha(int id, int alpha);
+
+	// æŒ‡å®šIDã®UIã«å½“ãŸã‚Šåˆ¤å®šã‚’è¨­å®šã™ã‚‹
+	void SetCollider(int id, std::unique_ptr<ColliderBase2D> collider);
+
+	// æŒ‡å®šIDã®UIã®å½“ãŸã‚Šåˆ¤å®šã‚’å–å¾—ã™ã‚‹
+	ColliderBase2D* GetCollider(int id) const;
+
+	// æŒ‡å®šIDã®UIã®å½“ãŸã‚Šåˆ¤å®šå†…ã«æŒ‡å®šåº§æ¨™ãŒå«ã¾ã‚Œã‚‹ã‹åˆ¤å®šã™ã‚‹
+	bool Contains(int id, const Vector2F& pos) const;
+
+	// æŒ‡å®šIDã®UIã‚’å–å¾—ã™ã‚‹
+	UIBase* FindUI(int id) const;
 
 private:
 
-	// w’èID‚ÌUI‚ğæ“¾‚·‚é
-	UIBase* FindUI(int id) const;
-
-	// ŠÇ—’†‚Ì‘SUI
+	// ç®¡ç†ä¸­ã®å…¨UI
 	std::vector<std::unique_ptr<UIBase>> uis_;
 
-	// ¯•ÊID‚©‚çUI‚ğˆø‚­‚½‚ß‚ÌQÆƒ}ƒbƒv
+	// è­˜åˆ¥IDã‹ã‚‰UIã‚’å¼•ããŸã‚ã®å‚ç…§ãƒãƒƒãƒ—
 	std::map<int, UIBase*> idMap_;
 
 };

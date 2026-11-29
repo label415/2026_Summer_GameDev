@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <map>
 
@@ -6,99 +6,99 @@ class AnimationController
 {
 public:
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒf[ƒ^
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ‡ãƒ¼ã‚¿
 	struct Animation
 	{
-		// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ‚ƒfƒ‹ƒnƒ“ƒhƒ‹ID
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ID
 		int model = -1;
-		// ƒAƒ^ƒbƒ`”Ô†
+		// ã‚¢ã‚¿ãƒƒãƒç•ªå·
 		int attachNo = -1;
-		// ƒAƒjƒ[ƒVƒ‡ƒ“ƒCƒ“ƒfƒbƒNƒX
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹
 		int animIndex = 0;
-		// Ä¶‘¬“x
+		// å†ç”Ÿé€Ÿåº¦
 		float speed = 0.0f;
-		// ‘Ä¶ŠÔ
+		// ç·å†ç”Ÿæ™‚é–“
 		float totalTime = 0.0f;
-		// Œ»İ‚ÌÄ¶ƒXƒeƒbƒv
+		// ç¾åœ¨ã®å†ç”Ÿã‚¹ãƒ†ãƒƒãƒ—
 		float step = 0.0f;
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	AnimationController(int modelId);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~AnimationController(void) = default;
 
-	// ŠO•”FBX‚©‚çƒAƒjƒ[ƒVƒ‡ƒ“’Ç‰Á
+	// å¤–éƒ¨FBXã‹ã‚‰ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¿½åŠ 
 	void Add(int type, float speed, const std::wstring path);
 	void Add(int type, float speed, int handleId);
 	
-	// “¯‚¶FBX“à‚ÌƒAƒjƒ[ƒVƒ‡ƒ“‚ğ€”õ
+	// åŒã˜FBXå†…ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æº–å‚™
 	void AddInFbx(int type, float speed, int animIndex);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿ
 	void Play(int type, bool isLoop = true);
 
-	// XV
+	// æ›´æ–°
 	void Update(void);
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release(void);
 
-	// Ä¶’†‚ÌƒAƒjƒ[ƒVƒ‡ƒ“
+	// å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	int GetPlayType(void) const { return playType_; }
 	int GetPlayType(int type) const;
 
-	// Ä¶I—¹
-	bool IsEnd(void) const;
-	bool IsEnd(int type) const;
+	// å†ç”Ÿçµ‚äº†
+	bool GetIsEnd(void) const;
+	bool GetIsEnd(int type) const;
 
-	// Ä¶’†‚ÌƒAƒjƒ[ƒVƒ‡ƒ“î•ñ‚ğæ“¾
+	// å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³æƒ…å ±ã‚’å–å¾—
 	const Animation& GetPlayAnim(void) const { return playAnim_; }
 	const Animation& GetPlayAnim(int type) const;
 
-	// “Á’è‚ÌŠÔ‚ğƒ‹[ƒv‚·‚éƒAƒjƒ[ƒVƒ‡ƒ“‚ğÄ¶
+	// ç‰¹å®šã®æ™‚é–“ã‚’ãƒ«ãƒ¼ãƒ—ã™ã‚‹ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å†ç”Ÿ
 	void SetSpecificTime(float start, float end, bool SpecificLoop);
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğn‚ß‚éŠÔ‚ğİ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å§‹ã‚ã‚‹æ™‚é–“ã‚’è¨­å®š
 	void SetStep(float step) { playAnim_.step = step; }
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğ~‚ß‚éƒtƒ‰ƒO‚ğİ’è
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æ­¢ã‚ã‚‹ãƒ•ãƒ©ã‚°ã‚’è¨­å®š
 	void SetIsStop(bool isStop) { isStop_ = isStop; }
 
 private:
 
-	// í—Ş•Ê‚ÌƒAƒjƒ[ƒVƒ‡ƒ“ƒf[ƒ^
+	// ç¨®é¡åˆ¥ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ãƒ‡ãƒ¼ã‚¿
 	std::map<int, Animation> animations_;
 
-	// Ä¶’†‚ÌƒAƒjƒ[ƒVƒ‡ƒ“î•ñ
+	// å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³æƒ…å ±
 	Animation playAnim_;
 
-	//“Á’è‚ÌŠJnŠÔ
+	// ç‰¹å®šã®é–‹å§‹æ™‚é–“
 	float spStart_;
 
-	//“Á’è‚ÌI—¹ŠÔ
+	// ç‰¹å®šã®çµ‚äº†æ™‚é–“
 	float spEnd_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚·‚éƒ‚ƒfƒ‹‚Ìƒnƒ“ƒhƒ‹ID
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã™ã‚‹ãƒ¢ãƒ‡ãƒ«ã®ãƒãƒ³ãƒ‰ãƒ«ID
 	int modelId_;
 
-	// Ä¶’†‚ÌƒAƒjƒ[ƒVƒ‡ƒ“
+	// å†ç”Ÿä¸­ã®ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	int playType_;
 
-	//“Á’è‚ÌŠÔ‚ğƒ‹[ƒv‚·‚é
-	bool SpecificLoop_;
+	// ç‰¹å®šã®æ™‚é–“ã‚’ãƒ«ãƒ¼ãƒ—ã™ã‚‹
+	bool specificLoop_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğƒ‹[ƒv‚·‚é‚©‚µ‚È‚¢‚©
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’ãƒ«ãƒ¼ãƒ—ã™ã‚‹ã‹ã—ãªã„ã‹
 	bool isLoop_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌÄ¶‚ğŠJn‚·‚é‹¤’Êˆ—
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®å†ç”Ÿã‚’é–‹å§‹ã™ã‚‹å…±é€šå‡¦ç†
 	bool isReversing_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğ~‚ß‚éƒtƒ‰ƒO
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’æ­¢ã‚ã‚‹ãƒ•ãƒ©ã‚°
 	bool isStop_;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“’Ç‰Á‚Ì‹¤’Êˆ—
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³è¿½åŠ ã®å…±é€šå‡¦ç†
 	void Add(int type, float speed, Animation& animation);
 
 };

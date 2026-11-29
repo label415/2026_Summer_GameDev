@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include <functional>
 #include "../CharacterBase.h"
@@ -10,7 +10,7 @@ class EnemyBase :
 {
 public:
 
-    // í•Ê
+    // ç¨®åˆ¥
     enum class TYPE
     {
         RAT,
@@ -18,87 +18,87 @@ public:
         DRAGON,
     };
 
-    // ƒGƒlƒ~[ƒf[ƒ^
+    // ã‚¨ãƒãƒŸãƒ¼ãƒ‡ãƒ¼ã‚¿
     struct EnemyData
     {
-		// ƒnƒ“ƒhƒ‹
+		// ãƒãƒ³ãƒ‰ãƒ«
         int id;
-		// í•Ê
+		// ç¨®åˆ¥
         EnemyBase::TYPE type;
 		// HP
         int hp;
-		// ‰ŠúˆÊ’u
+		// åˆæœŸä½ç½®
         VECTOR defaultPos;
-		// ˆÚ“®‰Â”\”ÍˆÍ
+		// ç§»å‹•å¯èƒ½ç¯„å›²
         float moveRadius;
     };
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     EnemyBase(const EnemyBase::EnemyData& data);
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
-    ~EnemyBase(void) override = default;
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    ~EnemyBase(void)override = default;
 
-    // •`‰æ
-    virtual void Draw(void) override;
+    // æç”»
+    void Draw(void)override;
 
-	// í•Êæ“¾
-    const int GetState(void)const { return stateBase_; }
+	// ç¨®åˆ¥å–å¾—
+    int GetState(void) const { return stateBase_; }
 
-	// €–S‰‰oƒ^ƒCƒ€æ“¾
-    const float GetDeathAnimTime(void)const { return deathAnimationTime_; }
+	// æ­»äº¡æ¼”å‡ºã‚¿ã‚¤ãƒ å–å¾—
+    float GetDeathAnimTime(void) const { return deathAnimationTime_; }
 
 protected:
 
-    // ó‘ÔŠÇ—
+    // çŠ¶æ…‹ç®¡ç†
     int stateBase_;
 
-    // ó‘ÔŠÇ—(ó‘Ô‘JˆÚ‰Šúˆ—)
+    // çŠ¶æ…‹ç®¡ç†(çŠ¶æ…‹é·ç§»æ™‚åˆæœŸå‡¦ç†)
     std::map<int, std::function<void(void)>> stateChanges_;
 
-    // ó‘ÔŠÇ—(XVƒXƒeƒbƒv)
+    // çŠ¶æ…‹ç®¡ç†(æ›´æ–°ã‚¹ãƒ†ãƒƒãƒ—)
     std::function<void(void)> stateUpdate_;
 
-    // ƒŠƒ\[ƒXƒ[ƒh
-    void InitLoad(void) override {}
+    // ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
+    void InitLoad(void)override {}
 
-    // ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
-    void InitTransform(void) override {}
+    // å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
+    void InitTransform(void)override {}
 
-    // Õ“Ë”»’è‚Ì‰Šú‰»
-    void InitCollider(void) override {}
+    // è¡çªåˆ¤å®šã®åˆæœŸåŒ–
+    void InitCollider(void)override {}
 
-    // ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
-    void InitAnimation(void) override {}
+    // ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
+    void InitAnimation(void)override {}
 
-    // ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
-    void InitPost(void) override {}
+    // åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
+    void InitPost(void)override {}
 
-    // „‰ñƒ‹[ƒgÀ•W
+    // å·¡å›ãƒ«ãƒ¼ãƒˆåº§æ¨™
     std::vector<VECTOR> wayPoints_;
 
-    // í•Ê
+    // ç¨®åˆ¥
     TYPE type_;
 
-    // ‰ŠúˆÊ’u
+    // åˆæœŸä½ç½®
     const VECTOR defaultPos_;
 
-    //ˆÚ“®‰Â”\”ÍˆÍ
+    // ç§»å‹•å¯èƒ½ç¯„å›²
     float moveRadius_;
 
     // HP
     int hp_;
 
-	// €–SƒAƒjƒ[ƒVƒ‡ƒ“ŠÔ
+	// æ­»äº¡ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³æ™‚é–“
     float deathAnimationTime_;
 
-    // ó‘Ô‘JˆÚ
+    // çŠ¶æ…‹é·ç§»
     void ChangeState(int state);
 
-    // XVŒn
-    virtual void UpdateProcessPost(void) override {}
+    // æ›´æ–°ç³»
+    virtual void UpdateProcessPost(void)override {}
 
-    // ˆÚ“®‰Â”\”ÍˆÍ”»’è
+    // ç§»å‹•å¯èƒ½ç¯„å›²åˆ¤å®š
     bool InMovableRange(void) const;
 
 };

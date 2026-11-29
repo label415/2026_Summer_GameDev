@@ -8,7 +8,6 @@ ImgUI::ImgUI(int img, Vector2F pos, Vector2F size, float angle, int alpha)
 	, angle_(angle)
 	, alpha_(std::clamp(alpha, 0, MAX_ALPHA))
 {
-	// 画像ハンドル・座標・大きさ・回転角・透過度を初期化
 }
 
 void ImgUI::Draw(void)
@@ -32,15 +31,11 @@ void ImgUI::Draw(void)
 
 	// 指定座標・スケール・回転角で中心基準描画を行う
 	DrawRotaGraph3F(
-		pos_.x,
-		pos_.y,
+		pos_.x, pos_.y,
 		imgSize.x * AsoUtility::HALF,
 		imgSize.y * AsoUtility::HALF,
-		static_cast<double>(size_.x),
-		static_cast<double>(size_.y),
-		static_cast<double>(angle_),
-		img_,
-		true);
+		size_.x, size_.y,
+		angle_, img_, true);
 
 	// ブレンド設定を元に戻す
 	if (useAlpha)

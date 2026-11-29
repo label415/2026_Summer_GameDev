@@ -1,12 +1,13 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
+#include "../../../Template/Vector2Template.h"
 #include "../../../Utility/AsoUtility.h"
 
 class ColliderBase2D
 {
 public:
 
-	// Œ`ó
+	// å½¢çŠ¶
 	enum class SHAPE
 	{
 		NONE,
@@ -14,46 +15,50 @@ public:
 		BOX
 	};
 
-	// Õ“Ëí•Ê
+	// è¡çªç¨®åˆ¥
 	enum class TAG
 	{
 		UI
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ColliderBase2D(SHAPE shape, TAG tag);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~ColliderBase2D(void) = default;
 
-	// •`‰æ
+	// æç”»
 	void Draw(void);
 
-	// Œ`ó
+	// å½¢çŠ¶
 	SHAPE GetShape(void) const { return shape_; }
 
-	// Õ“Ëí•Ê
+	// è¡çªç¨®åˆ¥
 	TAG GetTag(void) const { return tag_; }
 
-	//F•ÏX
+	// æœ‰åŠ¹ãƒ•ãƒ©ã‚°è¨­å®šãƒ»å–å¾—
 	void SetValid(bool isValid) { isValid_ = isValid; }
+	bool GetIsValid(void) const { return isValid_; }
+
+	// æŒ‡å®šåº§æ¨™ãŒå½“ãŸã‚Šåˆ¤å®šå†…ã«å«ã¾ã‚Œã‚‹ã‹
+	virtual bool Contains(const Vector2F& pos) const { return false; }
 
 protected:
 
-	// ƒfƒoƒbƒO•\¦‚ÌF
+	// ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºã®è‰²
 	static constexpr int COLOR_VALID = 0xff0000;
 	static constexpr int COLOR_INVALID = 0xaaaaaa;
 
-	// Œ`ó
+	// å½¢çŠ¶
 	SHAPE shape_;
 
-	// Õ“Ëí•Ê
+	// è¡çªç¨®åˆ¥
 	TAG tag_;
 
-	// —LŒøƒtƒ‰ƒO
+	// æœ‰åŠ¹ãƒ•ãƒ©ã‚°
 	bool isValid_;
 
-	// ƒfƒoƒbƒO—p•`‰æ
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
 	virtual void DrawDebug(int color) = 0;
 
 };

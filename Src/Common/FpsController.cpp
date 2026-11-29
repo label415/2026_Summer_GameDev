@@ -1,54 +1,52 @@
-#include "FpsController.h"
+ï»¿#include "FpsController.h"
 #include <DxLib.h>
 #include <string>
 #include <thread>
 
 FpsController::FpsController(int fixedFps)
 	:
-	// Å‘åFPS‚ğ’´‚¦‚È‚¢‚æ‚¤‚É§ŒÀ
+	// æœ€å¤§FPSã‚’è¶…ãˆãªã„ã‚ˆã†ã«åˆ¶é™
 	fixedFps_(fixedFps > MAX_FPS ? MAX_FPS : fixedFps)
-	// 1ƒtƒŒ[ƒ€‚Ì—‘zŠÔ‚ğŒvZ
+	// 1ãƒ•ãƒ¬ãƒ¼ãƒ ã®ç†æƒ³æ™‚é–“ã‚’è¨ˆç®—
 	, idealFrameTime_(1.0f / static_cast<double>(fixedFps_))
 	, fps_(0.0f)
 	, timeList_()
-	, prevTime_()
+	, prevTime_(std::chrono::high_resolution_clock::now())
 {
-	prevTime_ = std::chrono::high_resolution_clock::now();
-
-	// DxLib‚Ì‚’¼“¯Šú‘Ò‚¿‚ğ–³Œø‰»
+	// DxLibã®å‚ç›´åŒæœŸå¾…ã¡ã‚’ç„¡åŠ¹åŒ–
 	SetWaitVSyncFlag(false);
 }
 
-void FpsController::Wait()
+void FpsController::Wait(void)
 {
-	// Œ»İŠÔ
+	// ç¾åœ¨æ™‚é–“
 	auto nowTime = std::chrono::high_resolution_clock::now();
 
-	// ‘O‰ñ‚©‚ç‚ÌŒo‰ßŠÔ
+	// å‰å›ã‹ã‚‰ã®çµŒéæ™‚é–“
 	std::chrono::duration<double> delta = nowTime - prevTime_;
 
-	// Œo‰ßŠÔ(•b)
+	// çµŒéæ™‚é–“(ç§’)
 	double deltaTime = delta.count();
 
-	// Œo‰ßŠÔ‚ª—‘zŠÔ‚æ‚è‚à’Z‚¯‚ê‚Î‘Ò‹@
+	// çµŒéæ™‚é–“ãŒç†æƒ³æ™‚é–“ã‚ˆã‚Šã‚‚çŸ­ã‘ã‚Œã°å¾…æ©Ÿ
 	if (deltaTime < idealFrameTime_)
 	{
 
-		// ‘Ò‚Â‚×‚«ŠÔ(ƒ~ƒŠ•b)
+		// å¾…ã¤ã¹ãæ™‚é–“(ãƒŸãƒªç§’)
 		double waitMiliSecond = (idealFrameTime_ - deltaTime) * WAIT_MILLI;
 
-		// Sleep‚Å‘Ò‚¿ŠÔ•ª‚ğ‘Ò‹@
+		// Sleepã§å¾…ã¡æ™‚é–“åˆ†ã‚’å¾…æ©Ÿ
 		if (waitMiliSecond >= 1.0)
 		{
-			// w’èƒ~ƒŠ•b”‘Ò‚Â(DxLibŠÖ”)
+			// æŒ‡å®šãƒŸãƒªç§’æ•°å¾…ã¤(DxLibé–¢æ•°)
 			WaitTimer(static_cast<int>(waitMiliSecond));
 
 		}
 
-		// w’èŠÔ‚É‚È‚é‚Ü‚Åbusy‚É‚È‚é‚ª‘Ò‚Â
+		// æŒ‡å®šæ™‚é–“ã«ãªã‚‹ã¾ã§busyã«ãªã‚‹ãŒå¾…ã¤
 		while (deltaTime < idealFrameTime_)
 		{
-			// ÄŒv‘ª
+			// å†è¨ˆæ¸¬
 			nowTime = std::chrono::high_resolution_clock::now();
 			delta = nowTime - prevTime_;
 			deltaTime = delta.count();
@@ -56,24 +54,24 @@ void FpsController::Wait()
 
 	}
 
-	// ‘O‰ñŠÔ‚ğXV
+	// å‰å›æ™‚é–“ã‚’æ›´æ–°
 	prevTime_ = nowTime;
 
-	// FPSŒv‘ª(w’è‚³‚ê‚½ÅVƒtƒŒ[ƒ€”•ª‚Ì•½‹Ïj
+	// FPSè¨ˆæ¸¬(æŒ‡å®šã•ã‚ŒãŸæœ€æ–°ãƒ•ãƒ¬ãƒ¼ãƒ æ•°åˆ†ã®å¹³å‡ï¼‰
 	timeList_.emplace_back(deltaTime);
 	if (timeList_.size() > AVG_FPS_COUNT)
 	{
 		timeList_.erase(timeList_.begin());
 	}
 
-	// ‡ŒvŠÔ
+	// åˆè¨ˆæ™‚é–“
 	double total = 0.0;
 	for (double time : timeList_)
 	{
 		total += time;
 	}
 
-	// •½‹ÏFPS
+	// å¹³å‡FPS
 	fps_ = static_cast<float>(timeList_.size() / total);
 }
 

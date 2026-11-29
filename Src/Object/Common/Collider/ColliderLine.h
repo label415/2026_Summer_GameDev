@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "ColliderBase.h"
 
@@ -9,46 +9,46 @@ class ColliderLine : public ColliderBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ColliderLine(
 		TAG tag, const std::vector<TAG>& targetTags, const Transform* follow,
 		const VECTOR& localPosStart, const VECTOR& localPosEnd, int partTag = 0);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ColliderLine(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ColliderLine(void)override = default;
 
-	// ƒ[ƒJƒ‹À•W‚Å‚Ìİ’è
+	// ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã§ã®è¨­å®š
 	void SetLocalPosStart(const VECTOR& pos) { localPosStart_ = pos; }
 	void SetLocalPosEnd(const VECTOR& pos) { localPosEnd_ = pos; }
 
-	// ƒ[ƒJƒ‹À•W‚Ìæ“¾
+	// ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã®å–å¾—
 	const VECTOR& GetLocalPosStart(void) const { return localPosStart_; }
 	const VECTOR& GetLocalPosEnd(void) const { return localPosEnd_; }
 
-	// ƒ[ƒ‹ƒhÀ•W‚Ìæ“¾
+	// ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã®å–å¾—
 	VECTOR GetPosStart(void) const;
 	VECTOR GetPosEnd(void) const;
 
-	// ƒ‰ƒCƒ“ƒRƒ‰ƒCƒ_[‚Ì’·‚³‚Ìæ“¾
+	// ãƒ©ã‚¤ãƒ³ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®é•·ã•ã®å–å¾—
 	float GetLineLength(void) const { return VSize(VSub(GetPosEnd(), GetPosStart())); }
 
 protected:
 
-	// ƒfƒoƒbƒO—p•`‰æ
-    void DrawDebug(int color) override;
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
+    void DrawDebug(int color)override;
 
 private:
 
-	// ƒfƒoƒbƒO•\¦‚Ì‹…‘Ì”¼Œa
+	// ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºã®çƒä½“åŠå¾„
 	static constexpr float RADIUS = 5.0f;
 
-	// ƒfƒoƒbƒO•\¦‚Ì‹…‘Ìƒ|ƒŠƒSƒ“•ªŠ„”
+	// ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºã®çƒä½“ãƒãƒªã‚´ãƒ³åˆ†å‰²æ•°
 	static constexpr int DIV_NUM = 6;
 
-	// ü•ª‚ÌŠJnÀ•W
+	// ç·šåˆ†ã®é–‹å§‹åº§æ¨™
 	VECTOR localPosStart_;
 
-	// ü•ª‚ÌI—¹À•W
+	// ç·šåˆ†ã®çµ‚äº†åº§æ¨™
 	VECTOR localPosEnd_;
 
 };

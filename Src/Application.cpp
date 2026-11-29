@@ -1,4 +1,4 @@
-#include <DxLib.h>
+﻿#include <DxLib.h>
 #include "Manager/Common/InputManager.h"
 #include "Manager/Common/SoundManager.h"
 #include "Manager/Common/EffectManager.h"
@@ -56,6 +56,7 @@ bool Application::Init(void)
 	ResourceManager::GetInstance().Init();
 	SoundManager::GetInstance().Init();
 	EffectManager::GetInstance().Init();
+	ImGuiWrapper::GetInstance().Init();
 	SceneManager::GetInstance().Init();
 
 	return true;
@@ -98,6 +99,7 @@ bool Application::Release(void)
 	SoundManager::GetInstance().Release();
 	ResourceManager::GetInstance().Reset();
 	ResourceManager::GetInstance().Release();
+	ImGuiWrapper::GetInstance().Release();
 
 	// 各インスタンス破棄
 	InputManager::GetInstance().Destroy();

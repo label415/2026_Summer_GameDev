@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "../Template/Vector2Template.h"
 
@@ -6,45 +6,45 @@ class ShadowMap
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ShadowMap(const Vector2& size);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ShadowMap(void) {}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ShadowMap(void) = default;
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚ÌŒõŒ¹‚ğİ’è
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®å…‰æºã‚’è¨­å®š
 	void AddShadowMapLight(VECTOR lightPos) { SetShadowMapLightDirection(shadowId_, lightPos); }
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ì•`‰æ”ÍˆÍ‚ğİ’è
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®æç”»ç¯„å›²ã‚’è¨­å®š
 	void AddShadowMapDrawArea(VECTOR minPos, VECTOR maxPos) { SetShadowMapDrawArea(shadowId_, minPos, maxPos); }
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ì[“x‚ğ’²®	
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®æ·±åº¦ã‚’èª¿æ•´	
 	void AddShadowMapAdjustDepth(float depth) { SetShadowMapAdjustDepth(shadowId_, depth); }
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ö‚Ì•`‰æ‚Ì€”õ
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã¸ã®æç”»ã®æº–å‚™
 	void DrawSetup(void);
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ö‚Ì•`‰æ‚ğI—¹
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã¸ã®æç”»ã‚’çµ‚äº†
 	void DrawEnd(void);
 
-	// •`‰æ‚Ég—p‚·‚éƒVƒƒƒhƒEƒ}ƒbƒv‚ğİ’è
+	// æç”»ã«ä½¿ç”¨ã™ã‚‹ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã‚’è¨­å®š
 	void SetShadow(void);
 
-	// •`‰æ‚Ég—p‚·‚éƒVƒƒƒhƒEƒ}ƒbƒv‚Ìİ’è‚ğ‰ğœ
+	// æç”»ã«ä½¿ç”¨ã™ã‚‹ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®è¨­å®šã‚’è§£é™¤
 	void EndShadow(void);
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚ÌƒeƒXƒg•`‰æ
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®ãƒ†ã‚¹ãƒˆæç”»
 	void TestDraw(void);
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ì‰ğ•ú
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®è§£æ”¾
 	void Release(void);
 
 private:
 
-	// ƒeƒXƒg•`‰æ•‚Ìk¬œ”
+	// ãƒ†ã‚¹ãƒˆæç”»å¹…ã®ç¸®å°é™¤æ•°
 	static constexpr int TEST_DRAW_WIDTH_DIV = 2;
 
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚ÌID
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®ID
 	int shadowId_;
 
 };

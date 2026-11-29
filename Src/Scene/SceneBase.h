@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <memory>
 
 class ResourceManager;
@@ -9,36 +9,36 @@ class SceneBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	SceneBase(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~SceneBase(void) = default;
 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	virtual void Load(void) = 0;
 
-	// “Ç‚İ‚İŒã‚Ì‰Šú‰»
+	// èª­ã¿è¾¼ã¿å¾Œã®åˆæœŸåŒ–
 	virtual void LoadEnd(void) = 0;
 
-	// XV
+	// æ›´æ–°
 	virtual void Update(void) = 0;
 
-	// •`‰æ
+	// æç”»
 	virtual void Draw(void) = 0;
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	virtual void Release(void) = 0;
 
 protected:
 
-	// ƒŠƒ\[ƒXŠÇ—
+	// ãƒªã‚½ãƒ¼ã‚¹ç®¡ç†
 	ResourceManager& resMng_;
 
-	// ƒV[ƒ“ŠÇ—
-	SceneManager& sceMng_;
+	// ã‚·ãƒ¼ãƒ³ç®¡ç†
+	SceneManager& scnMng_;
 
-	// ƒTƒEƒ“ƒhŠÇ—
-	SoundManager& sonMng_;
+	// ã‚µã‚¦ãƒ³ãƒ‰ç®¡ç†
+	SoundManager& sndMng_;
 
 };

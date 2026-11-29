@@ -252,6 +252,12 @@
     <ClCompile Include="Src\UI\BarUI.cpp">
       <Filter>ソース ファイル\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Src\UI\BillboardUI.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\UI\FontUI.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Src\UI\ImgUI.cpp">
       <Filter>ソース ファイル\UI</Filter>
     </ClCompile>
@@ -264,7 +270,7 @@
     <ClCompile Include="Src\Manager\Game\CollisionManager.cpp">
       <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Manager\Game\UiManager.cpp">
+    <ClCompile Include="Src\Manager\Game\UIManager.cpp">
       <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
     <ClCompile Include="Src\Utility\CollisionUtility.cpp">
@@ -443,6 +449,12 @@
     <ClInclude Include="Src\UI\BarUI.h">
       <Filter>ヘッダー ファイル\UI</Filter>
     </ClInclude>
+    <ClInclude Include="Src\UI\BillboardUI.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\FontUI.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
     <ClInclude Include="Src\UI\ImgUI.h">
       <Filter>ヘッダー ファイル\UI</Filter>
     </ClInclude>
@@ -461,7 +473,7 @@
     <ClInclude Include="Src\Manager\Game\CollisionManager.h">
       <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Manager\Game\UiManager.h">
+    <ClInclude Include="Src\Manager\Game\UIManager.h">
       <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
     <ClInclude Include="Src\Utility\CollisionUtility.h">

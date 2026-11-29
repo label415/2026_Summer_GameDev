@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "../Template/Vector2Template.h"
 #include "ResourceBase.h"
 
@@ -6,27 +6,27 @@ class ResourceImages : public ResourceBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ResourceImages(const std::wstring& path, const Vector2& num, const Vector2& size);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ResourceImages(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ResourceImages(void)override = default;
 
-	// “Ç‚İ‚İ
-	void Load(void) override;
+	// èª­ã¿è¾¼ã¿
+	void Load(void)override;
 
-	// ‰ğ•ú
-	void Release(void) override;
+	// è§£æ”¾
+	void Release(void)override;
 
-	// •¡”‰æ‘œƒnƒ“ƒhƒ‹‚ğ•Ê”z—ñ‚ÉƒRƒs[
+	// è¤‡æ•°ç”»åƒãƒãƒ³ãƒ‰ãƒ«ã‚’åˆ¥é…åˆ—ã«ã‚³ãƒ”ãƒ¼
 	void CopyHandle(int* imgs) const;
 
 private:
 
-	// •ªŠ„‰æ‘œƒnƒ“ƒhƒ‹”z—ñ
+	// åˆ†å‰²ç”»åƒãƒãƒ³ãƒ‰ãƒ«é…åˆ—
 	int* handleIds_;
 
-	// •ªŠ„”E1–‡‚ ‚½‚è‚ÌƒTƒCƒY
+	// åˆ†å‰²æ•°ãƒ»1æšã‚ãŸã‚Šã®ã‚µã‚¤ã‚º
 	Vector2 num_;
 	Vector2 size_;
 

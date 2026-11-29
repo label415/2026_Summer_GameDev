@@ -1,10 +1,10 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "ResourceManager.h"
 #include "SoundManager.h"
 
 void SoundManager::Add(SOUND_ID soundId, int handle, int volume, bool isBgm)
 {
-	// ƒTƒEƒ“ƒhî•ñ‚ğŠi”[
+	// ã‚µã‚¦ãƒ³ãƒ‰æƒ…å ±ã‚’æ ¼ç´
 	SoundInfo info;
 	info.handle = handle;
 	info.volume = volume;
@@ -15,14 +15,14 @@ void SoundManager::Add(SOUND_ID soundId, int handle, int volume, bool isBgm)
 
 void SoundManager::Init(void)
 {
-	// ƒŠƒ\[ƒXŠÇ—‚©‚çŠeBGMESE‚ğƒ[ƒh‚µ‚Ä“o˜^
+	// ãƒªã‚½ãƒ¼ã‚¹ç®¡ç†ã‹ã‚‰å„BGMãƒ»SEã‚’ãƒ­ãƒ¼ãƒ‰ã—ã¦ç™»éŒ²
 	auto& res = ResourceManager::GetInstance();
 
 	// BGM
 	Add(SOUND_ID::BGM_TITLE, res.Load(ResourceManager::SRC::BGM_TITLE).handleId_, BGM_VOLUME, true);
 	Add(SOUND_ID::BGM_GAME, res.Load(ResourceManager::SRC::BGM_GAME).handleId_, BGM_VOLUME, true);
 
-	// ƒvƒŒƒCƒ„[SE
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼SE
 	Add(SOUND_ID::PLAYER_WEAPON_SE1, res.Load(ResourceManager::SRC::SE_PLAYER_WEAPON_1).handleId_, SE_VOLUME);
 	Add(SOUND_ID::PLAYER_WEAPON_SE2, res.Load(ResourceManager::SRC::SE_ENEMY_HIT_DAMAGE).handleId_, SE_VOLUME);
 	Add(SOUND_ID::PLAYER_WALK, res.Load(ResourceManager::SRC::SE_PLAYER_WALK).handleId_, SE_VOLUME);
@@ -31,7 +31,7 @@ void SoundManager::Init(void)
 	Add(SOUND_ID::PLAYER_EVASION, res.Load(ResourceManager::SRC::SE_PLAYER_EVASION).handleId_, SE_VOLUME);
 	Add(SOUND_ID::PLAYER_DAMAGE, res.Load(ResourceManager::SRC::SE_PLAYER_DAMAGE).handleId_, SE_VOLUME);
 
-	// ƒGƒlƒ~[SE
+	// ã‚¨ãƒãƒŸãƒ¼SE
 	Add(SOUND_ID::ENEMY_ROAR, res.Load(ResourceManager::SRC::SE_ENEMY_ROAR).handleId_, SE_VOLUME);
 	Add(SOUND_ID::ENEMY_WALK, res.Load(ResourceManager::SRC::SE_ENEMY_WALK).handleId_, SE_VOLUME);
 	Add(SOUND_ID::ENEMY_BREATH1, res.Load(ResourceManager::SRC::SE_ENEMY_BREATH_1).handleId_, SE_VOLUME);
@@ -45,14 +45,14 @@ void SoundManager::Init(void)
 
 void SoundManager::Release(void)
 {
-	// ‘SƒTƒEƒ“ƒh’â~Œã‚ÉŠÇ—ƒ}ƒbƒv‚ğƒNƒŠƒA
+	// å…¨ã‚µã‚¦ãƒ³ãƒ‰åœæ­¢å¾Œã«ç®¡ç†ãƒãƒƒãƒ—ã‚’ã‚¯ãƒªã‚¢
 	AllStopSound();
 	sounds_.clear();
 }
 
 void SoundManager::PlaySoundId(SOUND_ID soundId, bool isLoop)
 {
-	// ‘ÎÛƒTƒEƒ“ƒh‚ª–¢“o˜^E–³ŒøA‚Ü‚½‚ÍÄ¶’†‚È‚çÄ¶‚µ‚È‚¢
+	// å¯¾è±¡ã‚µã‚¦ãƒ³ãƒ‰ãŒæœªç™»éŒ²ãƒ»ç„¡åŠ¹ã€ã¾ãŸã¯å†ç”Ÿä¸­ãªã‚‰å†ç”Ÿã—ãªã„
 	auto it = sounds_.find(soundId);
 	if (it == sounds_.end() || it->second.handle == -1
 		|| CheckSoundMem(it->second.handle) == 1)
@@ -60,7 +60,7 @@ void SoundManager::PlaySoundId(SOUND_ID soundId, bool isLoop)
 		return;
 	}
 
-	// ƒTƒEƒ“ƒh‚ğÄ¶‚³‚¹‚é
+	// ã‚µã‚¦ãƒ³ãƒ‰ã‚’å†ç”Ÿã•ã›ã‚‹
 	SetVolume(soundId, it->second.volume);
 	PlaySoundMem(it->second.handle,
 		isLoop ? DX_PLAYTYPE_LOOP : DX_PLAYTYPE_BACK);
@@ -68,7 +68,7 @@ void SoundManager::PlaySoundId(SOUND_ID soundId, bool isLoop)
 
 void SoundManager::StopSound(SOUND_ID soundId)
 {
-	// ‘ÎÛƒTƒEƒ“ƒh‚ª–¢“o˜^E–³ŒøA‚Ü‚½‚Í–¢Ä¶‚È‚ç’â~‚µ‚È‚¢
+	// å¯¾è±¡ã‚µã‚¦ãƒ³ãƒ‰ãŒæœªç™»éŒ²ãƒ»ç„¡åŠ¹ã€ã¾ãŸã¯æœªå†ç”Ÿãªã‚‰åœæ­¢ã—ãªã„
 	auto it = sounds_.find(soundId);
 	if (it == sounds_.end() || it->second.handle == -1
 		|| CheckSoundMem(it->second.handle) != 1)
@@ -76,13 +76,13 @@ void SoundManager::StopSound(SOUND_ID soundId)
 		return;
 	}
 
-	// ƒTƒEƒ“ƒh‚ğ’â~
+	// ã‚µã‚¦ãƒ³ãƒ‰ã‚’åœæ­¢
 	StopSoundMem(it->second.handle);
 }
 
 void SoundManager::AllStopSound(void)
 {
-	// ‚·‚×‚Ä‚ÌƒTƒEƒ“ƒh‚ğ’â~
+	// ã™ã¹ã¦ã®ã‚µã‚¦ãƒ³ãƒ‰ã‚’åœæ­¢
 	for (const auto& sound : sounds_)
 	{
 		int stopHandle = sound.second.handle;
@@ -95,7 +95,7 @@ void SoundManager::AllStopSound(void)
 
 void SoundManager::AllStopSE(void)
 {
-	// BGMˆÈŠO‚Ì‚·‚×‚Ä‚ÌSE‚ğ’â~
+	// BGMä»¥å¤–ã®ã™ã¹ã¦ã®SEã‚’åœæ­¢
 	for (const auto& sound : sounds_)
 	{
 		if (!sound.second.isBgm && sound.second.handle != -1
@@ -108,20 +108,20 @@ void SoundManager::AllStopSE(void)
 
 void SoundManager::SetVolume(SOUND_ID id, int volume)
 {
-	// —LŒø‚ÈƒTƒEƒ“ƒhƒnƒ“ƒhƒ‹‚ªŒ©‚Â‚©‚ê‚Î‰¹—Ê‚ğ•ÏX
+	// æœ‰åŠ¹ãªã‚µã‚¦ãƒ³ãƒ‰ãƒãƒ³ãƒ‰ãƒ«ãŒè¦‹ã¤ã‹ã‚Œã°éŸ³é‡ã‚’å¤‰æ›´
 	auto it = sounds_.find(id);
 	if (it == sounds_.end() || it->second.handle == -1)
 	{
 		return;
 	}
 
-	// ƒTƒEƒ“ƒh‰¹—Êİ’è
+	// ã‚µã‚¦ãƒ³ãƒ‰éŸ³é‡è¨­å®š
 	ChangeVolumeSoundMem(CalcVolume(volume), it->second.handle);
 }
 
 void SoundManager::SetSpeed(SOUND_ID id, float speed)
 {
-	// —LŒø‚ÈƒTƒEƒ“ƒhƒnƒ“ƒhƒ‹‚ÆŠî€ü”g”‚ª‚ ‚ê‚ÎÄ¶‘¬“x‚ğ•ÏX
+	// æœ‰åŠ¹ãªã‚µã‚¦ãƒ³ãƒ‰ãƒãƒ³ãƒ‰ãƒ«ã¨åŸºæº–å‘¨æ³¢æ•°ãŒã‚ã‚Œã°å†ç”Ÿé€Ÿåº¦ã‚’å¤‰æ›´
 	auto it = sounds_.find(id);
 
 	if (it == sounds_.end() 
@@ -131,12 +131,6 @@ void SoundManager::SetSpeed(SOUND_ID id, float speed)
 		return;
 	}
 
-	// ƒTƒEƒ“ƒhÄ¶‘¬“xİ’è
+	// ã‚µã‚¦ãƒ³ãƒ‰å†ç”Ÿé€Ÿåº¦è¨­å®š
 	SetFrequencySoundMem(static_cast<int>(it->second.baseFreq * speed), it->second.handle);
-}
-
-SoundManager::SoundManager(void)
-{
-	// ŠÇ—ƒ}ƒbƒv‚ğƒNƒŠƒA
-	sounds_.clear();
 }

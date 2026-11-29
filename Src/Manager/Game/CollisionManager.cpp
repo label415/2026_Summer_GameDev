@@ -1,4 +1,4 @@
-#include <algorithm>
+﻿#include <algorithm>
 #include "../../Object/Common/Collider/ColliderCapsule.h"
 #include "../../Object/Common/Collider/ColliderModel.h"
 #include "../../Object/Common/Collider/ColliderLine.h"
@@ -23,7 +23,7 @@ void CollisionManager::Update(void)
 	);
 
 	// コライダーが存在しない場合は処理しない
-	if (colliders_.empty()) return;
+	if (colliders_.empty())return;
 
 	// 前回の衝突結果を全コライダークリア
 	for (auto& col : colliders_)
@@ -101,41 +101,56 @@ void CollisionManager::ResolveCollision(
 	if (shape1 == ColliderBase::SHAPE::CAPSULE
 		&& shape2 == ColliderBase::SHAPE::CAPSULE)
 	{
-		auto cap1 = std::static_pointer_cast<ColliderCapsule>(colA);
-		auto cap2 = std::static_pointer_cast<ColliderCapsule>(colB);
-		isHit = CollisionUtility::IsHit(*cap1, *cap2);
+		auto cap1 = std::dynamic_pointer_cast<ColliderCapsule>(colA);
+		auto cap2 = std::dynamic_pointer_cast<ColliderCapsule>(colB);
+		if (cap1 && cap2)
+		{
+			isHit = CollisionUtility::IsHit(*cap1, *cap2);
+		}
 	}
 	// スフィア vs カプセル
 	else if (shape1 == ColliderBase::SHAPE::SPHERE
 		&& shape2 == ColliderBase::SHAPE::CAPSULE)
 	{
-		auto sphere = std::static_pointer_cast<ColliderSphere>(colA);
-		auto cap = std::static_pointer_cast<ColliderCapsule>(colB);
-		isHit = CollisionUtility::IsHit(*cap, *sphere);
+		auto sphere = std::dynamic_pointer_cast<ColliderSphere>(colA);
+		auto cap = std::dynamic_pointer_cast<ColliderCapsule>(colB);
+		if (sphere && cap)
+		{
+			isHit = CollisionUtility::IsHit(*cap, *sphere);
+		}
 	}
 	// カプセル vs モデル
 	else if (shape1 == ColliderBase::SHAPE::CAPSULE
 		&& shape2 == ColliderBase::SHAPE::MODEL)
 	{
-		auto cap = std::static_pointer_cast<ColliderCapsule>(colA);
-		auto model = std::static_pointer_cast<ColliderModel>(colB);
-		isHit = CollisionUtility::IsHit(*cap, *model);
+		auto cap = std::dynamic_pointer_cast<ColliderCapsule>(colA);
+		auto model = std::dynamic_pointer_cast<ColliderModel>(colB);
+		if (cap && model)
+		{
+			isHit = CollisionUtility::IsHit(*cap, *model);
+		}
 	}
 	// スフィア vs モデル
 	else if (shape1 == ColliderBase::SHAPE::SPHERE
 		&& shape2 == ColliderBase::SHAPE::MODEL)
 	{
-		auto sphere = std::static_pointer_cast<ColliderSphere>(colA);
-		auto model = std::static_pointer_cast<ColliderModel>(colB);
-		isHit = CollisionUtility::IsHit(*sphere, *model);
+		auto sphere = std::dynamic_pointer_cast<ColliderSphere>(colA);
+		auto model = std::dynamic_pointer_cast<ColliderModel>(colB);
+		if (sphere && model)
+		{
+			isHit = CollisionUtility::IsHit(*sphere, *model);
+		}
 	}
 	// ライン vs モデル
 	else if (shape1 == ColliderBase::SHAPE::LINE
 		&& shape2 == ColliderBase::SHAPE::MODEL)
 	{
-		auto line = std::static_pointer_cast<ColliderLine>(colA);
-		auto model = std::static_pointer_cast<ColliderModel>(colB);
-		isHit = CollisionUtility::IsHit(*line, *model);
+		auto line = std::dynamic_pointer_cast<ColliderLine>(colA);
+		auto model = std::dynamic_pointer_cast<ColliderModel>(colB);
+		if (line && model)
+		{
+			isHit = CollisionUtility::IsHit(*line, *model);
+		}
 	}
 
 	if (isHit)
@@ -184,8 +199,8 @@ bool CollisionManager::CheckWallOcclusion(const VECTOR& start, const VECTOR& end
 			|| locked->GetShape() != ColliderBase::SHAPE::MODEL
 			|| locked->GetTag() != ColliderBase::TAG::STAGE)continue;
 
-		auto modelCol = std::static_pointer_cast<ColliderModel>(locked);
-		if (!modelCol || !modelCol->GetIsCollider()) continue;
+		auto modelCol = std::dynamic_pointer_cast<ColliderModel>(locked);
+		if (!modelCol || !modelCol->GetIsCollider())continue;
 
 		// CollisionUtility の線分 vs モデル交差判定
 		if (CollisionUtility::IsHit(

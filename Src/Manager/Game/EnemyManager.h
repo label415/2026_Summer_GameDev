@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include "../../Object/Actor/Character/Enemy/EnemyBase.h"
 
@@ -9,40 +9,40 @@ class EnemyManager
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	EnemyManager(void) {}
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	EnemyManager(void) = default;
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~EnemyManager(void) {}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~EnemyManager(void) = default;
 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	void Load(void);
 
-	// ‰Šú‰»
-	void Init(void);
+	// èª­ã¿è¾¼ã¿å¾Œã®åˆæœŸåŒ–
+	void LoadEnd(void);
 
-	// XV
+	// æ›´æ–°
 	void Update(void);
 
-	// •`‰æ
+	// æç”»
 	void Draw(void);
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release(void);
 
-	// ƒGƒlƒ~[
-	const std::vector<std::shared_ptr<EnemyBase>>& GetEnemies() const {return enemys_;}
+	// ã‚¨ãƒãƒŸãƒ¼
+	const std::vector<std::shared_ptr<EnemyBase>>& GetEnemies(void) const { return enemies_; }
 
-	// CSV‚©‚ç“Gî•ñ‚Ì“Çæ‚ğs‚¤
+	// CSVã‹ã‚‰æ•µæƒ…å ±ã®èª­å–ã‚’è¡Œã†
 	void LoadCsvData(void);
 
-	// ƒGƒlƒ~[¶¬
+	// ã‚¨ãƒãƒŸãƒ¼ç”Ÿæˆ
 	void Create(const EnemyBase::EnemyData& data);
 
 private:
 
-	// ƒGƒlƒ~[
-	std::vector<std::shared_ptr<EnemyBase>> enemys_;
+	// ã‚¨ãƒãƒŸãƒ¼
+	std::vector<std::shared_ptr<EnemyBase>> enemies_;
 
 };
 

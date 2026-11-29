@@ -1,4 +1,4 @@
-#include <string>
+ï»¿#include <string>
 #include <fstream>
 #include <sstream>
 #include <vector>
@@ -8,7 +8,7 @@
 
 float AsoUtility::Clamp(float v, float min, float max)
 {
-	// ’l‚ğw’è‚ÌÅ¬’l?Å‘å’l‚Ì”ÍˆÍ“à‚Éû‚ß‚é
+	// å€¤ã‚’æŒ‡å®šã®æœ€å°å€¤?æœ€å¤§å€¤ã®ç¯„å›²å†…ã«åã‚ã‚‹
 	if (v > max)
 	{
 		v = max;
@@ -24,7 +24,7 @@ float AsoUtility::Clamp(float v, float min, float max)
 
 double AsoUtility::DegIn360(double deg)
 {
-	// Šp“x(“x)‚ğ 0.0?360.0 ‚Ì”ÍˆÍ‚ÉÜ‚è•Ô‚·
+	// è§’åº¦(åº¦)ã‚’ 0.0?360.0 ã®ç¯„å›²ã«æŠ˜ã‚Šè¿”ã™
 	deg = fmod(deg, DEG_360);
 	if (deg < 0.0f)
 	{
@@ -35,7 +35,7 @@ double AsoUtility::DegIn360(double deg)
 
 double AsoUtility::RadIn2PI(double rad)
 {
-	// Šp“x(ƒ‰ƒWƒAƒ“)‚ğ 0.0?2ƒÎ ‚Ì”ÍˆÍ‚ÉÜ‚è•Ô‚·
+	// è§’åº¦(ãƒ©ã‚¸ã‚¢ãƒ³)ã‚’ 0.0?2Ï€ ã®ç¯„å›²ã«æŠ˜ã‚Šè¿”ã™
 	rad = fmod(rad, DX_TWO_PI);
 	if (rad < 0.0)
 	{
@@ -51,30 +51,30 @@ int AsoUtility::DirNearAroundRad(float from, float to)
 
 	if (diff >= 0.0f)
 	{
-		// ”äŠrŒ³‚æ‚è‚àŒv‰ñ‚è‚ÉˆÊ’u‚·‚é
+		// æ¯”è¼ƒå…ƒã‚ˆã‚Šã‚‚æ™‚è¨ˆå›ã‚Šã«ä½ç½®ã™ã‚‹
 		if (diff > DX_PI_F)
 		{
-			// ‚Å‚àA180“xˆÈã—£‚ê‚Ä‚¢‚é‚Ì‚ÅA”½Œv‰ñ‚è‚Ì•û‚ª‹ß‚¢
+			// ã§ã‚‚ã€180åº¦ä»¥ä¸Šé›¢ã‚Œã¦ã„ã‚‹ã®ã§ã€åæ™‚è¨ˆå›ã‚Šã®æ–¹ãŒè¿‘ã„
 			ret = -1.0f;
 		}
 		else
 		{
-			// Œv‰ñ‚è
+			// æ™‚è¨ˆå›ã‚Š
 			ret = 1.0f;
 		}
 
 	}
 	else
 	{
-		// ”äŠrŒ³‚æ‚è‚à”½Œv‰ñ‚è‚ÉˆÊ’u‚·‚é
+		// æ¯”è¼ƒå…ƒã‚ˆã‚Šã‚‚åæ™‚è¨ˆå›ã‚Šã«ä½ç½®ã™ã‚‹
 		if (diff < -DX_PI_F)
 		{
-			// ‚Å‚àA180“xˆÈã—£‚ê‚Ä‚¢‚é‚Ì‚ÅAŒv‰ñ‚è‚Ì•û‚ª‹ß‚¢
+			// ã§ã‚‚ã€180åº¦ä»¥ä¸Šé›¢ã‚Œã¦ã„ã‚‹ã®ã§ã€æ™‚è¨ˆå›ã‚Šã®æ–¹ãŒè¿‘ã„
 			ret = 1.0f;
 		}
 		else
 		{
-			// ”½Œv‰ñ‚è
+			// åæ™‚è¨ˆå›ã‚Š
 			ret = -1.0f;
 		}
 	}
@@ -89,29 +89,29 @@ int AsoUtility::DirNearAroundDeg(float from, float to)
 
 	if (diff >= 0.0f)
 	{
-		// ”äŠrŒ³‚æ‚è‚àŒv‰ñ‚è‚ÉˆÊ’u‚·‚é
+		// æ¯”è¼ƒå…ƒã‚ˆã‚Šã‚‚æ™‚è¨ˆå›ã‚Šã«ä½ç½®ã™ã‚‹
 		if (diff > DEG_180)
 		{
-			// ‚Å‚àA180“xˆÈã—£‚ê‚Ä‚¢‚é‚Ì‚ÅA”½Œv‰ñ‚è‚Ì•û‚ª‹ß‚¢
+			// ã§ã‚‚ã€180åº¦ä»¥ä¸Šé›¢ã‚Œã¦ã„ã‚‹ã®ã§ã€åæ™‚è¨ˆå›ã‚Šã®æ–¹ãŒè¿‘ã„
 			ret = -1.0f;
 		}
 		else
 		{
-			// Œv‰ñ‚è
+			// æ™‚è¨ˆå›ã‚Š
 			ret = 1.0f;
 		}
 	}
 	else
 	{
-		// ”äŠrŒ³‚æ‚è‚à”½Œv‰ñ‚è‚ÉˆÊ’u‚·‚é
+		// æ¯”è¼ƒå…ƒã‚ˆã‚Šã‚‚åæ™‚è¨ˆå›ã‚Šã«ä½ç½®ã™ã‚‹
 		if (diff < -DEG_180)
 		{
-			// ‚Å‚àA180“xˆÈã—£‚ê‚Ä‚¢‚é‚Ì‚ÅAŒv‰ñ‚è‚Ì•û‚ª‹ß‚¢
+			// ã§ã‚‚ã€180åº¦ä»¥ä¸Šé›¢ã‚Œã¦ã„ã‚‹ã®ã§ã€æ™‚è¨ˆå›ã‚Šã®æ–¹ãŒè¿‘ã„
 			ret = 1.0f;
 		}
 		else
 		{
-			// ”½Œv‰ñ‚è
+			// åæ™‚è¨ˆå›ã‚Š
 			ret = -1.0f;
 		}
 	}
@@ -121,7 +121,7 @@ int AsoUtility::DirNearAroundDeg(float from, float to)
 
 int AsoUtility::Lerp(int start, int end, float t)
 {
-	// üŒ`•âŠÔ
+	// ç·šå½¢è£œé–“
 	if (t >= 1.0f)
 	{
 		return end;
@@ -134,7 +134,7 @@ int AsoUtility::Lerp(int start, int end, float t)
 
 float AsoUtility::Lerp(float start, float end, float t)
 {
-	// üŒ`•âŠÔ
+	// ç·šå½¢è£œé–“
 	if (t >= 1.0f)
 	{
 		return end;
@@ -147,7 +147,7 @@ float AsoUtility::Lerp(float start, float end, float t)
 
 double AsoUtility::Lerp(double start, double end, double t)
 {
-	// üŒ`•âŠÔ
+	// ç·šå½¢è£œé–“
 	if (t >= 1.0)
 	{
 		return end;
@@ -160,7 +160,7 @@ double AsoUtility::Lerp(double start, double end, double t)
 
 Vector2 AsoUtility::Lerp(const Vector2& start, const Vector2& end, float t)
 {
-	// üŒ`•âŠÔ
+	// ç·šå½¢è£œé–“
 	if (t >= 1.0f)
 	{
 		return end;
@@ -174,7 +174,7 @@ Vector2 AsoUtility::Lerp(const Vector2& start, const Vector2& end, float t)
 
 VECTOR AsoUtility::Lerp(const VECTOR& start, const VECTOR& end, float t)
 {
-	// üŒ`•âŠÔ
+	// ç·šå½¢è£œé–“
 	if (t >= 1.0f)
 	{
 		return end;
@@ -190,7 +190,7 @@ VECTOR AsoUtility::Lerp(const VECTOR& start, const VECTOR& end, float t)
 
 double AsoUtility::LerpDeg(double start, double end, double t)
 {
-	// Šp“x·‚ª180“x‚ğ’´‚¦‚éê‡‚ÍÅ’ZŒo˜H‘¤‚Ö•â³‚µ‚Ä•âŠÔ
+	// è§’åº¦å·®ãŒ180åº¦ã‚’è¶…ãˆã‚‹å ´åˆã¯æœ€çŸ­çµŒè·¯å´ã¸è£œæ­£ã—ã¦è£œé–“
 	double ret;
 	double diff = end - start;
 
@@ -222,7 +222,7 @@ double AsoUtility::LerpDeg(double start, double end, double t)
 
 COLOR_F AsoUtility::Lerp(const COLOR_F& start, const COLOR_F& end, float t)
 {
-	// üŒ`•âŠÔ
+	// ç·šå½¢è£œé–“
 	if (t >= 1.0f)
 	{
 		return end;
@@ -238,7 +238,7 @@ COLOR_F AsoUtility::Lerp(const COLOR_F& start, const COLOR_F& end, float t)
 
 Vector2 AsoUtility::Bezier(const Vector2& p1, const Vector2& p2, const Vector2& p3, float t)
 {
-	// 2ŸƒxƒWƒF‹Èü(2D)‚Ì•âŠÔ“_‚ğZo
+	// 2æ¬¡ãƒ™ã‚¸ã‚§æ›²ç·š(2D)ã®è£œé–“ç‚¹ã‚’ç®—å‡º
 	Vector2 a = Lerp(p1, p2, t);
 	Vector2 b = Lerp(p2, p3, t);
 	return Lerp(a, b, t);
@@ -246,7 +246,7 @@ Vector2 AsoUtility::Bezier(const Vector2& p1, const Vector2& p2, const Vector2& 
 
 VECTOR AsoUtility::Bezier(const VECTOR& p1, const VECTOR& p2, const VECTOR& p3, float t)
 {
-	// 2ŸƒxƒWƒF‹Èü(3D)‚Ì•âŠÔ“_‚ğZo
+	// 2æ¬¡ãƒ™ã‚¸ã‚§æ›²ç·š(3D)ã®è£œé–“ç‚¹ã‚’ç®—å‡º
 	VECTOR a = Lerp(p1, p2, t);
 	VECTOR b = Lerp(p2, p3, t);
 	return Lerp(a, b, t);
@@ -254,7 +254,7 @@ VECTOR AsoUtility::Bezier(const VECTOR& p1, const VECTOR& p2, const VECTOR& p3, 
 
 VECTOR AsoUtility::RotXZPos(const VECTOR& centerPos, const VECTOR& radiusPos, float rad)
 {
-	// ’†SÀ•W‚ğŠî€‚ÉXZ•½–Êã‚Åw’èŠp“x‰ñ“]‚³‚¹‚½À•W‚ğZo
+	// ä¸­å¿ƒåº§æ¨™ã‚’åŸºæº–ã«XZå¹³é¢ä¸Šã§æŒ‡å®šè§’åº¦å›è»¢ã•ã›ãŸåº§æ¨™ã‚’ç®—å‡º
 	float x = ((radiusPos.x - centerPos.x) * cosf(rad)) - ((radiusPos.z - centerPos.z) * sinf(rad));
 	float z = ((radiusPos.x - centerPos.x) * sinf(rad)) + ((radiusPos.z - centerPos.z) * cosf(rad));
 	return VGet(centerPos.x + x, radiusPos.y, centerPos.z + z);
@@ -262,16 +262,16 @@ VECTOR AsoUtility::RotXZPos(const VECTOR& centerPos, const VECTOR& radiusPos, fl
 
 bool AsoUtility::IsHitSpheres(const VECTOR& pos1, float radius1, const VECTOR& pos2, float radius2)
 {
-	// ‹…‘Ì“¯m‚ÌÕ“Ë”»’è
+	// çƒä½“åŒå£«ã®è¡çªåˆ¤å®š
 	bool ret = false;
 
-	// ‚¨Œİ‚¢‚Ì”¼Œa‚Ì‡Œv
+	// ãŠäº’ã„ã®åŠå¾„ã®åˆè¨ˆ
 	float radius = radius1 + radius2;
 
-	// À•W‚Ì·‚©‚ç‚¨Œİ‚¢‚Ì‹——£‚ğæ‚é
+	// åº§æ¨™ã®å·®ã‹ã‚‰ãŠäº’ã„ã®è·é›¢ã‚’å–ã‚‹
 	VECTOR diff = VSub(pos2, pos1);
 
-	// O•½•û‚Ì’è—‚Å”äŠr(SqrMagnitude‚Æ“¯‚¶)
+	// ä¸‰å¹³æ–¹ã®å®šç†ã§æ¯”è¼ƒ(SqrMagnitudeã¨åŒã˜)
 	float dis = (diff.x * diff.x) + (diff.y * diff.y) + (diff.z * diff.z);
 	if (dis < (radius * radius))
 	{
@@ -287,49 +287,49 @@ bool AsoUtility::IsHitSphereCapsule(
 {
 	bool ret = false;
 
-	// ƒJƒvƒZƒ‹‹…‘Ì‚Ì’†S‚ğŒq‚®ƒxƒNƒgƒ‹
+	// ã‚«ãƒ—ã‚»ãƒ«çƒä½“ã®ä¸­å¿ƒã‚’ç¹‹ããƒ™ã‚¯ãƒˆãƒ«
 	VECTOR cap1to2 = VSub(capPos2, capPos1);
 
-	// ƒxƒNƒgƒ‹‚ğ³‹K‰»
+	// ãƒ™ã‚¯ãƒˆãƒ«ã‚’æ­£è¦åŒ–
 	VECTOR cap1to2ENor = VNorm(cap1to2);
 
-	// ƒJƒvƒZƒ‹Œq‚¬‚Ì’PˆÊƒxƒNƒgƒ‹‚ÆA
-	// ‚»‚ÌƒxƒNƒgƒ‹Œ³‚©‚ç‹…‘Ì‚Ö‚ÌƒxƒNƒgƒ‹‚Ì“àÏ‚ğæ‚é
+	// ã‚«ãƒ—ã‚»ãƒ«ç¹‹ãã®å˜ä½ãƒ™ã‚¯ãƒˆãƒ«ã¨ã€
+	// ãã®ãƒ™ã‚¯ãƒˆãƒ«å…ƒã‹ã‚‰çƒä½“ã¸ã®ãƒ™ã‚¯ãƒˆãƒ«ã®å†…ç©ã‚’å–ã‚‹
 	float dot = VDot(cap1to2ENor, VSub(sphPos, capPos1));
 
-	// “àÏ‚Å‹‚ß‚½Ë‰e‹——£‚ğg‚Á‚ÄAƒJƒvƒZƒ‹Œq‚¬ã‚ÌÀ•W‚ğæ‚é
+	// å†…ç©ã§æ±‚ã‚ãŸå°„å½±è·é›¢ã‚’ä½¿ã£ã¦ã€ã‚«ãƒ—ã‚»ãƒ«ç¹‹ãä¸Šã®åº§æ¨™ã‚’å–ã‚‹
 	VECTOR capRidePos = VAdd(capPos1, VScale(cap1to2ENor, dot));
 
-	// ƒJƒvƒZƒ‹Œq‚¬‚ÌƒxƒNƒgƒ‹‚Ì’·‚³‚ğæ‚é
+	// ã‚«ãƒ—ã‚»ãƒ«ç¹‹ãã®ãƒ™ã‚¯ãƒˆãƒ«ã®é•·ã•ã‚’å–ã‚‹
 	float len = AsoUtility::MagnitudeF(cap1to2);
 
-	// ‹…‘Ì‚ªƒJƒvƒZƒ‹Œq‚¬ã‚É‚¢‚é‚©”»•Ê‚·‚é‚½‚ßA”ä—¦‚ğæ‚é
+	// çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ç¹‹ãä¸Šã«ã„ã‚‹ã‹åˆ¤åˆ¥ã™ã‚‹ãŸã‚ã€æ¯”ç‡ã‚’å–ã‚‹
 	float rate = dot / len;
 
 	VECTOR centerPos;
 
-	// ‹…‘Ì‚ÌˆÊ’u‚ª‚RƒGƒŠƒA‚É•ªŠ„‚³‚ê‚½ƒJƒvƒZƒ‹Œ`ó‚Ì‚Ç‚±‚É‚¢‚é‚©”»•Ê
+	// çƒä½“ã®ä½ç½®ãŒï¼“ã‚¨ãƒªã‚¢ã«åˆ†å‰²ã•ã‚ŒãŸã‚«ãƒ—ã‚»ãƒ«å½¢çŠ¶ã®ã©ã“ã«ã„ã‚‹ã‹åˆ¤åˆ¥
 	if (rate > 0.0f && rate <= 1.0f)
 	{
-		// ‡@‹…‘Ì‚ªƒJƒvƒZƒ‹Œq‚¬ã‚É‚¢‚é
+		// â‘ çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ç¹‹ãä¸Šã«ã„ã‚‹
 		centerPos = VAdd(capPos1, VScale(cap1to2ENor, dot));
 	}
 	else if (rate > 1.0f)
 	{
-		// ‡A‹…‘Ì‚ªƒJƒvƒZƒ‹‚ÌI“_‘¤‚É‚¢‚é
+		// â‘¡çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ã®çµ‚ç‚¹å´ã«ã„ã‚‹
 		centerPos = capPos2;
 	}
 	else if (rate < 0.0f)
 	{
-		// ‡B‹…‘Ì‚ªƒJƒvƒZƒ‹‚Ìn“_‘¤‚É‚¢‚é
+		// â‘¢çƒä½“ãŒã‚«ãƒ—ã‚»ãƒ«ã®å§‹ç‚¹å´ã«ã„ã‚‹
 		centerPos = capPos1;
 	}
 	else
 	{
-		// ‚±‚±‚É‚«‚Ä‚Í‚¢‚¯‚È‚¢
+		// ã“ã“ã«ãã¦ã¯ã„ã‘ãªã„
 	}
 
-	// ‹…‘Ì“¯m‚Ì“–‚½‚è”»’è
+	// çƒä½“åŒå£«ã®å½“ãŸã‚Šåˆ¤å®š
 	if (AsoUtility::IsHitSpheres(centerPos, capRadius, sphPos, sphRadius))
 	{
 		ret = true;
@@ -344,7 +344,7 @@ bool AsoUtility::IsHitSphereCapsule(
 
 bool AsoUtility::Equals(const VECTOR& v1, const VECTOR& v2)
 {
-	// Še²¬•ª‚ªŠ®‘Sˆê’v‚µ‚Ä‚¢‚é‚©‚ğ”»’è
+	// å„è»¸æˆåˆ†ãŒå®Œå…¨ä¸€è‡´ã—ã¦ã„ã‚‹ã‹ã‚’åˆ¤å®š
 	if (v1.x == v2.x && v1.y == v2.y && v1.z == v2.z)
 	{
 		return true;
@@ -354,7 +354,7 @@ bool AsoUtility::Equals(const VECTOR& v1, const VECTOR& v2)
 
 bool AsoUtility::EqualsVZero(const VECTOR& v1)
 {
-	// ƒ[ƒƒxƒNƒgƒ‹‚Æˆê’v‚µ‚Ä‚¢‚é‚©‚ğ”»’è
+	// ã‚¼ãƒ­ãƒ™ã‚¯ãƒˆãƒ«ã¨ä¸€è‡´ã—ã¦ã„ã‚‹ã‹ã‚’åˆ¤å®š
 	const VECTOR& v2 = VECTOR_ZERO;
 	if (v1.x == v2.x && v1.y == v2.y && v1.z == v2.z)
 	{
@@ -365,7 +365,7 @@ bool AsoUtility::EqualsVZero(const VECTOR& v1)
 
 VECTOR AsoUtility::Normalize(const Vector2& v)
 {
-	// 2DƒxƒNƒgƒ‹‚ğ3DŒ`®(Z=0)‚É•ÏŠ·‚µ‚Ä³‹K‰»
+	// 2Dãƒ™ã‚¯ãƒˆãƒ«ã‚’3Då½¢å¼(Z=0)ã«å¤‰æ›ã—ã¦æ­£è¦åŒ–
 	Vector2F vf = v;
 	VECTOR ret = VGet(
 		vf.x,
@@ -381,11 +381,11 @@ VECTOR AsoUtility::Normalize(const Vector2& v)
 
 VECTOR AsoUtility::VNormalize(const VECTOR& v)
 {
-	// ƒ[ƒƒxƒNƒgƒ‹‚Å‚È‚¯‚ê‚Î³‹K‰»‚ğÀs
+	// ã‚¼ãƒ­ãƒ™ã‚¯ãƒˆãƒ«ã§ãªã‘ã‚Œã°æ­£è¦åŒ–ã‚’å®Ÿè¡Œ
 	if (AsoUtility::EqualsVZero(v))
 	{
-		// QuaternionŒvZ‚Åƒ[ƒ‚ğ“n‚µ‚ÄA
-		// ƒGƒ‰[(-1, -1, -1)‚ª•Ô‚Á‚Ä‚­‚é‚Æ¢‚é
+		// Quaternionè¨ˆç®—ã§ã‚¼ãƒ­ã‚’æ¸¡ã—ã¦ã€
+		// ã‚¨ãƒ©ãƒ¼(-1, -1, -1)ãŒè¿”ã£ã¦ãã‚‹ã¨å›°ã‚‹
 		return v;
 	}
 	return VNorm(v);
@@ -402,8 +402,8 @@ double AsoUtility::AngleDeg(const VECTOR& from, const VECTOR& to)
 		return 0.0f;
 	}
 
-	//float dot = std::clamp(Dot(from, to) / denominator, -1.0f, 1.0f);
-	//auto dot = Dot(from, to) / denominator;
+	// float dot = std::clamp(Dot(from, to) / denominator, -1.0f, 1.0f);
+	// auto dot = Dot(from, to) / denominator;
 	auto dot = VDot(from, to) / denominator;
 	if (dot < -1.0f)
 	{
@@ -419,7 +419,7 @@ double AsoUtility::AngleDeg(const VECTOR& from, const VECTOR& to)
 
 void AsoUtility::DrawLineDir(const VECTOR& pos, const VECTOR& dir, int color, float len)
 {
-	// •ûŒüƒxƒNƒgƒ‹‚É‰ˆ‚Á‚Äü•ª‚Ææ’[‚Ì‹…‘Ìƒ}[ƒJ[‚ğ•`‰æ
+	// æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã«æ²¿ã£ã¦ç·šåˆ†ã¨å…ˆç«¯ã®çƒä½“ãƒãƒ¼ã‚«ãƒ¼ã‚’æç”»
 	constexpr float radius = 5.0f;
 	constexpr int divNum = 5;
 
@@ -432,7 +432,7 @@ void AsoUtility::DrawLineDir(const VECTOR& pos, const VECTOR& dir, int color, fl
 
 void AsoUtility::DrawLineXYZ(const VECTOR& pos, const MATRIX& rot, float len)
 {
-	// ‰ñ“]s—ñ‚©‚çXYZƒ[ƒJƒ‹²•ûŒü‚ğ‹‚ß‚ÄƒfƒoƒbƒOü•ª‚ğ•`‰æ
+	// å›è»¢è¡Œåˆ—ã‹ã‚‰XYZãƒ­ãƒ¼ã‚«ãƒ«è»¸æ–¹å‘ã‚’æ±‚ã‚ã¦ãƒ‡ãƒãƒƒã‚°ç·šåˆ†ã‚’æç”»
 	VECTOR dir;
 
 	// X
@@ -450,7 +450,7 @@ void AsoUtility::DrawLineXYZ(const VECTOR& pos, const MATRIX& rot, float len)
 
 void AsoUtility::DrawLineXYZ(const VECTOR& pos, const Quaternion& rot, float len)
 {
-	// ƒNƒH[ƒ^ƒjƒIƒ“‚©‚çXYZƒ[ƒJƒ‹²•ûŒü‚ğ‹‚ß‚ÄƒfƒoƒbƒOü•ª‚ğ•`‰æ
+	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‹ã‚‰XYZãƒ­ãƒ¼ã‚«ãƒ«è»¸æ–¹å‘ã‚’æ±‚ã‚ã¦ãƒ‡ãƒãƒƒã‚°ç·šåˆ†ã‚’æç”»
 	VECTOR dir;
 
 	// X
@@ -468,7 +468,7 @@ void AsoUtility::DrawLineXYZ(const VECTOR& pos, const Quaternion& rot, float len
 
 std::vector<std::string> AsoUtility::Split(std::string& line, char delimiter)
 {
-	// w’è‹æØ‚è•¶š‚Å•¶š—ñ‚ğ•ªŠ„‚µ‚Ä”z—ñ‚ÖŠi”[
+	// æŒ‡å®šåŒºåˆ‡ã‚Šæ–‡å­—ã§æ–‡å­—åˆ—ã‚’åˆ†å‰²ã—ã¦é…åˆ—ã¸æ ¼ç´
 	std::istringstream stream(line);
 	std::string field;
 	std::vector<std::string> result;

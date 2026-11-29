@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include "ResourceBase.h"
 
@@ -6,24 +6,24 @@ class ResourceModel : public ResourceBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ResourceModel(const std::wstring& path);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ResourceModel(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ResourceModel(void)override = default;
 
-	// “Ç‚İ‚İ
-	void Load(void) override;
+	// èª­ã¿è¾¼ã¿
+	void Load(void)override;
 
-	// ‰ğ•ú
-	void Release(void) override;
+	// è§£æ”¾
+	void Release(void)override;
 
-	// ƒ‚ƒfƒ‹‚Ì•¡»
+	// ãƒ¢ãƒ‡ãƒ«ã®è¤‡è£½
 	int Duplicate(void);
 
 private:
 
-	// •¡»Ï‚İƒ‚ƒfƒ‹ƒnƒ“ƒhƒ‹ˆê——
+	// è¤‡è£½æ¸ˆã¿ãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ä¸€è¦§
 	std::vector<int> duplicateModelIds_;
 
 };

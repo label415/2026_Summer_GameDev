@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "WeaponBase.h"
 
@@ -8,48 +8,51 @@ class WeaponBlade : public WeaponBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	WeaponBlade(const Transform& followTransform, int followFrameId);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~WeaponBlade(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~WeaponBlade(void)override = default;
 
-	// XV
-	void Update(void) override;
+	// æ›´æ–°
+	void Update(void)override;
 
-	// ƒRƒ‰ƒCƒ_[‚ğİ’è
-	void SetCollider(void) override;
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’è¨­å®š
+	void SetCollider(void)override;
 
-	// ƒRƒ‰ƒCƒ_[‚ğƒNƒŠƒA
-	void ClearCollider(void) override;
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’ã‚¯ãƒªã‚¢
+	void ClearCollider(void)override;
 
 protected:
 
-	// ƒŠƒ\[ƒXƒ[ƒh
-	void InitLoad(void) override;
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
+	void InitLoad(void)override;
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
-	void InitTransform(void) override;
+	// ãƒ¢ãƒ‡ãƒ«è¨­å®š
+	void InitModel(void)override;
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
-	void InitCollider(void) override;
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
+	void InitTransform(void)override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
-	void InitAnimation(void) override {}
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
+	void InitCollider(void)override;
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
-	void InitPost(void) override {}
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
+	void InitAnimation(void)override {}
+
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
+	void InitPost(void)override {}
 
 private:
 
-	// ƒ‚ƒfƒ‹‚Ì‘å‚«‚³
+	// ãƒ¢ãƒ‡ãƒ«ã®å¤§ãã•
 	static constexpr float SCALE = 1.3f;
 
-	// ‰Šúƒ[ƒJƒ‹À•WE‰ñ“]
+	// åˆæœŸãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ãƒ»å›è»¢
 	static constexpr VECTOR DEFAULT_LOCAL_POS = { -2.0f, 0.0f, -3.0f };
 	static constexpr float DEFAULT_LOCAL_ROT_Z_DEG = -90.0f;
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‚Ì‰Šú’l
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«ã®åˆæœŸå€¤
 	static constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 150.0f, 0.0f };
 	static constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 20.0f, 0.0f };
 	static constexpr float COL_CAPSULE_RADIUS = 20.0f;

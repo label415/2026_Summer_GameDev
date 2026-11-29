@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "../ActorBase.h"
 
@@ -8,7 +8,7 @@ class WeaponBase : public ActorBase
 {
 public:
 
-	// •Šíí•Ê
+	// æ­¦å™¨ç¨®åˆ¥
 	enum class WEAPON_TYPE
 	{
 		BLADE,
@@ -17,48 +17,48 @@ public:
 		MAX
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	WeaponBase(WEAPON_TYPE weaponType, const Transform& followTransform, int followFrameId);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~WeaponBase(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~WeaponBase(void)override = default;
 
-	// XV
-	virtual void Update(void) override;
+	// æ›´æ–°
+	void Update(void)override;
 
-	// Õ“Ë”»’è‚Ìİ’è
+	// è¡çªåˆ¤å®šã®è¨­å®š
 	virtual void SetCollider(void) = 0;
 
-	// Õ“Ë”»’è‚ÌƒNƒŠƒA
+	// è¡çªåˆ¤å®šã®ã‚¯ãƒªã‚¢
 	virtual void ClearCollider(void) = 0;
 
-	// UŒ‚ƒtƒ‰ƒO‚Ìİ’è
+	// æ”»æ’ƒãƒ•ãƒ©ã‚°ã®è¨­å®š
 	virtual void SetIsAttack(bool isAttack) {};
 
-	// I—¹ƒtƒ‰ƒO‚Ìİ’è
+	// çµ‚äº†ãƒ•ãƒ©ã‚°ã®è¨­å®š
 	virtual void SetIsEnd(bool isEnd) {};
 
-	// •Šíí
+	// æ­¦å™¨ç¨®
 	WEAPON_TYPE GetWeaponType(void) const { return weaponType_; }
 
 protected:
 
-	// •Šíí
+	// æ­¦å™¨ç¨®
 	WEAPON_TYPE weaponType_;
 
-	// ’Ç]æTransform
+	// è¿½å¾“å…ˆTransform
 	const Transform& followTransform_;
 
-	// ƒ[ƒJƒ‹À•W
+	// ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™
 	VECTOR localPos_;
 
-	// ƒ[ƒJƒ‹‰ñ“]
+	// ãƒ­ãƒ¼ã‚«ãƒ«å›è»¢
 	VECTOR localRot_;
 
-	// ’Ç]‘ÎÛ‚ÌƒtƒŒ[ƒ€ID
+	// è¿½å¾“å¯¾è±¡ã®ãƒ•ãƒ¬ãƒ¼ãƒ ID
 	int followFrameId_;
 
-	// “–‚½‚è”»’èÕ“Ë‚ÌXVˆ—
-	void Collision(void) override;
+	// å½“ãŸã‚Šåˆ¤å®šè¡çªæ™‚ã®æ›´æ–°å‡¦ç†
+	void Collision(void)override;
 
 };

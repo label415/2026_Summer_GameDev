@@ -1,62 +1,62 @@
-#pragma once
+ï»¿#pragma once
 
 class Fader
 {
 public:
 
-	// ó‘Ô
+	// çŠ¶æ…‹
 	enum class STATE
 	{
 		NONE,
-		FADE_OUT,	// ™X‚ÉˆÃ“]
-		FADE_IN		// ™X‚É–¾“]
+		FADE_OUT,	// å¾ã€…ã«æš—è»¢
+		FADE_IN		// å¾ã€…ã«æ˜è»¢
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Fader(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~Fader(void) {}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~Fader(void) = default;
 
-	// ó‘Ô‚Ìæ“¾
+	// çŠ¶æ…‹ã®å–å¾—
 	STATE GetState(void) const { return state_; }
 
-	// ƒtƒF[ƒhˆ—‚ªI—¹‚µ‚Ä‚¢‚é‚©
-	bool IsEnd(void) const { return isEnd_; }
+	// ãƒ•ã‚§ãƒ¼ãƒ‰å‡¦ç†ãŒçµ‚äº†ã—ã¦ã„ã‚‹ã‹
+	bool GetIsEnd(void) const { return isEnd_; }
 
-	// w’èƒtƒF[ƒh‚ğŠJn‚·‚é
+	// æŒ‡å®šãƒ•ã‚§ãƒ¼ãƒ‰ã‚’é–‹å§‹ã™ã‚‹
 	void SetFade(STATE state);
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	void Init(void) {}
 
-	// XV
+	// æ›´æ–°
 	void Update(void);
 
-	// •`‰æ
+	// æç”»
 	void Draw(void);
 
 private:
 
-	// “§–¾“xÅ‘å’l
+	// é€æ˜åº¦æœ€å¤§å€¤
 	static constexpr float MAX_ALPHA = 255.0f;
 
-	// ƒtƒF[ƒh‚ªi‚Ş‘¬‚³
+	// ãƒ•ã‚§ãƒ¼ãƒ‰ãŒé€²ã‚€é€Ÿã•
 	static constexpr float SPEED_ALPHA = 15.0f;
 
-	// ƒtƒF[ƒh•`‰æF
+	// ãƒ•ã‚§ãƒ¼ãƒ‰æç”»è‰²
 	static constexpr int FADE_COLOR = 0x000000;
 
-	// ó‘Ô
+	// çŠ¶æ…‹
 	STATE state_;
 
-	// “§–¾“x
+	// é€æ˜åº¦
 	float alpha_;
 
-	// ƒtƒF[ƒhˆ—‚ÌŠJn”»’è
+	// ãƒ•ã‚§ãƒ¼ãƒ‰å‡¦ç†ã®é–‹å§‹åˆ¤å®š
 	bool isPreEnd_;
 
-	// ƒtƒF[ƒhˆ—‚ÌI—¹”»’è
+	// ãƒ•ã‚§ãƒ¼ãƒ‰å‡¦ç†ã®çµ‚äº†åˆ¤å®š
 	bool isEnd_;
 
 };

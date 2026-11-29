@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <chrono>
 #include <DxLib.h>
@@ -8,51 +8,51 @@ class FpsController
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	FpsController(int fixedFps);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~FpsController(void) {}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~FpsController(void) = default;
 
-	// 1ƒtƒŒ[ƒ€‚²‚Æ‚ÌFPS§Œä
+	// 1ãƒ•ãƒ¬ãƒ¼ãƒ ã”ã¨ã®FPSåˆ¶å¾¡
 	void Wait(void);
 
-	// ‰æ–Ê‚ÉFPS‚ğ•\¦
+	// ç”»é¢ã«FPSã‚’è¡¨ç¤º
 	void Draw(void);
 
-	// Œ»İ‚ÌFPS‚ğæ“¾
+	// ç¾åœ¨ã®FPSã‚’å–å¾—
 	float GetFPS(void) const { return fps_; }
 
 private:
 
-	// ŠÔŒo‰ßŠ„‡
+	// æ™‚é–“çµŒéå‰²åˆ
 	static constexpr float  WAIT_MILLI = 1000.0f;
 
-	// Å‘åFPS
+	// æœ€å¤§FPS
 	static constexpr int MAX_FPS = 1200;
 
-	// •½‹ÏFPSŒvZ‚Ég—p‚·‚éƒtƒŒ[ƒ€”
+	// å¹³å‡FPSè¨ˆç®—ã«ä½¿ç”¨ã™ã‚‹ãƒ•ãƒ¬ãƒ¼ãƒ æ•°
 	static constexpr int AVG_FPS_COUNT = 60;
 
-	// •½‹ÏFPS‚Ì•`‰æF
-	const unsigned int COLOR = GetColor(255, 255, 255);
+	// å¹³å‡FPSã®æç”»è‰²
+	static constexpr unsigned int COLOR = 0xffffff;
 
-	// •½‹ÏFPS‚Ì•`‰æˆÊ’u
+	// å¹³å‡FPSã®æç”»ä½ç½®
 	static constexpr Vector2 POS = { 20, 20 };
 
-	// w’è‚³‚ê‚½ŒÅ’èƒtƒŒ[ƒ€ƒŒ[ƒg
+	// æŒ‡å®šã•ã‚ŒãŸå›ºå®šãƒ•ãƒ¬ãƒ¼ãƒ ãƒ¬ãƒ¼ãƒˆ
 	const int fixedFps_;
 
-	// 1ƒtƒŒ[ƒ€‚Ì—‘zŠÔ
+	// 1ãƒ•ãƒ¬ãƒ¼ãƒ ã®ç†æƒ³æ™‚é–“
 	const double idealFrameTime_;
 
-	// Œv‘ª—pFPS
+	// è¨ˆæ¸¬ç”¨FPS
 	float fps_;
 
-	// •½‹ÏFPSŒv‘ª—p
+	// å¹³å‡FPSè¨ˆæ¸¬ç”¨
 	std::vector<double> timeList_;
 
-	// ‘OƒtƒŒ[ƒ€‚ÌŠÔ
+	// å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®æ™‚é–“
 	std::chrono::high_resolution_clock::time_point prevTime_;
 
 };

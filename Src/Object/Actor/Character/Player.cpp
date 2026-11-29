@@ -1,4 +1,4 @@
-#include <DxLib.h>
+﻿#include <DxLib.h>
 #include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SceneManager.h"
 #include "../../Camera.h"
@@ -57,9 +57,17 @@ void Player::InitLoad(void)
 	// 基底クラスのリソースロード
 	CharacterBase::InitLoad();
 
-	//プレイヤー
-	transform_.SetModel(resMng_.LoadModelDuplicate(
-		ResourceManager::SRC::MODEL_PLAYER));
+	// プレイヤーモデルおよび各アニメーションモデルの非同期読み込みを要求
+	resMng_.Load(ResourceManager::SRC::MODEL_PLAYER);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_IDLE);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_RUN);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_ATTACK_1);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_ATTACK_2);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_ATTACK_3);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_EVASION);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_DOWN);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_UP);
+	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_RECOVERY);
 
 	// 武器
 	auto weaponBlade = std::make_unique<WeaponBlade>(transform_, WEAPON_ATTACH_FRAME_NO);
@@ -67,6 +75,13 @@ void Player::InitLoad(void)
 	for (const auto& weapon : weapons_) {
 		weapon->Load();
 	}
+}
+
+void Player::InitModel(void)
+{
+	// 読み込み済みプレイヤーモデルを複製設定し、アニメーターを生成
+	transform_.SetModel(resMng_.LoadModelDuplicate(
+		ResourceManager::SRC::MODEL_PLAYER));
 
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
 }
@@ -168,6 +183,7 @@ void Player::InitPost(void)
 
 	// 無敵時間
 	invincibleTimer_ = 0.0f;
+	isInvincible_ = false;
 
 	// エフェクトハンドル初期化
 	effHandle_ = -1;
@@ -325,7 +341,7 @@ void Player::ProcessAttack(void)
 	}
 
 	// 攻撃状態でなければ処理終了
-	if (state_ != STATE::ATTACK) return;
+	if (state_ != STATE::ATTACK)return;
 
 	// 現在のコンボデータを取得
 	auto& comboData = atkComboData_.at(stateAtkCombo_);
@@ -386,7 +402,7 @@ void Player::ProcessAttack(void)
 
 	// コンボ遷移チェック
 	bool canInterrupt = comboData.IsValidInterrupt(currentStep);
-	bool isAnimEnd = animationController_->IsEnd();
+	bool isAnimEnd = animationController_->GetIsEnd();
 
 	// 追加割込条件のチェック
 	if (comboData.isExtraInterrupt && comboData.isExtraInterrupt(comboData)) {
@@ -460,19 +476,18 @@ void Player::ProcessEvasion(void)
 	}
 
 	// 回避状態でなければ以降の移動・終了判定を行わない
-	if (state_ != STATE::EVASION) return;
+	if (state_ != STATE::EVASION)return;
 
 	// 回避アニメーションと回避速度を適用
 	animationController_->Play(static_cast<int>(ANIM_TYPE::EVASION), false);
 	moveSpeed_ = SPEED_EVASION;
 	movePow_ = VScale(moveDir_, moveSpeed_);
 
-	// アニメーション完了でローカル回転・無敵を戻して待機へ復帰
-	if (animationController_->IsEnd())
+	// アニメーション完了でローカル回転を戻して待機へ復帰（無敵解除はUpdateInvincibleで管理）
+	if (animationController_->GetIsEnd())
 	{
 		transform_.quaRotLocal = lastQrot_;
 		state_ = STATE::IDLE;
-		isInvincible_ = false;
 	}
 }
 
@@ -489,9 +504,9 @@ void Player::ProcessDownUp(void)
 			MV1GetFramePosition(transform_.modelId, HIT_EFFECT_FRAME_NO));
 
 		if (animationController_->GetPlayType() == static_cast<int>(ANIM_TYPE::DOWN)
-			&& animationController_->IsEnd()) {
+			&& animationController_->GetIsEnd()) {
 
-			if (IsDead()) {
+			if (GetIsDead()) {
 				state_ = STATE::DIE;
 			}
 			else {
@@ -499,15 +514,17 @@ void Player::ProcessDownUp(void)
 					static_cast<int>(ANIM_TYPE::UP), false);
 				invincibleTimer_ = INVINCIBLE_TIME;
 				state_ = STATE::UP;
+				isInvincible_ = true;
 			}
 		}
 	}
 
-	// アップ状態の処理
+	// アップ状態（ダメージ復帰中）の処理
 	if (state_ == STATE::UP)
 	{
+		isInvincible_ = true;
 		state_ = STATE::UP;
-		if (animationController_->IsEnd()) {
+		if (animationController_->GetIsEnd()) {
 			state_ = STATE::IDLE;
 		}
 	}
@@ -544,7 +561,7 @@ void Player::ProcessRecovery(void)
 	}
 
 	// 回復状態でなければ処理終了
-	if (state_ != STATE::RECOVERY) return;
+	if (state_ != STATE::RECOVERY)return;
 
 	// 回復アニメーション再生
 	animationController_->Play(static_cast<int>(ANIM_TYPE::RECOVERY), false);
@@ -560,7 +577,7 @@ void Player::ProcessRecovery(void)
 	}
 
 	// 回復アニメーションが終了したら通常状態に遷移
-	if (animationController_->IsEnd()) {
+	if (animationController_->GetIsEnd()) {
 		state_ = STATE::IDLE;
 		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_HEAL);
 	}
@@ -581,6 +598,7 @@ void Player::ApplyDamage(float damageAmount)
 {
 	animationController_->Play(static_cast<int>(ANIM_TYPE::DOWN), false);
 	state_ = STATE::DOWN;
+	isInvincible_ = true;
 	TakeDamage(damageAmount);
 
 	effHandle_ = EffectManager::GetInstance().PlayEffect(
@@ -590,6 +608,25 @@ void Player::ApplyDamage(float damageAmount)
 		EFFECT_BLOOD_SCALE);
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_DAMAGE);
+}
+
+void Player::UpdateInvincible(void)
+{
+	// 無敵タイマーの減算処理
+	if (invincibleTimer_ > 0.0f)
+	{
+		invincibleTimer_ -= SceneManager::GetInstance().GetDeltaTime();
+		if (invincibleTimer_ < 0.0f)
+		{
+			invincibleTimer_ = 0.0f;
+		}
+	}
+
+	// 回避中・ダウン中・起き上がり復帰中・無敵時間残存中は無敵状態にする
+	isInvincible_ = (state_ == STATE::EVASION
+		|| state_ == STATE::DOWN
+		|| state_ == STATE::UP
+		|| invincibleTimer_ > 0.0f);
 }
 
 void Player::UpdateProcess(void)
@@ -603,16 +640,6 @@ void Player::UpdateProcess(void)
 
 	// エフェクトの位置をプレイヤーの位置に設定
 	EffectManager::GetInstance().SetPos(effHandle_, transform_.pos);
-
-	// 無敵時間の処理
-	if (isInvincible_ && invincibleTimer_ >= 0.0f)
-	{
-		invincibleTimer_ -= 1.0f * SceneManager::GetInstance().GetDeltaTime();
-	}
-	else {
-		// 無敵時間が終了したら無敵状態を解除
-		isInvincible_ = false;
-	}
 
 	// スタミナ回復処理
 	if (st_ <= MIN_ST) {
@@ -646,17 +673,20 @@ void Player::UpdateProcess(void)
 	// 回復処理
 	ProcessRecovery();
 
-	//攻撃処理
+	// 攻撃処理
 	ProcessAttack();
 
 	// 移動操作
 	ProcessMove();
 
-	//回避処理
+	// 回避処理
 	ProcessEvasion();
 
 	// ダウン・アップ処理
 	ProcessDownUp();
+
+	// 無敵状態の更新処理
+	UpdateInvincible();
 
 	// 武器処理
 	for (const auto& weapon : weapons_)
@@ -681,7 +711,7 @@ void Player::UpdateProcess(void)
 		animLockPos_ = LOCK_POS1;
 	}
 
-	//アニメーションの移動量を無効
+	// アニメーションの移動量を無効
 	SetFrameUserLocalPos(animLockPos_, LOCK_FRAME_NO);
 }
 
@@ -702,10 +732,10 @@ void Player::UpdateProcessPost(void)
 void Player::UpdateHitCollider(void)
 {
 	// 無敵時間中は当たり判定による被ダメージ処理を行わない
-	if (isInvincible_) return;
+	if (isInvincible_)return;
 
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) == 0) return;
+	if (ownColliders_.count(capsuleType) == 0)return;
 
 	// 受けるダメージ量を保持する変数
 	float damage = 0.0f;
@@ -713,14 +743,14 @@ void Player::UpdateHitCollider(void)
 	for (const auto& vec : ownColliders_.at(capsuleType))
 	{
 		auto playerCapsule = std::dynamic_pointer_cast<ColliderCapsule>(vec);
-		if (!playerCapsule || !playerCapsule->GetIsCollider()) continue;
+		if (!playerCapsule || !playerCapsule->GetIsCollider())continue;
 
 		const auto& hitList = playerCapsule->GetHitColliders();
 
 		for (const auto& hitCol : hitList)
 		{
 			auto targetCol = hitCol.lock();
-			if (!targetCol || !targetCol->GetIsCollider()) continue;
+			if (!targetCol || !targetCol->GetIsCollider())continue;
 
 			auto shape = targetCol->GetShape();
 			auto tag = targetCol->GetTag();
@@ -744,7 +774,7 @@ void Player::UpdateHitCollider(void)
 			}
 
 			// タグが敵武器でないときは処理しない
-			if (tag != ColliderBase::TAG::ENEMY_WEAPON) continue;
+			if (tag != ColliderBase::TAG::ENEMY_WEAPON)continue;
 
 			// 敵武器との当たり判定
 			if (shape == ColliderBase::SHAPE::CAPSULE

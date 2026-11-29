@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <memory>
 #include <cassert>
 
@@ -7,29 +7,29 @@ class Singleton
 {
 public:
 
-    // ƒCƒ“ƒXƒ^ƒ“ƒX‚Ì¶¬
+    // ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã®ç”Ÿæˆ
     static void CreateInstance(void)
     {
-		// ‚·‚Å‚ÉƒCƒ“ƒXƒ^ƒ“ƒX‚ª‘¶İ‚·‚éê‡‚Í‰½‚à‚µ‚È‚¢
+		// ã™ã§ã«ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãŒå­˜åœ¨ã™ã‚‹å ´åˆã¯ä½•ã‚‚ã—ãªã„
         if (!instance_)
         {
             instance_ = new T();
         }
     }
 
-    // ƒCƒ“ƒXƒ^ƒ“ƒX‚Ö‚ÌƒAƒNƒZƒX
+    // ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã¸ã®ã‚¢ã‚¯ã‚»ã‚¹
     static T& GetInstance(void)
     {
-		// ƒCƒ“ƒXƒ^ƒ“ƒX‚ª¶¬‚³‚ê‚Ä‚¢‚È‚¢ê‡‚ÍƒGƒ‰[
+		// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãŒç”Ÿæˆã•ã‚Œã¦ã„ãªã„å ´åˆã¯ã‚¨ãƒ©ãƒ¼
         assert(instance_ != nullptr 
-            && "ƒVƒ“ƒOƒ‹ƒgƒ“ƒNƒ‰ƒX‚ª¶¬‚³‚ê‚Ä‚¢‚È‚¢");
+            && "ã‚·ãƒ³ã‚°ãƒ«ãƒˆãƒ³ã‚¯ãƒ©ã‚¹ãŒç”Ÿæˆã•ã‚Œã¦ã„ãªã„");
         return *instance_;
     }
 
-	// ‰ğ•úˆ—
+	// è§£æ”¾å‡¦ç†
 	static void Destroy(void)
 	{
-		// ƒCƒ“ƒXƒ^ƒ“ƒX‚ª‘¶İ‚·‚éê‡‚Ì‚İ‰ğ•ú
+		// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãŒå­˜åœ¨ã™ã‚‹å ´åˆã®ã¿è§£æ”¾
 		if (instance_)
 		{
             delete instance_;
@@ -39,18 +39,18 @@ public:
 
 protected:
 
-    // ƒfƒtƒHƒ‹ƒgƒRƒ“ƒXƒgƒ‰ƒNƒ^‚Í protected ‚É‚µ‚ÄŠO•”¶¬‚ğ–h~
+    // ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã¯ protected ã«ã—ã¦å¤–éƒ¨ç”Ÿæˆã‚’é˜²æ­¢
     Singleton(void) = default;
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ğíœ
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚’å‰Šé™¤
     Singleton(const Singleton&) = delete;
 
-    // ƒfƒXƒgƒ‰ƒNƒ^‚à protected
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚‚ protected
     virtual ~Singleton(void) = default;
 
 private:
 
-    //Ã“Iƒƒ“ƒo‰Šú‰»
+    // é™çš„ãƒ¡ãƒ³ãƒåˆæœŸåŒ–
     inline static T* instance_ = nullptr;
 
 };

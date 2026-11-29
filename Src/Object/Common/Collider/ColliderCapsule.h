@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "ColliderBase.h"
 
@@ -8,7 +8,7 @@ class ColliderCapsule : public ColliderBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ColliderCapsule(
 		TAG tag,
 		const std::vector<TAG>& targetTags,
@@ -17,49 +17,49 @@ public:
 		const VECTOR& localPosDown,
 		float radius, int partTag = 0);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ColliderCapsule(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ColliderCapsule(void)override = default;
 
-	// eTransform‚©‚ç‚Ì‘Š‘ÎˆÊ’u‚ğæ“¾
+	// è¦ªTransformã‹ã‚‰ã®ç›¸å¯¾ä½ç½®ã‚’å–å¾—
 	const VECTOR& GetLocalPosTop(void) const { return localPosTop_; }
 	const VECTOR& GetLocalPosDown(void) const { return localPosDown_; }
 
-	// eTransform‚©‚ç‚Ì‘Š‘ÎˆÊ’u‚ğƒZƒbƒg
+	// è¦ªTransformã‹ã‚‰ã®ç›¸å¯¾ä½ç½®ã‚’ã‚»ãƒƒãƒˆ
 	void SetLocalPosTop(const VECTOR& pos) { localPosTop_ = pos; }
 	void SetLocalPosDown(const VECTOR& pos) { localPosDown_ = pos; }
 
-	// ƒ[ƒ‹ƒhÀ•W‚ğæ“¾
+	// ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’å–å¾—
 	VECTOR GetPosTop(void) const { return GetRotPos(localPosTop_); }
 	VECTOR GetPosDown(void) const { return GetRotPos(localPosDown_); }
 
-	// ”¼Œa
+	// åŠå¾„
 	float GetRadius(void) const { return radius_; }
 	void SetRadius(float radius) { radius_ = radius; }
 
-	// ‚‚³
+	// é«˜ã•
 	float GetHeight(void) const { return localPosTop_.y; }
 
-	// ƒJƒvƒZƒ‹‚Ì’†SÀ•W
+	// ã‚«ãƒ—ã‚»ãƒ«ã®ä¸­å¿ƒåº§æ¨™
 	VECTOR& GetCenter(void);
 
 protected:
 
-	// ƒfƒoƒbƒO—p•`‰æ
-	void DrawDebug(int color) override;
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
+	void DrawDebug(int color)override;
 
 private:
 
-	// eTransform‚©‚ç‚Ì‘Š‘ÎˆÊ’u
+	// è¦ªTransformã‹ã‚‰ã®ç›¸å¯¾ä½ç½®
 	VECTOR localPosTop_;
 	VECTOR localPosDown_;
 
-	// ƒJƒvƒZƒ‹‚Ì’†S
+	// ã‚«ãƒ—ã‚»ãƒ«ã®ä¸­å¿ƒ
 	VECTOR center_;
 
-	// ”¼Œa
+	// åŠå¾„
 	float radius_;
 
-	// ƒfƒoƒbƒO•`‰æ—p’è”
+	// ãƒ‡ãƒãƒƒã‚°æç”»ç”¨å®šæ•°
 	static constexpr int DEBUG_SPHERE_DIV_NUM = 5;
 	static constexpr float DEBUG_CENTER_SPHERE_RADIUS = 5.0f;
 	static constexpr int DEBUG_CENTER_SPHERE_DIV_NUM = 10;

@@ -1,6 +1,8 @@
+ï»¿#include <string>
 #include <DxLib.h>
 #include "../Manager/Common/ResourceManager.h"
 #include "../Application.h"
+#include "FontUI.h"
 #include "UIRecovery.h"
 
 UIRecovery::UIRecovery(int initCnt)
@@ -11,71 +13,87 @@ UIRecovery::UIRecovery(int initCnt)
 			Application::SCREEN_SIZE.y / UI_POS_ADJ.y),
 		BOX_SIZE)
 	, displayCount_(initCnt)
-	, cntfont_(std::to_wstring(initCnt))
 	, bottleImg_(nullptr)
-	, font_(-1)
+	, countFont_(nullptr)
 	, countGetter_(nullptr)
 {
-	// ƒŠƒ\[ƒXŠÇ—‚©‚ç‰ñ•œ•r‰æ‘œ‚ÆƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹‚ğæ“¾‚·‚é
+	// ãƒªã‚½ãƒ¼ã‚¹ç®¡ç†ã‹ã‚‰å›å¾©ç“¶ç”»åƒã‚’å–å¾—ã™ã‚‹
 	auto& resMng = ResourceManager::GetInstance();
 	int bottleHandle = resMng.Load(ResourceManager::SRC::UI_RECOVERY_BOTTLE).handleId_;
-	font_ = resMng.LoadFont(ResourceManager::SRC::FONT, FONT_SIZE, FONT_SIZE);
 
-	// ‰ñ•œ•r—p‚Ì‰æ‘œUI‚ğ¶¬
+	// å›å¾©ç“¶ç”¨ã®ç”»åƒUIã‚’ç”Ÿæˆ
 	bottleImg_ = std::make_unique<ImgUI>(
 		bottleHandle,
 		pos_,
 		BOTTLE_SIZE);
+
+	// å›å¾©ç“¶ã‚«ã‚¦ãƒ³ãƒˆç”¨ã®ãƒ•ã‚©ãƒ³ãƒˆUIã‚’ç”Ÿæˆ
+	countFont_ = std::make_unique<FontUI>(
+		std::to_wstring(initCnt),
+		Vector2F(
+			Application::SCREEN_SIZE.x / FONT_POS_ADJ.x,
+			Application::SCREEN_SIZE.y / FONT_POS_ADJ.y),
+		FONT_SIZE,
+		FONT_SIZE,
+		FONT_COLOR);
 }
+
+UIRecovery::~UIRecovery(void) = default;
 
 void UIRecovery::Update(void)
 {
-	// ƒ‚ƒfƒ‹‚ªƒoƒCƒ“ƒh‚³‚ê‚Ä‚¢‚ê‚ÎÅV‚ÌŒÂ”‚ğ•\¦‚Ö”½‰f‚·‚é
+	// ãƒ¢ãƒ‡ãƒ«ãŒãƒã‚¤ãƒ³ãƒ‰ã•ã‚Œã¦ã„ã‚Œã°æœ€æ–°ã®å€‹æ•°ã‚’è¡¨ç¤ºã¸åæ˜ ã™ã‚‹
 	if (countGetter_)
 	{
 		SetBottleCnt(countGetter_());
+	}
+	if (countFont_)
+	{
+		countFont_->Update();
 	}
 }
 
 void UIRecovery::Draw(void)
 {
-	// ”ñ•\¦‚Í•`‰æ‚µ‚È‚¢
+	// éè¡¨ç¤ºæ™‚ã¯æç”»ã—ãªã„
 	if (!active_)
 	{
 		return;
 	}
 
-	// ƒAƒCƒeƒ€ƒ{ƒbƒNƒX‚ğ•`‰æ
+	// ã‚¢ã‚¤ãƒ†ãƒ ãƒœãƒƒã‚¯ã‚¹ã‚’æç”»
 	ImgUI::Draw();
 
-	// ‰ñ•œ•r‚ğ•`‰æ
+	// å›å¾©ç“¶ã‚’æç”»
 	if (bottleImg_)
 	{
 		bottleImg_->Draw();
 	}
 
-	// ‰ñ•œ•r‚Ì”‚ğ•`‰æ
-	DrawFormatStringFToHandle(
-		Application::SCREEN_SIZE.x / FONT_POS_ADJ.x,
-		Application::SCREEN_SIZE.y / FONT_POS_ADJ.y,
-		FONT_COLOR,
-		font_,
-		cntfont_.c_str());
+	// å›å¾©ç“¶ã®æ•°ã‚’æç”»
+	if (countFont_)
+	{
+		countFont_->Draw();
+	}
 }
 
 void UIRecovery::Release(void)
 {
-	// qUI‚Ì‰ğ•ú‚ÆƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹QÆ‚ÌƒŠƒZƒbƒg
+	// å­UIã¨ãƒ™ãƒ¼ã‚¹UIã®è§£æ”¾å‡¦ç†
 	if (bottleImg_)
 	{
 		bottleImg_->Release();
 	}
-	font_ = -1;
+	if (countFont_)
+	{
+		countFont_->Release();
+	}
+	ImgUI::Release();
 }
 
 void UIRecovery::BindBottleCnt(std::function<int(void)> countGetter)
 {
-	// ƒ‚ƒfƒ‹‘¤‚ÌŒÂ”æ“¾ŠÖ”‚ğ“o˜^‚µA•\¦‚ğ‘¦“¯Šú‚·‚é
+	// ãƒ¢ãƒ‡ãƒ«å´ã®å€‹æ•°å–å¾—é–¢æ•°ã‚’ç™»éŒ²ã—ã€è¡¨ç¤ºã‚’å³æ™‚åŒæœŸã™ã‚‹
 	countGetter_ = std::move(countGetter);
 	if (countGetter_)
 	{
@@ -85,11 +103,14 @@ void UIRecovery::BindBottleCnt(std::function<int(void)> countGetter)
 
 void UIRecovery::SetBottleCnt(int cnt)
 {
-	// •\¦’l‚É•Ï‰»‚ª‚ ‚Á‚½ê‡‚Ì‚İ•`‰æ—p•¶š—ñ‚ğÄ¶¬‚·‚é
+	// è¡¨ç¤ºå€¤ã«å¤‰åŒ–ãŒã‚ã£ãŸå ´åˆã®ã¿æç”»ç”¨æ–‡å­—åˆ—ã‚’å†ç”Ÿæˆã™ã‚‹
 	if (displayCount_ == cnt)
 	{
 		return;
 	}
 	displayCount_ = cnt;
-	cntfont_ = std::to_wstring(displayCount_);
+	if (countFont_)
+	{
+		countFont_->SetText(std::to_wstring(displayCount_));
+	}
 }

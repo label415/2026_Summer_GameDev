@@ -21,8 +21,10 @@
   <ItemGroup>
     <ClCompile Include="Src\Utility\CollisionUtility.cpp" />
     <ClCompile Include="Src\Manager\Game\CollisionManager.cpp" />
-    <ClCompile Include="Src\Manager\Game\UiManager.cpp" />
+    <ClCompile Include="Src\Manager\Game\UIManager.cpp" />
     <ClCompile Include="Src\UI\BarUI.cpp" />
+    <ClCompile Include="Src\UI\BillboardUI.cpp" />
+    <ClCompile Include="Src\UI\FontUI.cpp" />
     <ClCompile Include="Src\UI\ImgUI.cpp">
       <ObjectFileName>$(IntDir)UI_ImgUI.obj</ObjectFileName>
     </ClCompile>
@@ -88,8 +90,10 @@
   <ItemGroup>
     <ClInclude Include="Src\Utility\CollisionUtility.h" />
     <ClInclude Include="Src\Manager\Game\CollisionManager.h" />
-    <ClInclude Include="Src\Manager\Game\UiManager.h" />
+    <ClInclude Include="Src\Manager\Game\UIManager.h" />
     <ClInclude Include="Src\UI\BarUI.h" />
+    <ClInclude Include="Src\UI\BillboardUI.h" />
+    <ClInclude Include="Src\UI\FontUI.h" />
     <ClInclude Include="Src\UI\ImgUI.h" />
     <ClInclude Include="Src\UI\UIBase.h" />
     <ClInclude Include="Src\UI\UIRecovery.h" />

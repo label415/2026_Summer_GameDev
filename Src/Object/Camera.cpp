@@ -1,4 +1,4 @@
-#include <algorithm>
+﻿#include <algorithm>
 #include <DxLib.h>
 #include <EffekseerForDXLib.h>
 #include "../Utility/AsoUtility.h"
@@ -20,7 +20,6 @@ Camera::Camera(void)
 	, rotY_(Quaternion::Identity())
 	, fixationPos_(AsoUtility::VECTOR_ZERO)
 	, prevStick_(AsoUtility::VECTOR2F_ZERO)
-	, lockOnImg_(-1)
 {
 }
 
@@ -61,23 +60,6 @@ void Camera::SetBeforeDraw(void)
 	Effekseer_Sync3DSetting();
 }
 
-void Camera::DrawDebug(void)
-{
-	// ロックオンUI描画
-	if (mode_ != MODE::TARGET_LOCK) return;
-	auto target = targetCollider_.lock();
-	if (!target) return;
-
-	// 3D描画時のZバッファを無効化して、ロックオンUIを描画する
-	SetUseZBuffer3D(FALSE);
-	DrawBillboard3D(
-		target->GetCenter(),
-		LOCKON_UI_CENTER.x, LOCKON_UI_CENTER.y,
-		LOCKON_UI_SIZE, 0.0f,
-		lockOnImg_, true);
-	SetUseZBuffer3D(TRUE);
-}
-
 void Camera::Release(void)
 {
 	// 追従対象・ロックオン対象および候補一覧を解放
@@ -90,12 +72,6 @@ void Camera::ClearTargetColliders(void)
 {
 	// ロックオン候補リストのみクリア
 	targetColliders_.clear();
-}
-
-void Camera::InitLoad(void)
-{
-	// シーン切り替えでリソースが解放されるため再読み込み
-	lockOnImg_ = resMng_.Load(ResourceManager::SRC::UI_LOCKON).handleId_;
 }
 
 void Camera::InitCollider(void)
@@ -122,31 +98,28 @@ void Camera::InitPost(void)
 {
 	// カメラモードの初期化
 	ChangeMode(MODE::FIXED_POINT);
-
-	// ロックオン画像ロード
-	lockOnImg_ = resMng_.Load(ResourceManager::SRC::UI_LOCKON).handleId_;
 }
 
 void Camera::UpdateHitCollider(void)
 {
 	// 追従対象がいなければ処理しない
 	auto follow = followActor_.lock();
-	if (!follow) return;
+	if (!follow)return;
 
 	// カメラ自身の球体コライダーリストを取得
 	int sphereType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
-	if (ownColliders_.count(sphereType) == 0) return;
+	if (ownColliders_.count(sphereType) == 0)return;
 
 	// プレイヤーの座標を取得
 	VECTOR startPos = follow->GetTransform().pos;
 	for (const auto& col : ownColliders_.at(sphereType))
 	{
 		// コライダーが有効でなければ処理しない
-		if (!col->GetIsCollider()) continue;
+		if (!col->GetIsCollider())continue;
 
-		// 形状はSPHEREと確定しているため static_pointer_cast でダウンキャスト
-		auto colliderSphere = std::static_pointer_cast<ColliderSphere>(col);
-		if (colliderSphere == nullptr) continue;
+		// 球体コライダーを取得
+		auto colliderSphere = std::dynamic_pointer_cast<ColliderSphere>(col);
+		if (colliderSphere == nullptr)continue;
 
 		// 衝突したコライダーを取得して押し戻し計算
 		for (const auto& hit : col->GetHitColliders())
@@ -155,10 +128,11 @@ void Camera::UpdateHitCollider(void)
 			auto hitCol = hit.lock();
 
 			// 衝突したコライダーが有効でなければ処理しない
-			if (!hitCol || hitCol->GetShape() != ColliderBase::SHAPE::MODEL) continue;
+			if (!hitCol || hitCol->GetShape() != ColliderBase::SHAPE::MODEL)continue;
 
 			// 衝突したコライダー
-			const auto* colliderModel = static_cast<const ColliderModel*>(hitCol.get());
+			const auto* colliderModel = dynamic_cast<const ColliderModel*>(hitCol.get());
+			if (colliderModel == nullptr)continue;
 
 			// カメラの座標を押し戻す
 			transform_.pos = CollisionUtility::CalcCameraPushBack(
@@ -191,17 +165,17 @@ std::weak_ptr<ColliderCapsule> Camera::FindLockOnTarget(SWITCH_DIR switchDir) co
 	for (const auto& candidateWeak : targetColliders_) {
 		// 早期リターン
 		auto candidate = candidateWeak.lock();
-		if (!candidate || candidate == currentTarget) continue;
+		if (!candidate || candidate == currentTarget)continue;
 
 		// プレイヤーからの距離が現在の最短候補以上なら除外
 		VECTOR toEnemy = VSub(candidate->GetCenter(), playerPos);
 		float lockonDiff = VSize(toEnemy);
-		if (lockonDiff >= diffMin) continue;
+		if (lockonDiff >= diffMin)continue;
 
 		// 視野角判定
 		float dot = VDot(camForward, VNorm(toEnemy));
 		dot = std::clamp(dot, -1.0f, 1.0f);
-		if (acosf(dot) >= maxAngleRad) continue;
+		if (acosf(dot) >= maxAngleRad)continue;
 
 		// 左右切り替え時の外積判定
 		if (switchDir == SWITCH_DIR::LEFT 
@@ -280,7 +254,7 @@ void Camera::ChangeMode(MODE mode)
 void Camera::AddTargetCollider(const std::weak_ptr<ColliderCapsule>& target)
 {
 	auto newTarget = target.lock();
-	if (!newTarget) return;
+	if (!newTarget)return;
 
 	// 期限切れの候補をリストから除外する
 	targetColliders_.erase(
@@ -391,7 +365,7 @@ void Camera::SyncFollow(void)
 {
 	// それぞれの対象が破棄されている時は処理しない
 	auto follow = followActor_.lock();
-	if (!follow) return;
+	if (!follow)return;
 
 	// 同期先の位置
 	VECTOR pos = follow->GetTransform().pos;
@@ -547,7 +521,7 @@ void Camera::RotMouse(bool isLimit)
 {
 	// マウスの移動量を取得
 	auto& ins = InputManager::GetInstance();
-	if (ins.GetMouseFlag()) return;
+	if (ins.GetMouseFlag())return;
 	auto mouseMove = ins.GetMousePosDistance();
 
 	if (mouseMove.x != 0 || mouseMove.y != 0)

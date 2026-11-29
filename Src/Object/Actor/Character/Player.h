@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include <vector>
 #include <functional>
@@ -12,7 +12,7 @@ class Player :
 {
 public:
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒ^ƒCƒv
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚¿ã‚¤ãƒ—
 	enum class ANIM_TYPE
 	{
 		IDLE,
@@ -28,7 +28,7 @@ public:
 		RECOVERY,
 	};
 
-	// ƒvƒŒƒCƒ„[ó‘Ô
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼çŠ¶æ…‹
 	enum class STATE
 	{
 		IDLE,
@@ -43,7 +43,7 @@ public:
 		END,
 	};
 
-	// UŒ‚ƒRƒ“ƒ{ó‘Ô
+	// æ”»æ’ƒã‚³ãƒ³ãƒœçŠ¶æ…‹
 	enum class STATE_ATTACK_COMBO
 	{
 		COMBO_1,
@@ -52,57 +52,57 @@ public:
 		MAX
 	};
 
-	// UŒ‚ƒRƒ“ƒ{§Œä
+	// æ”»æ’ƒã‚³ãƒ³ãƒœåˆ¶å¾¡
 	struct ATTACK_COMBO
 	{
-		// ƒAƒjƒ[ƒVƒ‡ƒ“í•Ê
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç¨®åˆ¥
 		ANIM_TYPE animType = ANIM_TYPE::IDLE;
-		// ƒRƒ“ƒ{ó•tŠJnƒXƒeƒbƒv
+		// ã‚³ãƒ³ãƒœå—ä»˜é–‹å§‹ã‚¹ãƒ†ãƒƒãƒ—
 		float stepInputStart = 0.0f;
-		// ƒRƒ“ƒ{ó•tI—¹ƒXƒeƒbƒv
+		// ã‚³ãƒ³ãƒœå—ä»˜çµ‚äº†ã‚¹ãƒ†ãƒƒãƒ—
 		float stepInputEnd = 0.0f;
-		// Õ“Ë”»’èŠJnƒXƒeƒbƒv
+		// è¡çªåˆ¤å®šé–‹å§‹ã‚¹ãƒ†ãƒƒãƒ—
 		float stepCollisionStart = 0.0f;
-		// Õ“Ë”»’èI—¹ƒXƒeƒbƒv
+		// è¡çªåˆ¤å®šçµ‚äº†ã‚¹ãƒ†ãƒƒãƒ—
 		float stepCollisionEnd = 0.0f;
-		// ƒAƒjƒ[ƒVƒ‡ƒ“Š„‚è‚İƒXƒeƒbƒv
+		// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å‰²ã‚Šè¾¼ã¿ã‚¹ãƒ†ãƒƒãƒ—
 		float stepInterrupt = 0.0f;
-		// ˆÚ“®“ü—Í‚ÌˆÚ“®‘¬“x
+		// ç§»å‹•å…¥åŠ›æ™‚ã®ç§»å‹•é€Ÿåº¦
 		float moveSpeed = 0.0f;
-		// Ÿ‚ÌƒRƒ“ƒ{ó‘Ô
+		// æ¬¡ã®ã‚³ãƒ³ãƒœçŠ¶æ…‹
 		STATE_ATTACK_COMBO nextCombo = STATE_ATTACK_COMBO::MAX;
-		// Ÿ‚ÌƒRƒ“ƒ{‚É•K—v‚ÈƒAƒNƒVƒ‡ƒ“
+		// æ¬¡ã®ã‚³ãƒ³ãƒœã«å¿…è¦ãªã‚¢ã‚¯ã‚·ãƒ§ãƒ³
 		std::function<bool(void)> actionNextCombo = nullptr;
-		// Ÿ‚ÌƒRƒ“ƒ{‚ÉŒq‚°‚é‚©
+		// æ¬¡ã®ã‚³ãƒ³ãƒœã«ç¹‹ã’ã‚‹ã‹
 		bool isNextCombo = false;
-		// ƒmƒbƒNƒoƒbƒN‚·‚é‚©
+		// ãƒãƒƒã‚¯ãƒãƒƒã‚¯ã™ã‚‹ã‹
 		bool isKnockBack = false;
-		// ’Ç‰Á‚Ì‰Šúˆ—
+		// è¿½åŠ ã®åˆæœŸå‡¦ç†
 		std::function<void(void)> extraInit = nullptr;
-		// ’Ç‰Á‚ÌXVˆ—
+		// è¿½åŠ ã®æ›´æ–°å‡¦ç†
 		std::function<void(void)> extraUpdate = nullptr;
-		// ’Ç‰Á‚ÌŠ„ğŒ
+		// è¿½åŠ ã®å‰²è¾¼æ¡ä»¶
 		std::function<bool(ATTACK_COMBO&)> isExtraInterrupt = nullptr;
-		// ’Ç‰Á‚ÌI—¹ğŒ
+		// è¿½åŠ ã®çµ‚äº†æ¡ä»¶
 		std::function<bool(void)> isExtraEnd = nullptr;
-		// XVƒXƒeƒbƒv
+		// æ›´æ–°ã‚¹ãƒ†ãƒƒãƒ—
 		float step = 0.0f;
 
-		// ƒRƒ“ƒ{ó•t—LŒøƒXƒeƒbƒv
+		// ã‚³ãƒ³ãƒœå—ä»˜æœ‰åŠ¹ã‚¹ãƒ†ãƒƒãƒ—
 		bool IsValidCombo(float step) const
 		{
 			return step > stepInputStart
 				&& step < stepInputEnd;
 		}
 
-		// Õ“Ë”»’è—LŒøƒXƒeƒbƒv
+		// è¡çªåˆ¤å®šæœ‰åŠ¹ã‚¹ãƒ†ãƒƒãƒ—
 		bool IsValidCollision(float step) const
 		{
 			return step > stepCollisionStart
 				&& step < stepCollisionEnd;
 		}
 
-		// Š„‚è‚İ—LŒøƒXƒeƒbƒv
+		// å‰²ã‚Šè¾¼ã¿æœ‰åŠ¹ã‚¹ãƒ†ãƒƒãƒ—
 		bool IsValidInterrupt(float step) const
 		{
 			return step > stepInterrupt;
@@ -110,62 +110,62 @@ public:
 
 	};
 
-	// ‰ŠúY²Šp“x
+	// åˆæœŸYè»¸è§’åº¦
 	static constexpr float ANGLE_AXIS_Y = 180.0f;
-	// ‰ñ”ğY²Šp“x
+	// å›é¿Yè»¸è§’åº¦
 	static constexpr float AVOIDANCE_ANGLE_AXIS_Y = 100.0f;
 
-	// ˆÚ“®‘¬“x(’Êí)
+	// ç§»å‹•é€Ÿåº¦(é€šå¸¸)
 	static constexpr float SPEED_MOVE = 8.0f;
-	// ˆÚ“®‘¬“x(ƒ_ƒbƒVƒ…)
+	// ç§»å‹•é€Ÿåº¦(ãƒ€ãƒƒã‚·ãƒ¥)
 	static constexpr float SPEED_DASH = 12.0f;
-	// ˆÚ“®‘¬“x(‰ñ”ğ)
+	// ç§»å‹•é€Ÿåº¦(å›é¿)
 	static constexpr float SPEED_EVASION = 16.0f;
 
-	// ƒXƒ^ƒ~ƒi‰ñ•œ‘¬“x
+	// ã‚¹ã‚¿ãƒŸãƒŠå›å¾©é€Ÿåº¦
 	static constexpr float RECOVERY_ST_SPEED = 20.0f;
-	// ƒ_ƒbƒVƒ…ƒXƒ^ƒ~ƒiÁ”ï—Ê
+	// ãƒ€ãƒƒã‚·ãƒ¥æ™‚ã‚¹ã‚¿ãƒŸãƒŠæ¶ˆè²»é‡
 	static constexpr float CONSUMPTION_ST_FAST_RUN = 20.0f;
-	// ‰ñ”ğƒXƒ^ƒ~ƒiÁ”ï—Ê
+	// å›é¿æ™‚ã‚¹ã‚¿ãƒŸãƒŠæ¶ˆè²»é‡
 	static constexpr float CONSUMPTION_ST_EVASION = 40.0f;
-	// UŒ‚ƒXƒ^ƒ~ƒiÁ”ï—Ê
+	// æ”»æ’ƒæ™‚ã‚¹ã‚¿ãƒŸãƒŠæ¶ˆè²»é‡
 	static constexpr float CONSUMPTION_ST_ATTACK = 23.0f;
-	//ƒXƒ^ƒ~ƒiŒÍŠ‰‚ÌƒN[ƒ‹ƒ^ƒCƒ€
+	// ã‚¹ã‚¿ãƒŸãƒŠæ¯æ¸‡æ™‚ã®ã‚¯ãƒ¼ãƒ«ã‚¿ã‚¤ãƒ 
 	static constexpr float CT = 2.0f;
 
-	// “G–{‘ÌÚG‚Ì”íƒ_ƒ[ƒW
+	// æ•µæœ¬ä½“æ¥è§¦æ™‚ã®è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸
 	static constexpr float DAMAGE_ENEMY_BODY = 20.0f;
-	// “G•ŠíÚG‚Ì”íƒ_ƒ[ƒW
+	// æ•µæ­¦å™¨æ¥è§¦æ™‚ã®è¢«ãƒ€ãƒ¡ãƒ¼ã‚¸
 	static constexpr float DAMAGE_ENEMY_WEAPON = 35.0f;
 
-	// HP‰ñ•œƒAƒCƒeƒ€g—p‚Ì‰ñ•œ—Ê
+	// HPå›å¾©ã‚¢ã‚¤ãƒ†ãƒ ä½¿ç”¨æ™‚ã®å›å¾©é‡
 	static constexpr float HEAL_HP_AMOUNT = 40.0f;
-	// ‰ñ•œƒ{ƒgƒ‹‰ŠúŠ”
+	// å›å¾©ãƒœãƒˆãƒ«åˆæœŸæ‰€æŒæ•°
 	static constexpr int INITIAL_RECOVERY_BOTTLE_COUNT = 6;
-	// 1‰ñ‚ ‚½‚è‚Ì‰ñ•œƒ{ƒgƒ‹Á”ï—Ê
+	// 1å›ã‚ãŸã‚Šã®å›å¾©ãƒœãƒˆãƒ«æ¶ˆè²»é‡
 	static constexpr int CONSUME_RECOVERY_BOTTLE_COUNT = 1;
 
-	// ”í’eoŒŒƒGƒtƒFƒNƒgƒXƒP[ƒ‹
+	// è¢«å¼¾æ™‚å‡ºè¡€ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚¹ã‚±ãƒ¼ãƒ«
 	static constexpr VECTOR EFFECT_BLOOD_SCALE = { 5.0f, 5.0f, 5.0f };
-	// ‰ñ•œƒGƒtƒFƒNƒgƒXƒP[ƒ‹
+	// å›å¾©ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚¹ã‚±ãƒ¼ãƒ«
 	static constexpr float EFFECT_RECOVERY_SCALE = 10.0f;
-	// ‰ñ•œƒGƒtƒFƒNƒgY²ƒIƒtƒZƒbƒg
+	// å›å¾©ã‚¨ãƒ•ã‚§ã‚¯ãƒˆYè»¸ã‚ªãƒ•ã‚»ãƒƒãƒˆ
 	static constexpr float EFFECT_RECOVERY_OFFSET_Y = 100.0f;
 
-	// “GÚG‚Ì‰Ÿ‚µo‚µ—Ê
+	// æ•µæ¥è§¦æ™‚ã®æŠ¼ã—å‡ºã—é‡
 	static constexpr int PUSH_BACK_POWER = 20;
 
-	// ƒ^[ƒQƒbƒg’Ç]‚Ì‰ñ“]Slerp•âŠÔŒW”
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆè¿½å¾“æ™‚ã®å›è»¢Slerpè£œé–“ä¿‚æ•°
 	static constexpr float ROT_TARGET_SLERP_RATE = 0.1f;
-	// UŒ‚“¥‚İ‚İ‚ÌLerp•âŠÔŒW”
+	// æ”»æ’ƒè¸ã¿è¾¼ã¿æ™‚ã®Lerpè£œé–“ä¿‚æ•°
 	static constexpr float ATTACK_STEP_LERP_RATE = 0.2f;
 
-	// €–S‚ÌƒtƒF[ƒhis‘¬“x
+	// æ­»äº¡æ™‚ã®ãƒ•ã‚§ãƒ¼ãƒ‰é€²è¡Œé€Ÿåº¦
 	static constexpr float DIE_FADE_SPEED = 0.3f;
-	// €–SƒXƒe[ƒgŠ®—¹‚µI—¹‘JˆÚ‚·‚éè‡’l
+	// æ­»äº¡ã‚¹ãƒ†ãƒ¼ãƒˆå®Œäº†ã—çµ‚äº†é·ç§»ã™ã‚‹é–¾å€¤
 	static constexpr float DIE_END_THRESHOLD = 1.8f;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶‘¬“x(FPS)
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿé€Ÿåº¦(FPS)
 	static constexpr float ANIM_SPEED_IDLE = 30.0f;
 	static constexpr float ANIM_SPEED_RUN = 25.0f;
 	static constexpr float ANIM_SPEED_FAST_RUN = 30.0f;
@@ -177,12 +177,12 @@ public:
 	static constexpr float ANIM_SPEED_UP = 100.0f;
 	static constexpr float ANIM_SPEED_RECOVERY = 40.0f;
 
-	// UŒ‚SEÄ¶ƒXƒeƒbƒv
+	// æ”»æ’ƒæ™‚SEå†ç”Ÿã‚¹ãƒ†ãƒƒãƒ—
 	static constexpr float ATTACK_SE_TRIGGER_STEP = 10.0f;
-	// ‰ñ•œƒAƒNƒVƒ‡ƒ“”­“®ƒXƒeƒbƒv
+	// å›å¾©ã‚¢ã‚¯ã‚·ãƒ§ãƒ³ç™ºå‹•ã‚¹ãƒ†ãƒƒãƒ—
 	static constexpr float RECOVERY_TRIGGER_STEP = 10.0f;
 
-	// ƒRƒ“ƒ{1 (‰¡Ø‚è)
+	// ã‚³ãƒ³ãƒœ1 (æ¨ªåˆ‡ã‚Š)
 	static constexpr float COMBO1_STEP_INPUT_START = 20.0f;
 	static constexpr float COMBO1_STEP_INPUT_END = 50.0f;
 	static constexpr float COMBO1_STEP_COL_START = 15.0f;
@@ -190,7 +190,7 @@ public:
 	static constexpr float COMBO1_STEP_INTERRUPT = 55.0f;
 	static constexpr float COMBO1_MOVE_SPEED = 8.0f;
 
-	// ƒRƒ“ƒ{2 (cØ‚è)
+	// ã‚³ãƒ³ãƒœ2 (ç¸¦åˆ‡ã‚Š)
 	static constexpr float COMBO2_STEP_INPUT_START = 15.0f;
 	static constexpr float COMBO2_STEP_INPUT_END = 40.0f;
 	static constexpr float COMBO2_STEP_COL_START = 18.0f;
@@ -198,7 +198,7 @@ public:
 	static constexpr float COMBO2_STEP_INTERRUPT = 50.0f;
 	static constexpr float COMBO2_MOVE_SPEED = 5.0f;
 
-	// ƒRƒ“ƒ{3 (‰ñ“])
+	// ã‚³ãƒ³ãƒœ3 (å›è»¢)
 	static constexpr float COMBO3_STEP_INPUT_START = 0.0f;
 	static constexpr float COMBO3_STEP_INPUT_END = 0.0f;
 	static constexpr float COMBO3_STEP_COL_START = 26.0f;
@@ -206,153 +206,158 @@ public:
 	static constexpr float COMBO3_STEP_INTERRUPT = 95.0f;
 	static constexpr float COMBO3_MOVE_SPEED = 12.0f;
 
-	// •ŠíƒAƒ^ƒbƒ`æƒtƒŒ[ƒ€”Ô†
+	// æ­¦å™¨ã‚¢ã‚¿ãƒƒãƒå…ˆãƒ•ãƒ¬ãƒ¼ãƒ ç•ªå·
 	static constexpr int WEAPON_ATTACH_FRAME_NO = 48;
-	// ”í’eƒGƒtƒFƒNƒg”­¶ƒtƒŒ[ƒ€”Ô†
+	// è¢«å¼¾ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç™ºç”Ÿãƒ•ãƒ¬ãƒ¼ãƒ ç•ªå·
 	static constexpr int HIT_EFFECT_FRAME_NO = 2;
-	// ‹N‚«ã‚ª‚èLockPos‚ÌY²ã¸‘¬“x
+	// èµ·ãä¸ŠãŒã‚Šæ™‚LockPosã®Yè»¸ä¸Šæ˜‡é€Ÿåº¦
 	static constexpr float UP_LOCK_POS_Y_ADD = 0.7f;
 
-	// ƒXƒ^ƒ~ƒiãŒÀE‰ºŒÀ’l
+	// ã‚¹ã‚¿ãƒŸãƒŠä¸Šé™ãƒ»ä¸‹é™å€¤
 	static constexpr float MAX_ST = 100.0f;
 	static constexpr float MIN_ST = -15.0f;
 
-	// ‰ŠúƒXƒ|[ƒ“ˆÊ’u
+	// åˆæœŸã‚¹ãƒãƒ¼ãƒ³ä½ç½®
 	static constexpr VECTOR INITIAL_POS = { 0.0f, 0.0f, -1000.0f };
 
-	// UŒ‚”»’è”­¶ŠÔ
+	// æ”»æ’ƒåˆ¤å®šç™ºç”Ÿæ™‚é–“
 	static constexpr float STATE_ATTACK_COLLIDER = 18.0f;
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Player(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~Player(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~Player(void)override = default;
 
-	// •`‰æˆ—
-	void Draw(void) override;
+	// æç”»å‡¦ç†
+	void Draw(void)override;
 
-	// ƒŠƒ\[ƒX‚Ì‰ğ•úˆ—
-	void Release(void) override;
+	// ãƒªã‚½ãƒ¼ã‚¹ã®è§£æ”¾å‡¦ç†
+	void Release(void)override;
 
-	// ó‘Ô‚ğæ“¾
-	const STATE GetState(void) const { return state_; }
+	// çŠ¶æ…‹ã‚’å–å¾—
+	STATE GetState(void) const { return state_; }
 
-	// ƒXƒ^ƒ~ƒiŠ„‡‚ğæ“¾i0.0f`1.0fj
+	// ã‚¹ã‚¿ãƒŸãƒŠå‰²åˆã‚’å–å¾—ï¼ˆ0.0fï½1.0fï¼‰
 	float GetStRate(void) const;
 
-	// ‰ñ•œƒ{ƒgƒ‹Š”‚ğæ“¾
+	// å›å¾©ãƒœãƒˆãƒ«æ‰€æŒæ•°ã‚’å–å¾—
 	int GetRecoveryBottleCnt(void) const { return recoveryBottleCount_; }
 
-	// –³“Gó‘Ô‚©‚Ç‚¤‚©‚ğæ“¾
-	const bool GetIsInvincible(void) const { return isInvincible_; }
+	// ç„¡æ•µçŠ¶æ…‹ã‹ã©ã†ã‹ã‚’å–å¾—
+	bool GetIsInvincible(void) const { return isInvincible_; }
 
-	// €–S‰‰oƒ^ƒCƒ€æ“¾
-	const float GetDeathAnimTime(void)const { return deathAnimationTime_; }
+	// æ­»äº¡æ¼”å‡ºã‚¿ã‚¤ãƒ å–å¾—
+	float GetDeathAnimTime(void) const { return deathAnimationTime_; }
 
 protected:
 
-	// ƒvƒŒƒCƒ„[ƒŠƒ\[ƒXƒ[ƒh
-	void InitLoad(void) override;
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
+	void InitLoad(void)override;
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ìƒgƒ‰ƒ“ƒXƒtƒH[ƒ€‰Šú‰»
-	void InitTransform(void) override;
+	// ãƒ­ãƒ¼ãƒ‰å®Œäº†å¾Œã®ãƒ¢ãƒ‡ãƒ«è¤‡è£½ãƒ»è¨­å®š
+	void InitModel(void)override;
 
-	// ƒRƒ‰ƒCƒ_[iü•ªEƒJƒvƒZƒ‹j‚Ì‰Šú‰»
-	void InitCollider(void) override;
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®ãƒˆãƒ©ãƒ³ã‚¹ãƒ•ã‚©ãƒ¼ãƒ åˆæœŸåŒ–
+	void InitTransform(void)override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“ƒRƒ“ƒgƒ[ƒ‰[‚Ì\’z‚ÆƒAƒjƒ[ƒVƒ‡ƒ““o˜^
-	void InitAnimation(void) override;
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ï¼ˆç·šåˆ†ãƒ»ã‚«ãƒ—ã‚»ãƒ«ï¼‰ã®åˆæœŸåŒ–
+	void InitCollider(void)override;
 
-	// ƒ[ƒhŒã‚ÌƒRƒ“ƒ{ƒpƒ‰ƒ[ƒ^‚â“à•”•Ï”‚Ì‰Šú‰»
-	void InitPost(void) override;
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ãƒ¼ã®æ§‹ç¯‰ã¨ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ç™»éŒ²
+	void InitAnimation(void)override;
 
-	// ƒvƒŒƒCƒ„[‚ÌåXVˆ—
-	void UpdateProcess(void) override;
+	// ãƒ­ãƒ¼ãƒ‰å¾Œã®ã‚³ãƒ³ãƒœãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚„å†…éƒ¨å¤‰æ•°ã®åˆæœŸåŒ–
+	void InitPost(void)override;
 
-	// ƒvƒŒƒCƒ„[XVŒã‚ÌŒãˆ—
-	void UpdateProcessPost(void) override;
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã®ä¸»æ›´æ–°å‡¦ç†
+	void UpdateProcess(void)override;
 
-	// “–‚½‚è”»’èÕ“Ë‚ÌXVˆ—
-	void UpdateHitCollider(void) override;
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ›´æ–°å¾Œã®å¾Œå‡¦ç†
+	void UpdateProcessPost(void)override;
+
+	// å½“ãŸã‚Šåˆ¤å®šè¡çªæ™‚ã®æ›´æ–°å‡¦ç†
+	void UpdateHitCollider(void)override;
 
 private:
 
-	//ƒAƒjƒ[ƒVƒ‡ƒ“‚ğŒÅ’è‰»‚·‚éÀ•W
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å›ºå®šåŒ–ã™ã‚‹åº§æ¨™
 	static constexpr VECTOR LOCK_POS1 = { 0.0f, 78.0f, 0.0f };
 	static constexpr VECTOR LOCK_POS2 = { 0.0f, 20.0f, 0.0f };
 	static constexpr VECTOR LOCK_POS3 = { 0.0f, 20.0f, 0.0f };
 	static constexpr VECTOR LOCK_POS4 = { 0.0f, 30.0f, 0.0f };
 
-	//ƒAƒjƒ[ƒVƒ‡ƒ“‚ğŒÅ’è‰»‚·‚éƒtƒŒ[ƒ€
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å›ºå®šåŒ–ã™ã‚‹ãƒ•ãƒ¬ãƒ¼ãƒ 
 	static constexpr int LOCK_FRAME_NO = 0;
 
-	// Õ“Ë”»’è—pü•ªŠJn
+	// è¡çªåˆ¤å®šç”¨ç·šåˆ†é–‹å§‹
 	static constexpr VECTOR COL_LINE_START_LOCAL_POS = { 0.0f, 80.0f, 0.0f };
-	// Õ“Ë”»’è—pü•ªI—¹
+	// è¡çªåˆ¤å®šç”¨ç·šåˆ†çµ‚äº†
 	static constexpr VECTOR COL_LINE_END_LOCAL_POS = { 0.0f, -10.0f, 0.0f };
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹ã•”‹…‘Ì
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«ä¸Šéƒ¨çƒä½“
 	static constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 110.0f, 0.0f };
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‰º•”‹…‘Ì
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«ä¸‹éƒ¨çƒä½“
 	static constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 30.0f, 0.0f };
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‹…‘Ì”¼Œa
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«çƒä½“åŠå¾„
 	static constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
-	// ˆÚ“®‘¬“xãŒÀ
+	// ç§»å‹•é€Ÿåº¦ä¸Šé™
 	static constexpr float MAX_MOVE_SPEED = 100.0f;
-	// ˆÚ“®—ÊŒ¸Š‚Ì•âŠÔŒW”
+	// ç§»å‹•é‡æ¸›è¡°ã®è£œé–“ä¿‚æ•°
 	static constexpr float MOVE_DECEL_RATE = 0.0001f;
 
-	// –³“GŠÔ
+	// ç„¡æ•µæ™‚é–“
 	static constexpr float INVINCIBLE_TIME = 2.0f;
 
-	// UŒ‚ƒRƒ“ƒ{ƒf[ƒ^
+	// æ”»æ’ƒã‚³ãƒ³ãƒœãƒ‡ãƒ¼ã‚¿
 	std::map<STATE_ATTACK_COMBO, ATTACK_COMBO> atkComboData_;
-	// ó‘Ô
+	// çŠ¶æ…‹
 	STATE state_;
-	// ‰ŠúŠp“x‚ğ•Û‘¶
+	// åˆæœŸè§’åº¦ã‚’ä¿å­˜
 	Quaternion lastQrot_;
-	// Ä¶’†ƒGƒtƒFƒNƒgƒnƒ“ƒhƒ‹
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒãƒ³ãƒ‰ãƒ«
 	int effHandle_;
-	// Œ»İ‚ÌUŒ‚ƒRƒ“ƒ{ó‘Ô
+	// ç¾åœ¨ã®æ”»æ’ƒã‚³ãƒ³ãƒœçŠ¶æ…‹
 	STATE_ATTACK_COMBO stateAtkCombo_;
-	// UŒ‚ƒRƒ“ƒ{‚ÌXVƒXƒeƒbƒv
+	// æ”»æ’ƒã‚³ãƒ³ãƒœã®æ›´æ–°ã‚¹ãƒ†ãƒƒãƒ—
 	bool isComboNext_;
-	// –³“G
+	// ç„¡æ•µ
 	bool isInvincible_;
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ğŒÅ’è‰»‚·‚éÀ•W
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã‚’å›ºå®šåŒ–ã™ã‚‹åº§æ¨™
 	VECTOR animLockPos_;
-	// –³“GŠÔ
+	// ç„¡æ•µæ™‚é–“
 	float invincibleTimer_;
-	// ƒXƒ^ƒ~ƒi‰ñ•œŠÔ
+	// ã‚¹ã‚¿ãƒŸãƒŠå›å¾©æ™‚é–“
 	float stRecoverTime_;
-	// €–S‰‰oŠÔ
+	// æ­»äº¡æ¼”å‡ºæ™‚é–“
 	float deathAnimationTime_;
-	// ƒXƒ^ƒ~ƒiƒ‚ƒfƒ‹’l
+	// ã‚¹ã‚¿ãƒŸãƒŠãƒ¢ãƒ‡ãƒ«å€¤
 	float st_;
-	// ‰ñ•œƒ{ƒgƒ‹Š”ƒ‚ƒfƒ‹’l
+	// å›å¾©ãƒœãƒˆãƒ«æ‰€æŒæ•°ãƒ¢ãƒ‡ãƒ«å€¤
 	int recoveryBottleCount_;
 
-	// ˆÚ“®“ü—Í”»’è‚¨‚æ‚ÑˆÚ“®ˆ—
+	// ç§»å‹•å…¥åŠ›åˆ¤å®šãŠã‚ˆã³ç§»å‹•å‡¦ç†
 	void ProcessMove(void);
-	// UŒ‚ƒAƒNƒVƒ‡ƒ“‚¨‚æ‚ÑƒRƒ“ƒ{Œp‘±ˆ—
+	// æ”»æ’ƒã‚¢ã‚¯ã‚·ãƒ§ãƒ³ãŠã‚ˆã³ã‚³ãƒ³ãƒœç¶™ç¶šå‡¦ç†
 	void ProcessAttack(void);
-	// ‰ñ”ğƒAƒNƒVƒ‡ƒ“ˆ—
+	// å›é¿ã‚¢ã‚¯ã‚·ãƒ§ãƒ³å‡¦ç†
 	void ProcessEvasion(void);
-	// ƒ_ƒEƒ“‚¨‚æ‚Ñ‹N‚«ã‚ª‚è•œ‹Aˆ—
+	// ãƒ€ã‚¦ãƒ³ãŠã‚ˆã³èµ·ãä¸ŠãŒã‚Šå¾©å¸°å‡¦ç†
 	void ProcessDownUp(void);
-	// ‰ñ•œˆ—
+	// å›å¾©å‡¦ç†
 	void ProcessRecovery(void);
-	// €–S‰‰oˆ—
+	// æ­»äº¡æ¼”å‡ºå‡¦ç†
 	void ProcessDie(void);
-	// ƒ_ƒ[ƒWˆ—
+	// ãƒ€ãƒ¡ãƒ¼ã‚¸å‡¦ç†
 	void ApplyDamage(float damageAmount);
-	// “ü—Í•ûŒü‚ğæ“¾
+	// ç„¡æ•µçŠ¶æ…‹ã®æ›´æ–°å‡¦ç†
+	void UpdateInvincible(void);
+	// å…¥åŠ›æ–¹å‘ã‚’å–å¾—
 	VECTOR GetInputDirection(void);
-	// ƒXƒ^ƒ~ƒiÁ”ïˆ—
+	// ã‚¹ã‚¿ãƒŸãƒŠæ¶ˆè²»å‡¦ç†
 	void ConsumeSt(float delta);
-	// ƒXƒ^ƒ~ƒi‰ñ•œˆ—
+	// ã‚¹ã‚¿ãƒŸãƒŠå›å¾©å‡¦ç†
 	void RecoverSt(float amount);
 
 };

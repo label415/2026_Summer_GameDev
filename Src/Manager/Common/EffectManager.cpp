@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include <EffekseerForDXLib.h>
 #include "ResourceManager.h"
 #include "EffectManager.h"
@@ -7,48 +7,48 @@ EffectManager::EffectManager(void)
 	: nextHandle_(1)
 	, isSystemInitialized_(false)
 {
-	// ƒRƒ“ƒeƒi‚ğ‰Šúó‘Ô‚Å‹ó‚É‚µ‚Ä‚¨‚­
+	// ã‚³ãƒ³ãƒ†ãƒŠã‚’åˆæœŸçŠ¶æ…‹ã§ç©ºã«ã—ã¦ãŠã
 	effectResIds_.clear();
 	playInstances_.clear();
 }
 
 void EffectManager::InitEffekseer(void)
 {
-	// ‚·‚Å‚É‰Šú‰»Ï‚İ‚È‚ç‰½‚à‚µ‚È‚¢
+	// ã™ã§ã«åˆæœŸåŒ–æ¸ˆã¿ãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (isSystemInitialized_)return;
 
-	// Effekseer ‚Ì‰Šú‰»
+	// Effekseer ã®åˆæœŸåŒ–
 	if (Effekseer_Init(EFFEKSEER_MAX_PARTICLES) == -1)
 	{
 		DxLib_End();
 		return;
 	}
 
-	// ‰æ–Êİ’è•ÏX‚ÌƒOƒ‰ƒtƒBƒbƒNƒXƒVƒXƒeƒ€ƒŠƒZƒbƒgİ’è‚ÆƒfƒoƒCƒXƒƒXƒgƒR[ƒ‹ƒoƒbƒN“o˜^
-	SetChangeScreenModeGraphicsSystemResetFlag(FALSE);
+	// ç”»é¢è¨­å®šå¤‰æ›´æ™‚ã®ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯ã‚¹ã‚·ã‚¹ãƒ†ãƒ ãƒªã‚»ãƒƒãƒˆè¨­å®šã¨ãƒ‡ãƒã‚¤ã‚¹ãƒ­ã‚¹ãƒˆã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯ç™»éŒ²
+	SetChangeScreenModeGraphicsSystemResetFlag(false);
 	Effekseer_SetGraphicsDeviceLostCallbackFunctions();
 	isSystemInitialized_ = true;
 }
 
 void EffectManager::EndEffekseer(void)
 {
-	// ‰Šú‰»‚³‚ê‚Ä‚¢‚È‚¯‚ê‚Î‰½‚à‚µ‚È‚¢
-	if (!isSystemInitialized_)	return;
+	// åˆæœŸåŒ–ã•ã‚Œã¦ã„ãªã‘ã‚Œã°ä½•ã‚‚ã—ãªã„
+	if (!isSystemInitialized_)return;
 
-	// Effekseer ‚ğI—¹
+	// Effekseer ã‚’çµ‚äº†
 	Effkseer_End();
 	isSystemInitialized_ = false;
 }
 
 void EffectManager::Init(void)
 {
-	// ‰‰ñŒÄ‚Ño‚µ‚É Effekseer –{‘Ì‚ğ‰Šú‰»
+	// åˆå›å‘¼ã³å‡ºã—æ™‚ã« Effekseer æœ¬ä½“ã‚’åˆæœŸåŒ–
 	InitEffekseer();
 
-	// ResourceManager ‚©‚çŠeƒGƒtƒFƒNƒgƒŠƒ\[ƒX‚ğƒ[ƒh‚µ‚Ä“o˜^
+	// ResourceManager ã‹ã‚‰å„ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒªã‚½ãƒ¼ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰ã—ã¦ç™»éŒ²
 	auto& res = ResourceManager::GetInstance();
 
-	// ƒGƒtƒFƒNƒgƒŠƒ\[ƒX‚Ì“o˜^
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒªã‚½ãƒ¼ã‚¹ã®ç™»éŒ²
 	Add(EFFECT_ID::BLOOD, res.Load(ResourceManager::SRC::EFF_BLOOD).handleId_);
 	Add(EFFECT_ID::HP_ABSOLUTE, res.Load(ResourceManager::SRC::EFF_HP_ABSOLUTE).handleId_);
 	Add(EFFECT_ID::FALLING_ATTACK, res.Load(ResourceManager::SRC::EFF_FALLING_ATTACK).handleId_);
@@ -61,10 +61,10 @@ void EffectManager::Init(void)
 
 void EffectManager::Add(EFFECT_ID effectId, int resHandle)
 {
-	// –³Œøƒnƒ“ƒhƒ‹‚Í“o˜^‚µ‚È‚¢
+	// ç„¡åŠ¹ãƒãƒ³ãƒ‰ãƒ«ã¯ç™»éŒ²ã—ãªã„
 	if (resHandle == -1)return;
 
-	// ƒGƒtƒFƒNƒgID‚É‘Î‰‚·‚éƒŠƒ\[ƒXƒnƒ“ƒhƒ‹‚ğ“o˜^EXV
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆIDã«å¯¾å¿œã™ã‚‹ãƒªã‚½ãƒ¼ã‚¹ãƒãƒ³ãƒ‰ãƒ«ã‚’ç™»éŒ²ãƒ»æ›´æ–°
 	effectResIds_[effectId] = resHandle;
 }
 
@@ -75,15 +75,15 @@ int EffectManager::PlayEffect(
 	const VECTOR& scale,
 	bool isLoop)
 {
-	// “o˜^Ï‚İ‚ÌƒGƒtƒFƒNƒgƒŠƒ\[ƒX‚ğŒŸõ
+	// ç™»éŒ²æ¸ˆã¿ã®ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒªã‚½ãƒ¼ã‚¹ã‚’æ¤œç´¢
 	auto it = effectResIds_.find(effectId);
 	if (it == effectResIds_.end() || it->second == -1)return -1;
 
-	// Effekseer3D Ä¶‚ğŠJn
+	// Effekseer3D å†ç”Ÿã‚’é–‹å§‹
 	int playId = PlayEffekseer3DEffect(it->second);
 	if (playId == -1)return -1;
 
-	// Ä¶ƒCƒ“ƒXƒ^ƒ“ƒXî•ñ‚ğì¬‚µ‚ÄÀ•WE‰ñ“]EƒXƒP[ƒ‹‚ğ”½‰f
+	// å†ç”Ÿã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹æƒ…å ±ã‚’ä½œæˆã—ã¦åº§æ¨™ãƒ»å›è»¢ãƒ»ã‚¹ã‚±ãƒ¼ãƒ«ã‚’åæ˜ 
 	PlayInstance inst;
 	inst.id = effectId;
 	inst.resId = it->second;
@@ -94,7 +94,7 @@ int EffectManager::PlayEffect(
 	inst.isLoop = isLoop;
 	ApplyTransform(inst);
 
-	// ˆêˆÓ‚ÌŠÇ—ƒnƒ“ƒhƒ‹‚ğ”­s‚µ‚ÄŠÇ—ƒ}ƒbƒv‚É“o˜^
+	// ä¸€æ„ã®ç®¡ç†ãƒãƒ³ãƒ‰ãƒ«ã‚’ç™ºè¡Œã—ã¦ç®¡ç†ãƒãƒƒãƒ—ã«ç™»éŒ²
 	int managedHandle = nextHandle_++;
 	playInstances_.emplace(managedHandle, inst);
 
@@ -103,23 +103,23 @@ int EffectManager::PlayEffect(
 
 void EffectManager::Stop(int playHandle)
 {
-	// ŠÇ—’†‚ÌÄ¶ƒCƒ“ƒXƒ^ƒ“ƒX‚ğŒŸõ
+	// ç®¡ç†ä¸­ã®å†ç”Ÿã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’æ¤œç´¢
 	auto it = playInstances_.find(playHandle);
-	if (it == playInstances_.end())	return;
+	if (it == playInstances_.end())return;
 
-	// Ä¶’†‚Å‚ ‚ê‚Î Effekseer ‘¤‚ğ’â~i0: Ä¶’†j
+	// å†ç”Ÿä¸­ã§ã‚ã‚Œã° Effekseer å´ã‚’åœæ­¢ï¼ˆ0: å†ç”Ÿä¸­ï¼‰
 	if (it->second.playId != -1 && IsEffekseer3DEffectPlaying(it->second.playId) == 0)
 	{
 		StopEffekseer3DEffect(it->second.playId);
 	}
 
-	// ŠÇ—ƒ}ƒbƒv‚©‚çíœ
+	// ç®¡ç†ãƒãƒƒãƒ—ã‹ã‚‰å‰Šé™¤
 	playInstances_.erase(it);
 }
 
 void EffectManager::AllStop(void)
 {
-	// Ä¶’†‚Ì‘SƒGƒtƒFƒNƒg‚ğ’â~i0: Ä¶’†j
+	// å†ç”Ÿä¸­ã®å…¨ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’åœæ­¢ï¼ˆ0: å†ç”Ÿä¸­ï¼‰
 	for (const auto& pair : playInstances_)
 	{
 		if (pair.second.playId != -1 && IsEffekseer3DEffectPlaying(pair.second.playId) == 0)
@@ -128,14 +128,14 @@ void EffectManager::AllStop(void)
 		}
 	}
 
-	// Ä¶ƒCƒ“ƒXƒ^ƒ“ƒXƒ}ƒbƒv‚ğƒNƒŠƒAiƒŠƒ\[ƒXIDƒ}ƒbƒv‚Í•Ûj
+	// å†ç”Ÿã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ãƒãƒƒãƒ—ã‚’ã‚¯ãƒªã‚¢ï¼ˆãƒªã‚½ãƒ¼ã‚¹IDãƒãƒƒãƒ—ã¯ä¿æŒï¼‰
 	playInstances_.clear();
 	nextHandle_ = 1;
 }
 
 void EffectManager::Update(void)
 {
-	// Ä¶I—¹‚µ‚½ƒCƒ“ƒXƒ^ƒ“ƒX‚Ìƒ‹[ƒvÄÄ¶‚Ü‚½‚Ííœ‚ğˆ—
+	// å†ç”Ÿçµ‚äº†ã—ãŸã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã®ãƒ«ãƒ¼ãƒ—å†å†ç”Ÿã¾ãŸã¯å‰Šé™¤ã‚’å‡¦ç†
 	for (auto it = playInstances_.begin(); it != playInstances_.end();)
 	{
 		auto& inst = it->second;
@@ -143,7 +143,7 @@ void EffectManager::Update(void)
 		{
 			if (inst.isLoop && inst.resId != -1)
 			{
-				// ƒ‹[ƒvw’è‚ª‚ ‚éê‡‚ÍÄÄ¶‚µ‚ÄŒ»İ‚Ìp¨‚ğÄİ’è
+				// ãƒ«ãƒ¼ãƒ—æŒ‡å®šãŒã‚ã‚‹å ´åˆã¯å†å†ç”Ÿã—ã¦ç¾åœ¨ã®å§¿å‹¢ã‚’å†è¨­å®š
 				inst.playId = PlayEffekseer3DEffect(inst.resId);
 				if (inst.playId != -1)
 				{
@@ -153,7 +153,7 @@ void EffectManager::Update(void)
 				}
 			}
 
-			// ƒ‹[ƒv‚µ‚È‚¢A‚Ü‚½‚ÍÄÄ¶•s‰Â‚Ìê‡‚ÍŠÇ—‘ÎÛ‚©‚çœŠO
+			// ãƒ«ãƒ¼ãƒ—ã—ãªã„ã€ã¾ãŸã¯å†å†ç”Ÿä¸å¯ã®å ´åˆã¯ç®¡ç†å¯¾è±¡ã‹ã‚‰é™¤å¤–
 			it = playInstances_.erase(it);
 		}
 		else
@@ -162,72 +162,72 @@ void EffectManager::Update(void)
 		}
 	}
 
-	// Effekseer ‚Ì3DƒGƒtƒFƒNƒg‘S‘Ì‚ğXV
+	// Effekseer ã®3Dã‚¨ãƒ•ã‚§ã‚¯ãƒˆå…¨ä½“ã‚’æ›´æ–°
 	UpdateEffekseer3D();
 }
 
 void EffectManager::Draw(void)
 {
-	// Effekseer ‚Ì3DƒGƒtƒFƒNƒg‚ğ•`‰æ
+	// Effekseer ã®3Dã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’æç”»
 	DrawEffekseer3D();
 }
 
 void EffectManager::Release(void)
 {
-	// Ä¶’†‚Ì‘SƒGƒtƒFƒNƒg‚ğ’â~‚µAƒŠƒ\[ƒXQÆƒ}ƒbƒv‚à‰ğ•ú
+	// å†ç”Ÿä¸­ã®å…¨ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’åœæ­¢ã—ã€ãƒªã‚½ãƒ¼ã‚¹å‚ç…§ãƒãƒƒãƒ—ã‚‚è§£æ”¾
 	AllStop();
 	effectResIds_.clear();
 }
 
 void EffectManager::SetPos(int playHandle, const VECTOR& pos)
 {
-	// ŠÇ—’†‚ÌÄ¶ƒCƒ“ƒXƒ^ƒ“ƒX‚ğŒŸõ
+	// ç®¡ç†ä¸­ã®å†ç”Ÿã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’æ¤œç´¢
 	auto it = playInstances_.find(playHandle);
-	if (it == playInstances_.end())	return;
+	if (it == playInstances_.end())return;
 	
-	// À•W‚ğ•Û‘¶‚µ‚Ä Effekseer ‘¤‚Ö”½‰f
+	// åº§æ¨™ã‚’ä¿å­˜ã—ã¦ Effekseer å´ã¸åæ˜ 
 	it->second.pos = pos;
 	SetPosPlayingEffekseer3DEffect(it->second.playId, pos.x, pos.y, pos.z);
 }
 
 void EffectManager::SetScl(int playHandle, const VECTOR& scale)
 {
-	// ŠÇ—’†‚ÌÄ¶ƒCƒ“ƒXƒ^ƒ“ƒX‚ğŒŸõ
+	// ç®¡ç†ä¸­ã®å†ç”Ÿã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’æ¤œç´¢
 	auto it = playInstances_.find(playHandle);
 	if (it == playInstances_.end())return;
 
-	// ƒXƒP[ƒ‹‚ğ•Û‘¶‚µ‚Ä Effekseer ‘¤‚Ö”½‰f
+	// ã‚¹ã‚±ãƒ¼ãƒ«ã‚’ä¿å­˜ã—ã¦ Effekseer å´ã¸åæ˜ 
 	it->second.scale = scale;
 	SetScalePlayingEffekseer3DEffect(it->second.playId, scale.x, scale.y, scale.z);
 }
 
 void EffectManager::SetRot(int playHandle, const VECTOR& rot)
 {
-	// ŠÇ—’†‚ÌÄ¶ƒCƒ“ƒXƒ^ƒ“ƒX‚ğŒŸõ
+	// ç®¡ç†ä¸­ã®å†ç”Ÿã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’æ¤œç´¢
 	auto it = playInstances_.find(playHandle);
 	if (it == playInstances_.end())return;
 	
-	// ‰ñ“]‚ğ•Û‘¶‚µ‚Ä Effekseer ‘¤‚Ö”½‰f
+	// å›è»¢ã‚’ä¿å­˜ã—ã¦ Effekseer å´ã¸åæ˜ 
 	it->second.rot = rot;
 	SetRotationPlayingEffekseer3DEffect(it->second.playId, rot.x, rot.y, rot.z);
 }
 
-bool EffectManager::IsEnd(int playHandle) const
+bool EffectManager::GetIsEnd(int playHandle) const
 {
-	// ŠÇ—‘ÎÛŠOA‚Ü‚½‚Í Effekseer ‘¤‚ªÄ¶’†‚Å‚È‚¯‚ê‚ÎI—¹‚Æ‚İ‚È‚·
+	// ç®¡ç†å¯¾è±¡å¤–ã€ã¾ãŸã¯ Effekseer å´ãŒå†ç”Ÿä¸­ã§ãªã‘ã‚Œã°çµ‚äº†ã¨ã¿ãªã™
 	auto it = playInstances_.find(playHandle);
 	if (it == playInstances_.end())return true;
 
-	// Effekseer ‘¤‚ÌÄ¶ó‘Ô‚ğŠm”Fi0: Ä¶’† / -1: I—¹‚Ü‚½‚Í–¢Ä¶j
+	// Effekseer å´ã®å†ç”ŸçŠ¶æ…‹ã‚’ç¢ºèªï¼ˆ0: å†ç”Ÿä¸­ / -1: çµ‚äº†ã¾ãŸã¯æœªå†ç”Ÿï¼‰
 	return IsEffekseer3DEffectPlaying(it->second.playId) != 0;
 }
 
 void EffectManager::ApplyTransform(const PlayInstance& inst) const
 {
-	// –³Œøƒnƒ“ƒhƒ‹‚É‚Í“K—p‚µ‚È‚¢
+	// ç„¡åŠ¹ãƒãƒ³ãƒ‰ãƒ«ã«ã¯é©ç”¨ã—ãªã„
 	if (inst.playId == -1)return;
 	
-	// À•WE‰ñ“]EƒXƒP[ƒ‹‚ğ Effekseer Ä¶ƒnƒ“ƒhƒ‹‚Ö”½‰f
+	// åº§æ¨™ãƒ»å›è»¢ãƒ»ã‚¹ã‚±ãƒ¼ãƒ«ã‚’ Effekseer å†ç”Ÿãƒãƒ³ãƒ‰ãƒ«ã¸åæ˜ 
 	SetPosPlayingEffekseer3DEffect(inst.playId, inst.pos.x, inst.pos.y, inst.pos.z);
 	SetRotationPlayingEffekseer3DEffect(inst.playId, inst.rot.x, inst.rot.y, inst.rot.z);
 	SetScalePlayingEffekseer3DEffect(inst.playId, inst.scale.x, inst.scale.y, inst.scale.z);

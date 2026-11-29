@@ -1,4 +1,4 @@
-#include <algorithm>
+ï»¿#include <algorithm>
 #include "../../Manager/Common/ResourceManager.h"
 #include "../../Manager/Common/SceneManager.h"
 #include "../Common/Collider/ColliderBase.h"
@@ -10,28 +10,31 @@ ActorBase::ActorBase(void)
 	, transform_(Transform())
 	, isAlive_(true)
 {
-	// Š—LƒRƒ‰ƒCƒ_[ƒ}ƒbƒv‚ğ‹ó‚É‰Šú‰»
+	// æ‰€æœ‰ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒãƒƒãƒ—ã‚’ç©ºã«åˆæœŸåŒ–
 	ownColliders_.clear();
 }
 
 void ActorBase::LoadEnd(void)
 {
-	// Transform‰Šú‰»
+	// ãƒ¢ãƒ‡ãƒ«ç”Ÿæˆãƒ»è¤‡è£½
+	InitModel();
+
+	// TransformåˆæœŸåŒ–
 	InitTransform();
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
 	InitCollider();
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
 	InitAnimation();
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
 	InitPost();
 }
 
 void ActorBase::Draw(void)
 {
-	// ƒ‚ƒfƒ‹ƒnƒ“ƒhƒ‹‚ª‚ ‚é‚Æ‚«•`‰æ
+	// ãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ãŒã‚ã‚‹ã¨ãæç”»
 	if (transform_.modelId != -1)
 	{
 		MV1DrawModel(transform_.modelId);
@@ -40,8 +43,8 @@ void ActorBase::Draw(void)
 
 const std::vector<std::shared_ptr<ColliderBase>> ActorBase::GetOwnCollider(int key) const
 {
-	// ©g‚ÌƒRƒ‰ƒCƒ_[‚ª‘¶İ‚µ‚Ä‚¢‚é‚Æ‚«A
-	// ƒRƒ‰ƒCƒ_[‚ğæ“¾
+	// è‡ªèº«ã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãŒå­˜åœ¨ã—ã¦ã„ã‚‹ã¨ãã€
+	// ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’å–å¾—
 	if (ownColliders_.count(key) == 0)
 	{
 		return std::vector<std::shared_ptr<ColliderBase>>();
@@ -51,18 +54,18 @@ const std::vector<std::shared_ptr<ColliderBase>> ActorBase::GetOwnCollider(int k
 
 void ActorBase::Load(void)
 {
-	// ”h¶ƒNƒ‰ƒX‚²‚Æ‚ÌƒŠƒ\[ƒX“Ç‚İ‚İ‚ğÀs
+	// æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã”ã¨ã®ãƒªã‚½ãƒ¼ã‚¹èª­ã¿è¾¼ã¿ã‚’å®Ÿè¡Œ
 	InitLoad();
 }
 
 void ActorBase::Release(void)
 {
-	// •Û‚µ‚Ä‚¢‚éƒ‚ƒfƒ‹ƒŠƒ\[ƒX‚ğ‰ğ•ú
+	// ä¿æŒã—ã¦ã„ã‚‹ãƒ¢ãƒ‡ãƒ«ãƒªã‚½ãƒ¼ã‚¹ã‚’è§£æ”¾
 	transform_.Release();
 }
 
 void ActorBase::Collision(void)
 {
-	// Õ“Ë‚µ‚½ƒRƒ‰ƒCƒ_[‚ÌŒ‹‰Ê‚ğXV
+	// è¡çªã—ãŸã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®çµæœã‚’æ›´æ–°
 	UpdateHitCollider();
 }

@@ -1,4 +1,4 @@
-#include "../../../Application.h"
+ï»¿#include "../../../Application.h"
 #include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/CollisionUtility.h"
 #include "../../../Manager/Common/SceneManager.h"
@@ -23,46 +23,46 @@ CharacterBase::CharacterBase(void)
 	, stepJump_(0.0f)
 	, isJump_(false)
 {
-	// Š—L•Ší”z—ñ‚ğ‰Šú‰»
+	// æ‰€æœ‰æ­¦å™¨é…åˆ—ã‚’åˆæœŸåŒ–
 	weapons_.clear();
 }
 
 void CharacterBase::Update(void)
 {
-	// ¶‘¶‚µ‚Ä‚¢‚È‚¯‚ê‚ÎXV‚µ‚È‚¢
+	// ç”Ÿå­˜ã—ã¦ã„ãªã‘ã‚Œã°æ›´æ–°ã—ãªã„
 	if (!isAlive_)return;
 
-	// ˆÚ“®‘OÀ•W‚ğXV
+	// ç§»å‹•å‰åº§æ¨™ã‚’æ›´æ–°
 	prevPos_ = transform_.pos;
 
-	// ŠeƒLƒƒƒ‰ƒNƒ^[‚²‚Æ‚ÌXVˆ—
+	// å„ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã”ã¨ã®æ›´æ–°å‡¦ç†
 	UpdateProcess();
 
-	// ˆÚ“®•ûŒü‚É‰‚¶‚½’x‰„‰ñ“]
+	// ç§»å‹•æ–¹å‘ã«å¿œã˜ãŸé…å»¶å›è»¢
 	DelayRotate();
 
-	// d—Í‚É‚æ‚éˆÚ“®—Ê
+	// é‡åŠ›ã«ã‚ˆã‚‹ç§»å‹•é‡
 	CalcGravityPow();
 
-	// Õ“Ë”»’è
+	// è¡çªåˆ¤å®š
 	Collision();
 
-	// ƒ‚ƒfƒ‹§ŒäXV
+	// ãƒ¢ãƒ‡ãƒ«åˆ¶å¾¡æ›´æ–°
 	transform_.Update();
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“Ä¶
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³å†ç”Ÿ
 	animationController_->Update();
 
-	// ŠeƒLƒƒƒ‰ƒNƒ^[‚²‚Æ‚ÌXVŒãˆ—
+	// å„ã‚­ãƒ£ãƒ©ã‚¯ã‚¿ãƒ¼ã”ã¨ã®æ›´æ–°å¾Œå‡¦ç†
 	UpdateProcessPost();
 }
 
 void CharacterBase::Draw(void)
 {
-	// Šî’êƒNƒ‰ƒX‚Ì•`‰æˆ—
+	// åŸºåº•ã‚¯ãƒ©ã‚¹ã®æç”»å‡¦ç†
 	ActorBase::Draw();
 
-	// •Ší•`‰æ
+	// æ­¦å™¨æç”»
 	for (const auto& weapon : weapons_) {
 		weapon->Draw();
 	}
@@ -70,26 +70,33 @@ void CharacterBase::Draw(void)
 
 void CharacterBase::Release(void)
 {
-	// Šî’êƒNƒ‰ƒX‚Ì‰ğ•úˆ—
+	// åŸºåº•ã‚¯ãƒ©ã‚¹ã®è§£æ”¾å‡¦ç†
 	transform_.Release();
 
-	// Šeƒ|ƒCƒ“ƒ^•Ï”ŠJ•ú
-	animationController_->Release();
+	// å„ãƒã‚¤ãƒ³ã‚¿å¤‰æ•°é–‹æ”¾
+	if (animationController_)
+	{
+		animationController_->Release();
+	}
 
-	// •Ší‚Ì‰ğ•úˆ—
-	for (const auto& weapon : weapons_) {
-		weapon->Release();
+	// æ­¦å™¨ã®è§£æ”¾å‡¦ç†
+	for (const auto& weapon : weapons_)
+	{
+		if (weapon)
+		{
+			weapon->Release();
+		}
 	}
 	weapons_.clear();
 }
 
 VECTOR CharacterBase::GetTargetDir(void)
 {
-	//©•ª‚Æ‘Šè‚ÌƒxƒNƒgƒ‹‚ğŒvZ
+	// è‡ªåˆ†ã¨ç›¸æ‰‹ã®ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 	VECTOR targetVec = VSub(*targetPos_, transform_.pos);
-	//ƒxƒNƒgƒ‹‚ğ³‹K‰»
+	// ãƒ™ã‚¯ãƒˆãƒ«ã‚’æ­£è¦åŒ–
 	VECTOR targetdir = VNorm(targetVec);
-	//YÀ•W‚ğ–³Œø
+	// Yåº§æ¨™ã‚’ç„¡åŠ¹
 	targetdir.y = 0.0f;
 
 	return targetdir;
@@ -97,25 +104,25 @@ VECTOR CharacterBase::GetTargetDir(void)
 
 void CharacterBase::DelayRotate(void)
 {
-	// ˆÚ“®•ûŒü‚©‚ç‰ñ“]‚É•ÏŠ·‚·‚é
+	// ç§»å‹•æ–¹å‘ã‹ã‚‰å›è»¢ã«å¤‰æ›ã™ã‚‹
 	Quaternion goalRot = Quaternion::LookRotation(moveDir_);
-	// ‰ñ“]‚Ì•âŠÔ
+	// å›è»¢ã®è£œé–“
 	transform_.quaRot =
 		Quaternion::Slerp(transform_.quaRot, goalRot, ROT_SLERP_RATE);
 }
 
 void CharacterBase::CalcGravityPow(void)
 {
-	// d—Í•ûŒü
+	// é‡åŠ›æ–¹å‘
 	VECTOR dirGravity = AsoUtility::DIR_D;
-	// d—Í‚Ì‹­‚³
+	// é‡åŠ›ã®å¼·ã•
 	float gravityPow = Application::GetInstance().GetGravityPow() *
 		scnMng_.GetDeltaTime();
-	// d—Í
+	// é‡åŠ›
 	VECTOR gravity = VScale(dirGravity, gravityPow);
 	jumpPow_ = VAdd(jumpPow_, gravity);
 
-	// d—Í‘¬“x‚Ì§ŒÀ
+	// é‡åŠ›é€Ÿåº¦ã®åˆ¶é™
 	if (jumpPow_.y < MAX_FALL_SPEED)
 	{
 		jumpPow_.y = MAX_FALL_SPEED;
@@ -124,42 +131,42 @@ void CharacterBase::CalcGravityPow(void)
 
 void CharacterBase::Collision(void)
 {
-	// ˆÚ“®ˆ—
+	// ç§»å‹•å‡¦ç†
 	transform_.pos = VAdd(transform_.pos, movePow_);
 
-	// Õ“Ë(ƒJƒvƒZƒ‹)
+	// è¡çª(ã‚«ãƒ—ã‚»ãƒ«)
 	CollisionCapsule();
 
-	// ƒWƒƒƒ“ƒv—Ê‚ğ‰ÁZ
+	// ã‚¸ãƒ£ãƒ³ãƒ—é‡ã‚’åŠ ç®—
 	transform_.pos = VAdd(transform_.pos, jumpPow_);
 
-	// Õ“Ë(d—Í)
+	// è¡çª(é‡åŠ›)
 	CollisionGravity();
 
-	// Õ“Ë”»’èŒã‚ÌXVˆ—
+	// è¡çªåˆ¤å®šå¾Œã®æ›´æ–°å‡¦ç†
 	UpdateHitCollider();
 }
 
 void CharacterBase::CollisionGravity(void)
 {
-	// —‰º’†‚µ‚©”»’è‚µ‚È‚¢
+	// è½ä¸‹ä¸­ã—ã‹åˆ¤å®šã—ãªã„
 	if (!(VDot(AsoUtility::DIR_D, jumpPow_) > FALL_DOT_THRESHOLD))return;
 
-	// ü•ªƒRƒ‰ƒCƒ_[‚ª‘¶İ‚µ‚È‚¯‚ê‚ÎI—¹
+	// ç·šåˆ†ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãŒå­˜åœ¨ã—ãªã‘ã‚Œã°çµ‚äº†
 	int lineType = static_cast<int>(ColliderBase::SHAPE::LINE);
-	if (ownColliders_.count(lineType) == 0) return;
+	if (ownColliders_.count(lineType) == 0)return;
 
-	// Šeü•ªƒRƒ‰ƒCƒ_[‚ÆƒXƒe[ƒWƒ‚ƒfƒ‹‚ÌÚ’n”»’è‚ğÀ{
+	// å„ç·šåˆ†ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã¨ã‚¹ãƒ†ãƒ¼ã‚¸ãƒ¢ãƒ‡ãƒ«ã®æ¥åœ°åˆ¤å®šã‚’å®Ÿæ–½
 	for (const auto& col : ownColliders_.at(lineType))
 	{
-		if (!col->GetIsCollider()) continue;
+		if (!col->GetIsCollider())continue;
 
-		// ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_î•ñ  
+		// ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€æƒ…å ±  
 		std::shared_ptr<ColliderLine> colliderLine =
 			std::dynamic_pointer_cast<ColliderLine>(col);
-		if (colliderLine == nullptr) return;
+		if (colliderLine == nullptr)return;
 
-		// ƒXƒe[ƒW‚Æ‚ÌŒğ·“_‚ğŒŸo‚µ‚Ä’n–Ê‚Ö‰Ÿ‚µã‚°‚é
+		// ã‚¹ãƒ†ãƒ¼ã‚¸ã¨ã®äº¤å·®ç‚¹ã‚’æ¤œå‡ºã—ã¦åœ°é¢ã¸æŠ¼ã—ä¸Šã’ã‚‹
 		for (const auto& hit : col->GetHitColliders())
 		{
 			if (hit.lock()->GetIsCollider()
@@ -167,16 +174,16 @@ void CharacterBase::CollisionGravity(void)
 			{
 				std::shared_ptr<ColliderModel> colliderModel =
 					std::dynamic_pointer_cast<ColliderModel>(hit.lock());
-				if (colliderModel == nullptr) continue;
+				if (colliderModel == nullptr)continue;
 
-				// ’n–Ê‰Ÿ‚µã‚°ˆ—
+				// åœ°é¢æŠ¼ã—ä¸Šã’å‡¦ç†
 				transform_.pos =
 					CollisionUtility::CalcPushUpLineModel(
 						*colliderLine, *colliderModel,
 						transform_.pos.y, GROUND_PUSH_UP_OFFSET,
 						false, true);
 
-				// ’…’n‚É”º‚¢ƒWƒƒƒ“ƒvó‘Ô‚Æ—‰º‘¬“x‚ğƒŠƒZƒbƒg
+				// ç€åœ°ã«ä¼´ã„ã‚¸ãƒ£ãƒ³ãƒ—çŠ¶æ…‹ã¨è½ä¸‹é€Ÿåº¦ã‚’ãƒªã‚»ãƒƒãƒˆ
 				isJump_ = false;
 				jumpPow_ = AsoUtility::VECTOR_ZERO;
 				stepJump_ = 0.0f;
@@ -187,31 +194,31 @@ void CharacterBase::CollisionGravity(void)
 
 void CharacterBase::CollisionCapsule(void)
 {
-	// ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[‚ª‘¶İ‚µ‚È‚¯‚ê‚ÎI—¹
+	// ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãŒå­˜åœ¨ã—ãªã‘ã‚Œã°çµ‚äº†
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) == 0) return;
+	if (ownColliders_.count(capsuleType) == 0)return;
 
-	// —LŒø‚ÈƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[‚²‚Æ‚ÉÕ“Ëƒ‚ƒfƒ‹‚©‚ç‚Ì‰Ÿ‚µ–ß‚µ‚ğÀs
+	// æœ‰åŠ¹ãªã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã”ã¨ã«è¡çªãƒ¢ãƒ‡ãƒ«ã‹ã‚‰ã®æŠ¼ã—æˆ»ã—ã‚’å®Ÿè¡Œ
 	for (const auto& col : ownColliders_.at(capsuleType))
 	{
-		if (!col->GetIsCollider()) continue;
+		if (!col->GetIsCollider())continue;
 
-		// ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_î•ñ  
+		// ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€æƒ…å ±  
 		std::shared_ptr<ColliderCapsule> colliderCapsule =
 			std::dynamic_pointer_cast<ColliderCapsule>(col);
-		if (colliderCapsule == nullptr) return;
+		if (colliderCapsule == nullptr)return;
 
-		// ÚG‚µ‚½ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[‚É‘Î‚µ‚Ä‰Ÿ‚µo‚µ•â³‚ğ“K—p
+		// æ¥è§¦ã—ãŸãƒ¢ãƒ‡ãƒ«ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã«å¯¾ã—ã¦æŠ¼ã—å‡ºã—è£œæ­£ã‚’é©ç”¨
 		for (const auto& hit : col->GetHitColliders())
 		{
-			// ƒ‚ƒfƒ‹ˆÈŠO‚Íˆ—‚ğ”ò‚Î‚·  
-			if (hit.lock()->GetShape() != ColliderBase::SHAPE::MODEL) continue;
+			// ãƒ¢ãƒ‡ãƒ«ä»¥å¤–ã¯å‡¦ç†ã‚’é£›ã°ã™  
+			if (hit.lock()->GetShape() != ColliderBase::SHAPE::MODEL)continue;
 
 			std::shared_ptr<ColliderModel> colliderModel =
 				std::dynamic_pointer_cast<ColliderModel>(hit.lock());
-			if (colliderModel == nullptr) continue;
+			if (colliderModel == nullptr)continue;
 
-			// •ÇEáŠQ•¨‚©‚ç‚ÌƒJƒvƒZƒ‹‰Ÿ‚µ–ß‚µŒvZ
+			// å£ãƒ»éšœå®³ç‰©ã‹ã‚‰ã®ã‚«ãƒ—ã‚»ãƒ«æŠ¼ã—æˆ»ã—è¨ˆç®—
 			transform_.pos =
 				CollisionUtility::CalcPushCapsuleModel(
 					*colliderCapsule, *colliderModel, transform_.pos,
@@ -223,31 +230,31 @@ void CharacterBase::CollisionCapsule(void)
 
 void CharacterBase::SetFrameUserLocalPos(VECTOR localPos, int frameNo)
 {
-	// ‘ÎÛƒtƒŒ[ƒ€‚Ìƒ[ƒJƒ‹s—ñ‚ğ‰Šú’l‚ÉƒŠƒZƒbƒg‚·‚é
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒ­ãƒ¼ã‚«ãƒ«è¡Œåˆ—ã‚’åˆæœŸå€¤ã«ãƒªã‚»ãƒƒãƒˆã™ã‚‹
 	MV1ResetFrameUserLocalMatrix(transform_.modelId, frameNo);
-	// ‘ÎÛƒtƒŒ[ƒ€‚Ìƒ[ƒJƒ‹s—ñ(‘å‚«‚³A‰ñ“]AˆÊ’u)‚ğæ“¾‚·‚é
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒ­ãƒ¼ã‚«ãƒ«è¡Œåˆ—(å¤§ãã•ã€å›è»¢ã€ä½ç½®)ã‚’å–å¾—ã™ã‚‹
 	auto mat = MV1GetFrameLocalMatrix(transform_.modelId, frameNo);
 	auto scl = MGetSize(mat);
-	// s—ñ‚©‚ç‘å‚«‚³‚ğæ‚èo‚·
+	// è¡Œåˆ—ã‹ã‚‰å¤§ãã•ã‚’å–ã‚Šå‡ºã™
 	auto rot = MGetRotElem(mat);
 	auto pos = MGetTranslateElem(mat);
-	// s—ñ‚©‚ç‰ñ“]‚ğæ‚èo‚·
-	// s—ñ‚©‚çˆÚ“®’l‚ğæ‚èo‚·
-	// ‘å‚«‚³A‰ñ“]AˆÊ’u‚ğƒ[ƒJƒ‹s—ñ‚É–ß‚·
+	// è¡Œåˆ—ã‹ã‚‰å›è»¢ã‚’å–ã‚Šå‡ºã™
+	// è¡Œåˆ—ã‹ã‚‰ç§»å‹•å€¤ã‚’å–ã‚Šå‡ºã™
+	// å¤§ãã•ã€å›è»¢ã€ä½ç½®ã‚’ãƒ­ãƒ¼ã‚«ãƒ«è¡Œåˆ—ã«æˆ»ã™
 	MATRIX mix = MGetIdent();
-	mix = MMult(mix, MGetScale(scl)); // ‘å‚«‚³
-	mix = MMult(mix, rot); // ‰ñ“]
-	// ‚±‚±‚Åƒ[ƒJƒ‹À•W‚ğs—ñ‚ÉA‚»‚Ì‚Ü‚Ü–ß‚³‚¸A
-	// ’²®‚µ‚½ƒ[ƒJƒ‹À•W‚ğİ’è‚·‚é
+	mix = MMult(mix, MGetScale(scl)); // å¤§ãã•
+	mix = MMult(mix, rot); // å›è»¢
+	// ã“ã“ã§ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã‚’è¡Œåˆ—ã«ã€ãã®ã¾ã¾æˆ»ã•ãšã€
+	// èª¿æ•´ã—ãŸãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã‚’è¨­å®šã™ã‚‹
 	mix = MMult(mix, MGetTranslate(localPos));
-	// ‡¬‚µ‚½s—ñ‚ğ‘ÎÛƒtƒŒ[ƒ€‚ÉƒZƒbƒg‚µ’¼‚µ‚ÄA
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚ÌˆÚ“®’l‚ğ–³Œø‰»
+	// åˆæˆã—ãŸè¡Œåˆ—ã‚’å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã«ã‚»ãƒƒãƒˆã—ç›´ã—ã¦ã€
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®ç§»å‹•å€¤ã‚’ç„¡åŠ¹åŒ–
 	MV1SetFrameUserLocalMatrix(transform_.modelId, frameNo, mix);
 }
 
 void CharacterBase::TakeDamage(float amount)
 {
-	// HP‚ğŒ¸Z‚µA‰ºŒÀ0.0f‚ÅƒNƒ‰ƒ“ƒv‚·‚é
+	// HPã‚’æ¸›ç®—ã—ã€ä¸‹é™0.0fã§ã‚¯ãƒ©ãƒ³ãƒ—ã™ã‚‹
 	hp_ -= amount;
 	if (hp_ < 0.0f)
 	{
@@ -257,7 +264,7 @@ void CharacterBase::TakeDamage(float amount)
 
 void CharacterBase::HealHp(float amount)
 {
-	// HP‚ğ‰ÁZ‚µAÅ‘åHP‚ÅƒNƒ‰ƒ“ƒv‚·‚é
+	// HPã‚’åŠ ç®—ã—ã€æœ€å¤§HPã§ã‚¯ãƒ©ãƒ³ãƒ—ã™ã‚‹
 	hp_ += amount;
 	if (hp_ > maxHp_)
 	{

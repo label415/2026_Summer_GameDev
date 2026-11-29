@@ -1,31 +1,27 @@
-#include "../../UI/UIBase.h"
+ï»¿#include "../../UI/UIBase.h"
 #include "../../UI/ImgUI.h"
-#include "UiManager.h"
+#include "../../UI/FontUI.h"
+#include "../../UI/BillboardUI.h"
+#include "UIManager.h"
 
-void UiManager::Add(std::unique_ptr<UIBase> ui)
+void UIManager::Add(std::unique_ptr<UIBase> ui)
 {
-	// —LŒø‚ÈUIƒCƒ“ƒXƒ^ƒ“ƒX‚ğŠÇ—”z—ñ‚Ö’Ç‰Á‚·‚é
-	if (!ui)
-	{
-		return;
-	}
+	// æœ‰åŠ¹ãªUIã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã‚’ç®¡ç†é…åˆ—ã¸è¿½åŠ ã™ã‚‹
+	if (!ui)return;
 	uis_.push_back(std::move(ui));
 }
 
-void UiManager::Add(int id, std::unique_ptr<UIBase> ui)
+void UIManager::Add(int id, std::unique_ptr<UIBase> ui)
 {
-	// ¯•ÊIDƒ}ƒbƒv‚ÖQÆ‚ğ“o˜^‚µ‚½ã‚ÅŠÇ—”z—ñ‚ÖŠ—LŒ ‚ğˆÚ‚·
-	if (!ui)
-	{
-		return;
-	}
+	// è­˜åˆ¥IDãƒãƒƒãƒ—ã¸å‚ç…§ã‚’ç™»éŒ²ã—ãŸä¸Šã§ç®¡ç†é…åˆ—ã¸æ‰€æœ‰æ¨©ã‚’ç§»ã™
+	if (!ui)return;
 	idMap_[id] = ui.get();
 	uis_.push_back(std::move(ui));
 }
 
-void UiManager::Update(void)
+void UIManager::Update(void)
 {
-	// ŠÇ—‚µ‚Ä‚¢‚é‘SUI‚ğˆêŠ‡XV‚·‚é
+	// ç®¡ç†ã—ã¦ã„ã‚‹å…¨UIã‚’ä¸€æ‹¬æ›´æ–°ã™ã‚‹
 	for (const auto& ui : uis_)
 	{
 		if (ui)
@@ -35,9 +31,9 @@ void UiManager::Update(void)
 	}
 }
 
-void UiManager::Draw(void)
+void UIManager::Draw(void)
 {
-	// ŠÇ—‚µ‚Ä‚¢‚é‘SUI‚ğ“o˜^‡‚ÉˆêŠ‡•`‰æ‚·‚é
+	// ç®¡ç†ã—ã¦ã„ã‚‹å…¨UIã‚’ç™»éŒ²é †ã«ä¸€æ‹¬æç”»ã™ã‚‹
 	for (const auto& ui : uis_)
 	{
 		if (ui)
@@ -47,9 +43,9 @@ void UiManager::Draw(void)
 	}
 }
 
-void UiManager::Release(void)
+void UIManager::Release(void)
 {
-	// ŠÇ—‚µ‚Ä‚¢‚é‘SUI‚Ì‰ğ•úˆ—‚ğÀs‚µ‚Ä‚©‚çƒRƒ“ƒeƒi‚ğ‹ó‚É‚·‚é
+	// ç®¡ç†ã—ã¦ã„ã‚‹å…¨UIã®è§£æ”¾å‡¦ç†ã‚’å®Ÿè¡Œã—ã¦ã‹ã‚‰ã‚³ãƒ³ãƒ†ãƒŠã‚’ç©ºã«ã™ã‚‹
 	for (const auto& ui : uis_)
 	{
 		if (ui)
@@ -61,9 +57,9 @@ void UiManager::Release(void)
 	uis_.clear();
 }
 
-void UiManager::SetActive(int id, bool active)
+void UIManager::SetActive(int id, bool active)
 {
-	// w’èID‚ÌUI‚ª‘¶İ‚·‚ê‚Î•\¦—LŒøó‘Ô‚ğØ‚è‘Ö‚¦‚é
+	// æŒ‡å®šIDã®UIãŒå­˜åœ¨ã™ã‚Œã°è¡¨ç¤ºæœ‰åŠ¹çŠ¶æ…‹ã‚’åˆ‡ã‚Šæ›¿ãˆã‚‹
 	UIBase* ui = FindUI(id);
 	if (ui)
 	{
@@ -71,9 +67,9 @@ void UiManager::SetActive(int id, bool active)
 	}
 }
 
-void UiManager::SetPos(int id, Vector2F pos)
+void UIManager::SetPos(int id, Vector2F pos)
 {
-	// w’èID‚ÌUI‚ª‘¶İ‚·‚ê‚Î•`‰æÀ•W‚ğXV‚·‚é
+	// æŒ‡å®šIDã®UIãŒå­˜åœ¨ã™ã‚Œã°æç”»åº§æ¨™ã‚’æ›´æ–°ã™ã‚‹
 	UIBase* ui = FindUI(id);
 	if (ui)
 	{
@@ -81,9 +77,9 @@ void UiManager::SetPos(int id, Vector2F pos)
 	}
 }
 
-void UiManager::SetImg(int id, int img)
+void UIManager::SetImg(int id, int img)
 {
-	// w’èID‚ÌUI‚ª‘¶İ‚·‚ê‚Î‰æ‘œƒnƒ“ƒhƒ‹‚ğ·‚µ‘Ö‚¦‚é
+	// æŒ‡å®šIDã®UIãŒå­˜åœ¨ã™ã‚Œã°ç”»åƒãƒãƒ³ãƒ‰ãƒ«ã‚’å·®ã—æ›¿ãˆã‚‹
 	UIBase* ui = FindUI(id);
 	if (ui)
 	{
@@ -91,23 +87,54 @@ void UiManager::SetImg(int id, int img)
 	}
 }
 
-void UiManager::SetAlpha(int id, int alpha)
+void UIManager::SetAlpha(int id, int alpha)
 {
-	// w’èID‚ÌUI‚ª ImgUI ‚Å‚ ‚ê‚Î“§‰ß“x‚ğXV‚·‚é
-	ImgUI* imgUi = dynamic_cast<ImgUI*>(FindUI(id));
-	if (imgUi)
+	// æŒ‡å®šIDã®UIãŒé€éåº¦è¨­å®šã«å¯¾å¿œã—ã¦ã„ã‚Œã°é€éåº¦ã‚’æ›´æ–°ã™ã‚‹
+	UIBase* ui = FindUI(id);
+	if (auto* imgUI = dynamic_cast<ImgUI*>(ui))
 	{
-		imgUi->SetAlpha(alpha);
+		imgUI->SetAlpha(alpha);
+	}
+	else if (auto* fontUI = dynamic_cast<FontUI*>(ui))
+	{
+		fontUI->SetAlpha(alpha);
+	}
+	else if (auto* billboardUI = dynamic_cast<BillboardUI*>(ui))
+	{
+		billboardUI->SetAlpha(alpha);
 	}
 }
 
-UIBase* UiManager::FindUI(int id) const
+void UIManager::SetCollider(int id, std::unique_ptr<ColliderBase2D> collider)
 {
-	// IDƒ}ƒbƒv‚©‚çUI‚ğŒŸõ‚µ‚Ä•Ô‚·
-	auto it = idMap_.find(id);
-	if (it == idMap_.end())
+	// æŒ‡å®šIDã®UIãŒå­˜åœ¨ã™ã‚Œã°å½“ãŸã‚Šåˆ¤å®šã‚’è¨­å®šã™ã‚‹
+	UIBase* ui = FindUI(id);
+	if (ui)
 	{
-		return nullptr;
+		ui->SetCollider(std::move(collider));
 	}
+}
+
+ColliderBase2D* UIManager::GetCollider(int id) const
+{
+	// æŒ‡å®šIDã®UIãŒä¿æŒã™ã‚‹å½“ãŸã‚Šåˆ¤å®šã‚’è¿”ã™
+	UIBase* ui = FindUI(id);
+	if (!ui)return nullptr;
+	return ui->GetCollider();
+}
+
+bool UIManager::Contains(int id, const Vector2F& pos) const
+{
+	// æŒ‡å®šIDã®UIã®å½“ãŸã‚Šåˆ¤å®šå†…ã«æŒ‡å®šåº§æ¨™ãŒå«ã¾ã‚Œã‚‹ã‹åˆ¤å®šã™ã‚‹
+	UIBase* ui = FindUI(id);
+	if (!ui)return false;
+	return ui->Contains(pos);
+}
+
+UIBase* UIManager::FindUI(int id) const
+{
+	// IDãƒãƒƒãƒ—ã‹ã‚‰UIã‚’æ¤œç´¢ã—ã¦è¿”ã™
+	auto it = idMap_.find(id);
+	if (it == idMap_.end())return nullptr;
 	return it->second;
 }

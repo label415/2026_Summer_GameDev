@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "WeaponBase.h"
 
@@ -8,101 +8,101 @@ class WeaponBreath : public WeaponBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	WeaponBreath(
 		const Transform& followTransform,
 		const VECTOR moveDir, int followFrameId);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~WeaponBreath(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~WeaponBreath(void)override = default;
 
-	// XV
-	void Update(void) override;
+	// æ›´æ–°
+	void Update(void)override;
 
-	// •`‰æ
+	// æç”»
 	void Draw(void)override;
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release(void)override;
 
-	// Õ“Ë”»’è‚Ìİ’è
-	void SetCollider(void) override;
+	// è¡çªåˆ¤å®šã®è¨­å®š
+	void SetCollider(void)override;
 
-	// Õ“Ë”»’è‚ÌƒNƒŠƒA
-	void ClearCollider(void) override;
+	// è¡çªåˆ¤å®šã®ã‚¯ãƒªã‚¢
+	void ClearCollider(void)override;
 
-	// UŒ‚ƒtƒ‰ƒO‚Ìİ’è
+	// æ”»æ’ƒãƒ•ãƒ©ã‚°ã®è¨­å®š
 	void SetIsAttack(bool isAttack)override;
 
-	// I—¹ƒtƒ‰ƒO‚Ìİ’è
-	void SetIsEnd(bool isEnd) override { isEnd_ = isEnd; }
+	// çµ‚äº†ãƒ•ãƒ©ã‚°ã®è¨­å®š
+	void SetIsEnd(bool isEnd)override { isEnd_ = isEnd; }
 
-	// ˆÚ“®•ûŒü‚Ìİ’è
+	// ç§»å‹•æ–¹å‘ã®è¨­å®š
 	void SetMoveDir(const VECTOR& dir) { moveDir_ = dir; }
 
 protected:
 
-	// ƒŠƒ\[ƒXƒ[ƒh
-	void InitLoad(void) override {}
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
+	void InitLoad(void)override {}
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
-	void InitTransform(void) override {}
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
+	void InitTransform(void)override {}
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
-	void InitCollider(void) override;
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
+	void InitCollider(void)override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
-	void InitAnimation(void) override {}
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
+	void InitAnimation(void)override {}
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
-	void InitPost(void) override;
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
+	void InitPost(void)override;
 
 private:
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‰Šúƒ[ƒJƒ‹À•W
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«åˆæœŸãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™
 	static constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 0.0f, 300.0f };
 	static constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 0.0f, 300.0f };
 
-	// ‰ŠúŠp“x
+	// åˆæœŸè§’åº¦
 	static constexpr VECTOR DEFAULT_ROT = { 0.0f, -(90.0f * DX_PI_F / 180.0f), 0.0f };
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‹…‘Ì”¼Œa
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«çƒä½“åŠå¾„
 	static constexpr float COL_CAPSULE_RADIUS = 200.0f;
 
-	// ˆÚ“®ƒXƒs[ƒh
+	// ç§»å‹•ã‚¹ãƒ”ãƒ¼ãƒ‰
 	static constexpr float SPEED = 150.0f;
 
-	// ˆÚ“®‹——£
+	// ç§»å‹•è·é›¢
 	static constexpr float LENGTH = 2000.0f;
 
-	// ƒ‚ƒfƒ‹‚Ì‘å‚«‚³
+	// ãƒ¢ãƒ‡ãƒ«ã®å¤§ãã•
 	static constexpr float SCALE = 0.4f;
 
-	// ƒGƒtƒFƒNƒgYƒIƒtƒZƒbƒgEƒXƒP[ƒ‹E’·‚³œ”
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆYã‚ªãƒ•ã‚»ãƒƒãƒˆãƒ»ã‚¹ã‚±ãƒ¼ãƒ«ãƒ»é•·ã•é™¤æ•°
 	static constexpr float EFFECT_OFFSET_Y = 250.0f;
 	static constexpr float EFFECT_SCALE_XY = 400.0f;
 	static constexpr float EFFECT_LENGTH_DIV = 2.2f;
 
-	// Õ“Ë”»’è—pÀ•W
+	// è¡çªåˆ¤å®šç”¨åº§æ¨™
 	VECTOR topPos_;
 	VECTOR downPos_;
 
-	// ˆÚ“®•ûŒü
+	// ç§»å‹•æ–¹å‘
 	VECTOR moveDir_;
 
-	// ˆÚ“®ƒXƒs[ƒh
+	// ç§»å‹•ã‚¹ãƒ”ãƒ¼ãƒ‰
 	float moveSpeed_;
 
-	// UŒ‚ƒtƒ‰ƒO
+	// æ”»æ’ƒãƒ•ãƒ©ã‚°
 	bool isAttack_;
 
-	// I—¹ƒtƒ‰ƒO
+	// çµ‚äº†ãƒ•ãƒ©ã‚°
 	bool isEnd_;
 
-	// Ä¶’†ƒGƒtƒFƒNƒgƒnƒ“ƒhƒ‹
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒãƒ³ãƒ‰ãƒ«
 	int effHandle_;
 
-	//ˆÚ“®ˆ—
+	// ç§»å‹•å‡¦ç†
 	void Move(void);
 };
 

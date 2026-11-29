@@ -1,4 +1,4 @@
-#include <DxLib.h>
+﻿#include <DxLib.h>
 #include "../Manager/Game/EnemyManager.h"
 #include "../Object/Actor/Character/Enemy/EnemyDragon.h"
 #include "../Object/Actor/Character/Player.h"
@@ -13,10 +13,12 @@
 #include "../Manager/Common/SoundManager.h"
 #include "../Manager/Common/EffectManager.h"
 #include "../Manager/Game/CollisionManager.h"
-#include "../Manager/Game/UiManager.h"
+#include "../Manager/Game/UIManager.h"
 #include "../UI/BarUI.h"
+#include "../UI/BillboardUI.h"
 #include "../UI/ImgUI.h"
 #include "../UI/UIRecovery.h"
+#include "../Utility/AsoUtility.h"
 #include "../Application.h"
 #include "GameScene.h"
 
@@ -33,44 +35,35 @@ void GameScene::Load(void)
 {
 	// 衝突管理・UI管理生成
 	collisionManager_ = std::make_unique<CollisionManager>();
-	uiManager_ = std::make_unique<UiManager>();
+	uiManager_ = std::make_unique<UIManager>();
+
 	// カメラのインスタンス取得
 	camera_ = SceneManager::GetInstance().GetCamera();
 	camera_->ChangeMode(Camera::MODE::FIXED_POINT);
 
-	// スカイドーム読み込み
+	// 各アクターの非同期読み込みを要求
 	skydome_ = std::make_unique<SkyDome>();
 	skydome_->Load();
 
-	// ステージ初期化
 	stage_ = std::make_unique<Stage>();
 	stage_->Load();
 
-	// プレイヤー読み込み
 	player_ = std::make_shared<Player>();
 	player_->Load();
 
-	// エネミー読み込み
-	enemys_ = std::make_shared<EnemyManager>();
-	enemys_->Load();
+	enemies_ = std::make_shared<EnemyManager>();
+	enemies_->Load();
 
-	// シャドーマップ読み込み
-	shadowMap_ = std::make_unique<ShadowMap>(SHADOW_MAP_RESOLUTION);
-
-	// カメラモード変更
-	camera_->SetFollow(player_);
-	camera_->ChangeMode(Camera::MODE::FOLLOW);
-
-	// 入力管理のインスタンス取得
-	InputManager::GetInstance().SetMouseFlag(false);
-
-	// ゲームクリア画像ロード
-	gameClearImg_ = resMng_.Load(ResourceManager::SRC::IMG_GAMECLEAR).handleId_;
-	// ゲームオーバー画像ロード
-	gameOverImg_ = resMng_.Load(ResourceManager::SRC::IMG_GAMEOVER).handleId_;
-
-	// ゲーム内UIをUiManagerへ一括登録
-	RegisterGameUIs();
+	// 画像・フォントリソースの非同期読み込みを要求
+	resMng_.Load(ResourceManager::SRC::IMG_GAMECLEAR);
+	resMng_.Load(ResourceManager::SRC::IMG_GAMEOVER);
+	resMng_.Load(ResourceManager::SRC::UI_BAR_FRAME);
+	resMng_.Load(ResourceManager::SRC::UI_HP_BAR);
+	resMng_.Load(ResourceManager::SRC::UI_ST_BAR);
+	resMng_.Load(ResourceManager::SRC::UI_LOCKON);
+	resMng_.Load(ResourceManager::SRC::UI_ITEMBOX);
+	resMng_.Load(ResourceManager::SRC::UI_RECOVERY_BOTTLE);
+	resMng_.Load(ResourceManager::SRC::FONT);
 }
 
 void GameScene::LoadEnd(void)
@@ -85,22 +78,14 @@ void GameScene::LoadEnd(void)
 	// プレイヤー初期化
 	player_->LoadEnd();
 	// エネミー初期化
-	enemys_->Init();
+	enemies_->LoadEnd();
 
-	// コライダー登録
-	collisionManager_->Release();
-	RegisterActorColliders(*camera_);
-	RegisterActorColliders(*stage_);
-	RegisterCharacterColliders(*player_);
-	for (const auto& enemy : enemys_->GetEnemies())
-	{
-		if (enemy)
-		{
-			RegisterCharacterColliders(*enemy);
-		}
-	}
+	// カメラ追従設定
+	camera_->SetFollow(player_);
+	camera_->ChangeMode(Camera::MODE::FOLLOW);
 
-	// シャドーマップ初期化
+	// シャドーマップ生成・初期化
+	shadowMap_ = std::make_unique<ShadowMap>(SHADOW_MAP_RESOLUTION);
 	shadowMap_->AddShadowMapLight(GetLightDirection());
 	VECTOR playerPos = player_->GetTransform().pos;
 	shadowMap_->AddShadowMapDrawArea(
@@ -113,7 +98,25 @@ void GameScene::LoadEnd(void)
 			(playerPos.z + SHADOW_MAP_DIFF))
 	);
 
-	// マウス入力有効化
+	// コライダー登録
+	collisionManager_->Release();
+	RegisterActorColliders(*camera_);
+	RegisterActorColliders(*stage_);
+	RegisterCharacterColliders(*player_);
+	for (const auto& enemy : enemies_->GetEnemies())
+	{
+		if (enemy)
+		{
+			RegisterCharacterColliders(*enemy);
+		}
+	}
+
+	// 読み込み済み画像ハンドルを取得してゲーム内UIを一括登録
+	gameClearImg_ = resMng_.Load(ResourceManager::SRC::IMG_GAMECLEAR).handleId_;
+	gameOverImg_ = resMng_.Load(ResourceManager::SRC::IMG_GAMEOVER).handleId_;
+	RegisterGameUIs();
+
+	// マウス入力無効化
 	InputManager::GetInstance().SetMouseFlag(false);
 }
 
@@ -134,11 +137,11 @@ void GameScene::Update(void)
 	// スカイドーム更新
 	skydome_->Update();
 
-	//ステージ更新
+	// ステージ更新
 	stage_->Update();
 
 	// エネミー更新
-	enemys_->Update();
+	enemies_->Update();
 
 	// プレイヤー更新
 	player_->Update();
@@ -195,7 +198,7 @@ void GameScene::ObjectDraw(void)
 	player_->Draw();
 
 	// エネミー描画
-	enemys_->Draw();
+	enemies_->Draw();
 
 	// ステージ描画
 	stage_->Draw();
@@ -204,19 +207,34 @@ void GameScene::ObjectDraw(void)
 void GameScene::Release(void)
 {
 	// スカイドーム解放
-	skydome_->Release();
+	if (skydome_)
+	{
+		skydome_->Release();
+	}
 
 	// ステージ解放
-	stage_->Release();
+	if (stage_)
+	{
+		stage_->Release();
+	}
 
-	//プレイヤー解放
-	player_->Release();
+	// プレイヤー解放
+	if (player_)
+	{
+		player_->Release();
+	}
 
-	//各エネミー解放
-	enemys_->Release();
+	// 各エネミー解放
+	if (enemies_)
+	{
+		enemies_->Release();
+	}
 
-	//シャドウマップ解放
-	shadowMap_->Release();
+	// シャドウマップ解放
+	if (shadowMap_)
+	{
+		shadowMap_->Release();
+	}
 
 	// 衝突管理解放
 	if (collisionManager_)
@@ -243,7 +261,7 @@ void GameScene::UpdateAutoLockOn(void)
 	player_->SetTargetPos(camera->GetLockOnTargetPos());
 
 	// 追尾対象追加
-	for (auto& enemy : enemys_->GetEnemies())
+	for (auto& enemy : enemies_->GetEnemies())
 	{
 		// 敵にプレイヤーの位置を渡す
 		enemy->SetTargetPos(&player_->GetTransform().pos);
@@ -270,7 +288,7 @@ void GameScene::UpdateResult(void)
 			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::START);
 
 	// 敵死亡時のゲームクリアUI表示更新
-	for (const auto& enemy : enemys_->GetEnemies())
+	for (const auto& enemy : enemies_->GetEnemies())
 	{
 		if (enemy->GetState() == static_cast<int>(EnemyDragon::STATE::DEAD) && uiManager_)
 		{
@@ -294,15 +312,15 @@ void GameScene::UpdateResult(void)
 	if (player_->GetState() == Player::STATE::END)isResult = true;
 
 	// 敵全滅判定
-	for (const auto& enemy : enemys_->GetEnemies())
+	for (const auto& enemy : enemies_->GetEnemies())
 	{
 		if (enemy->GetState() == static_cast<int>(EnemyDragon::STATE::END))isResult = true;
 	}
 
 	// タイトルシーンに遷移
-	if (isResult) { sceMng_.ChangeScene(SceneManager::SCENE_ID::TITLE); }
+	if (isResult) { scnMng_.ChangeScene(SceneManager::SCENE_ID::TITLE); }
 	// ポーズメニューの表示
-	if (isSelect) { sceMng_.PushScene(SceneManager::SCENE_ID::PAUSE); }
+	if (isSelect) { scnMng_.PushScene(SceneManager::SCENE_ID::PAUSE); }
 }
 
 void GameScene::DrawUI(void)
@@ -321,15 +339,42 @@ void GameScene::RegisterGameUIs(void)
 		return;
 	}
 
-	// ゲージ用画像ハンドルを取得
+	// ゲージ用・ロックオン用画像ハンドルを取得
 	int frameImg = resMng_.Load(ResourceManager::SRC::UI_BAR_FRAME).handleId_;
 	int hpImg = resMng_.Load(ResourceManager::SRC::UI_HP_BAR).handleId_;
 	int stImg = resMng_.Load(ResourceManager::SRC::UI_ST_BAR).handleId_;
+	int lockOnImg = resMng_.Load(ResourceManager::SRC::UI_LOCKON).handleId_;
 
-	// プレイヤーのHP・スタミナ・回復瓶UIをモデルにバインドして登録
+	// プレイヤーの追従対象・HP・スタミナ・回復瓶UIをモデルにバインドして登録
 	if (player_)
 	{
 		std::weak_ptr<Player> wpPlayer = player_;
+
+		auto lockOnUI = std::make_unique<BillboardUI>(
+			lockOnImg,
+			AsoUtility::VECTOR_ZERO,
+			LOCKON_UI_SIZE,
+			LOCKON_UI_CENTER);
+		lockOnUI->BindActive([wpPlayer](void)
+			{
+				if (auto p = wpPlayer.lock())
+				{
+					return p->GetTargetPos() != nullptr;
+				}
+				return false;
+			});
+		lockOnUI->BindWorldPos([wpPlayer](void)
+			{
+				if (auto p = wpPlayer.lock())
+				{
+					if (const VECTOR* targetPos = p->GetTargetPos())
+					{
+						return *targetPos;
+					} 
+				}
+				return AsoUtility::VECTOR_ZERO;
+			});
+		uiManager_->Add(UI_ID_LOCKON, std::move(lockOnUI));
 
 		auto playerHp = std::make_unique<BarUI>(
 			hpImg,
@@ -339,7 +384,7 @@ void GameScene::RegisterGameUIs(void)
 			PLAYER_UI_FRAME_SCALE);
 		playerHp->BindRate([wpPlayer](void)
 			{
-				if (auto p = wpPlayer.lock()) { return p->GetHpRate(); }
+				if (auto p = wpPlayer.lock())return p->GetHpRate();
 				return 0.0f;
 			});
 		uiManager_->Add(std::move(playerHp));
@@ -352,7 +397,7 @@ void GameScene::RegisterGameUIs(void)
 			PLAYER_UI_FRAME_SCALE);
 		playerSt->BindRate([wpPlayer](void)
 			{
-				if (auto p = wpPlayer.lock()) { return p->GetStRate(); }
+				if (auto p = wpPlayer.lock())return p->GetStRate();
 				return 0.0f;
 			});
 		uiManager_->Add(std::move(playerSt));
@@ -360,16 +405,16 @@ void GameScene::RegisterGameUIs(void)
 		auto playerRecovery = std::make_unique<UIRecovery>(player_->GetRecoveryBottleCnt());
 		playerRecovery->BindBottleCnt([wpPlayer](void)
 			{
-				if (auto p = wpPlayer.lock()) { return p->GetRecoveryBottleCnt(); }
+				if (auto p = wpPlayer.lock())return p->GetRecoveryBottleCnt();
 				return 0;
 			});
 		uiManager_->Add(std::move(playerRecovery));
 	}
 
 	// 各エネミーのHP UIをモデルにバインドして登録
-	if (enemys_)
+	if (enemies_)
 	{
-		for (const auto& enemy : enemys_->GetEnemies())
+		for (const auto& enemy : enemies_->GetEnemies())
 		{
 			if (!enemy)
 			{
@@ -384,7 +429,7 @@ void GameScene::RegisterGameUIs(void)
 				ENEMY_UI_FRAME_SCALE);
 			enemyHp->BindRate([wpEnemy](void)
 				{
-					if (auto e = wpEnemy.lock()) { return e->GetHpRate(); }
+					if (auto e = wpEnemy.lock())return e->GetHpRate();
 					return 0.0f;
 				});
 			uiManager_->Add(std::move(enemyHp));
@@ -392,12 +437,12 @@ void GameScene::RegisterGameUIs(void)
 	}
 
 	// リザルト用画像UIを初期非表示で登録
-	auto resultUi = std::make_unique<ImgUI>(
+	auto resultUI = std::make_unique<ImgUI>(
 		-1,
 		RESULT_UI_POS,
 		RESULT_UI_SIZE);
-	resultUi->SetActive(false);
-	uiManager_->Add(UI_ID_RESULT, std::move(resultUi));
+	resultUI->SetActive(false);
+	uiManager_->Add(UI_ID_RESULT, std::move(resultUI));
 }
 
 void GameScene::RegisterActorColliders(const ActorBase& actor)

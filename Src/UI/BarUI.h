@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <functional>
 #include "UIBase.h"
 
@@ -6,53 +6,51 @@ class BarUI : public UIBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	BarUI(
-		int barImg,
-		int frameImg,
-		Vector2F pos,
-		Vector2F barScl,
-		float frameScl = 1.0f,
-		float initRate = 1.0f);
+		int barImg, int frameImg,
+		Vector2F pos, Vector2F barScl,
+		float frameScl = 1.0f, float initRate = 1.0f);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~BarUI(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~BarUI(void)override = default;
 
-	// XV
-	void Update(void) override;
+	// æ›´æ–°
+	void Update(void)override;
 
-	// •`‰æ
-	void Draw(void) override;
+	// æç”»
+	void Draw(void)override;
 
-	// ƒ‚ƒfƒ‹‘¤‚ÌŠ„‡æ“¾ŠÖ”‚ğƒoƒCƒ“ƒh‚·‚é
+	// ãƒ¢ãƒ‡ãƒ«å´ã®å‰²åˆå–å¾—é–¢æ•°ã‚’ãƒã‚¤ãƒ³ãƒ‰ã™ã‚‹
 	void BindRate(std::function<float(void)> rateGetter);
 
-	// –Ú•WŠ„‡‚ğİ’èi0.0f?1.0fj
+	// ç›®æ¨™å‰²åˆã‚’è¨­å®š
 	void SetRate(float rate);
 
-	// Œ»İ‚Ì–Ú•WŠ„‡‚ğæ“¾
+	// ç¾åœ¨ã®ç›®æ¨™å‰²åˆã‚’å–å¾—
 	float GetRate(void) const { return targetRate_; }
 
 private:
 
-	// •\¦Š„‡‚Ì•âŠÔ‘¬“x
+	// è¡¨ç¤ºå‰²åˆã®è£œé–“é€Ÿåº¦
 	static constexpr float INTERP_SPEED = 12.0f;
-	// •âŠÔƒXƒiƒbƒv‚µ‚«‚¢’l
+
+	// è£œé–“ã‚¹ãƒŠãƒƒãƒ—ã—ãã„å€¤
 	static constexpr float SNAP_EPSILON = 0.001f;
 
-	// ˜g‰æ‘œ‚Ìƒnƒ“ƒhƒ‹ID
+	// æ ç”»åƒã®ãƒãƒ³ãƒ‰ãƒ«ID
 	int frameImg_;
 
-	// ˜g‚Ì•`‰æƒXƒP[ƒ‹
+	// æ ã®æç”»ã‚¹ã‚±ãƒ¼ãƒ«
 	float frameScl_;
 
-	// ƒ‚ƒfƒ‹‚©‚ç“¯Šú‚³‚ê‚é–Ú•WŠ„‡i0.0f?1.0fj
+	// ãƒ¢ãƒ‡ãƒ«ã‹ã‚‰åŒæœŸã•ã‚Œã‚‹ç›®æ¨™å‰²åˆ
 	float targetRate_;
 
-	// ‰æ–Ê•`‰æ‚Ég‚¤Œ»İ•\¦Š„‡i0.0f?1.0fj
+	// ç”»é¢æç”»ã«ä½¿ã†ç¾åœ¨è¡¨ç¤ºå‰²åˆ
 	float displayRate_;
 
-	// ƒ‚ƒfƒ‹QÆ—pƒR[ƒ‹ƒoƒbƒN
+	// ãƒ¢ãƒ‡ãƒ«å‚ç…§ç”¨ã‚³ãƒ¼ãƒ«ãƒãƒƒã‚¯
 	std::function<float(void)> rateGetter_;
 
 };

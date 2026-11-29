@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "ResourceModel.h"
 
 ResourceModel::ResourceModel(const std::wstring& path)
@@ -8,20 +8,20 @@ ResourceModel::ResourceModel(const std::wstring& path)
 
 void ResourceModel::Load(void)
 {
-	// 3Dƒ‚ƒfƒ‹ƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚İƒnƒ“ƒhƒ‹‚ğæ“¾
+	// 3Dãƒ¢ãƒ‡ãƒ«ãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã¿ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
 	handleId_ = MV1LoadModel(path_.c_str());
 }
 
 void ResourceModel::Release(void)
 {
-	// Œ³ƒ‚ƒfƒ‹ƒnƒ“ƒhƒ‹‚ª‘¶İ‚·‚ê‚Î‰ğ•ú
+	// å…ƒãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ãŒå­˜åœ¨ã™ã‚Œã°è§£æ”¾
 	if (handleId_ != -1)
 	{
 		MV1DeleteModel(handleId_);
 		handleId_ = -1;
 	}
 
-	// •¡»‚µ‚½ƒ‚ƒfƒ‹ƒnƒ“ƒhƒ‹‚ğ‚·‚×‚Ä‰ğ•ú‚µ‚Äˆê——‚ğƒNƒŠƒA
+	// è¤‡è£½ã—ãŸãƒ¢ãƒ‡ãƒ«ãƒãƒ³ãƒ‰ãƒ«ã‚’ã™ã¹ã¦è§£æ”¾ã—ã¦ä¸€è¦§ã‚’ã‚¯ãƒªã‚¢
 	for (int id : duplicateModelIds_)
 	{
 		MV1DeleteModel(id);
@@ -31,19 +31,19 @@ void ResourceModel::Release(void)
 
 int ResourceModel::Duplicate(void)
 {
-	// Œ³ƒ‚ƒfƒ‹‚ª–¢“Ç‚İ‚İ‚È‚ç–³Œø’l‚ğ•Ô‚·
+	// å…ƒãƒ¢ãƒ‡ãƒ«ãŒæœªèª­ã¿è¾¼ã¿ãªã‚‰ç„¡åŠ¹å€¤ã‚’è¿”ã™
 	if (handleId_ == -1)
 	{
 		return -1;
 	}
 
-	// ”ñ“¯Šú“Ç‚İ‚İ’†‚Ìƒ‚ƒfƒ‹‚Í•¡»‚Å‚«‚È‚¢‚½‚ßA“Ç‚İ‚İŠ®—¹‚ğ‘Ò‚Â
-	if (CheckHandleASyncLoad(handleId_) == TRUE)
+	// éåŒæœŸèª­ã¿è¾¼ã¿ä¸­ã®ãƒ¢ãƒ‡ãƒ«ã¯è¤‡è£½ã§ããªã„ãŸã‚ã€èª­ã¿è¾¼ã¿å®Œäº†ã‚’å¾…ã¤
+	if (CheckHandleASyncLoad(handleId_) == static_cast<int>(true))
 	{
 		WaitHandleASyncLoad(handleId_);
 	}
 
-	// ƒ‚ƒfƒ‹‚ğ•¡»‚µ‚Ä‰ğ•úŠÇ——pƒŠƒXƒg‚Ö“o˜^
+	// ãƒ¢ãƒ‡ãƒ«ã‚’è¤‡è£½ã—ã¦è§£æ”¾ç®¡ç†ç”¨ãƒªã‚¹ãƒˆã¸ç™»éŒ²
 	int duId = MV1DuplicateModel(handleId_);
 	duplicateModelIds_.push_back(duId);
 	return duId;

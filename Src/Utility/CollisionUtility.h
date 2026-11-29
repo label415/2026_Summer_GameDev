@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <vector>
 #include <memory>
 #include <DxLib.h>
@@ -12,112 +12,58 @@ class CollisionUtility
 {
 public:
 
-    // ƒfƒtƒHƒ‹ƒg‚Ì‰Ÿ‚µo‚µ”»’èƒpƒ‰ƒ[ƒ^
+    // ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã®æŠ¼ã—å‡ºã—åˆ¤å®šãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
     static constexpr float DEFAULT_PUSH_DISTANCE = 0.5f;
     static constexpr int DEFAULT_MAX_TRY_CNT = 5;
     static constexpr int DEFAULT_CAMERA_MAX_TRY_CNT = 10;
     static constexpr float DEFAULT_CAMERA_PUSH_DISTANCE = 2.0f;
 
-    /// <summary>
-    /// ƒJƒvƒZƒ‹“¯m‚Ì“–‚½‚è”»’è‚ğs‚¤
-    /// </summary>
-    /// <param name="capsule1">1”Ô–Ú‚ÌƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="capsule2">2”Ô–Ú‚ÌƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <returns>“–‚½‚Á‚Ä‚¢‚éê‡trueA“–‚½‚Á‚Ä‚¢‚È‚¢ê‡false</returns>
+    // ã‚«ãƒ—ã‚»ãƒ«åŒå£«ã®å½“ãŸã‚Šåˆ¤å®šã‚’è¡Œã†
     static bool IsHit(
         const ColliderCapsule& capsule1,
         const ColliderCapsule& capsule2);
 
-    /// <summary>
-    /// ƒJƒvƒZƒ‹‚Æ‹…‘Ì‚Ì“–‚½‚è”»’è‚ğs‚¤
-    /// </summary>
-    /// <param name="capsule">ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="sphere">‹…‘ÌƒRƒ‰ƒCƒ_[</param>
-    /// <returns>“–‚½‚Á‚Ä‚¢‚éê‡trueA“–‚½‚Á‚Ä‚¢‚È‚¢ê‡false</returns>
+    // ã‚«ãƒ—ã‚»ãƒ«ã¨çƒä½“ã®å½“ãŸã‚Šåˆ¤å®šã‚’è¡Œã†
     static bool IsHit(
         const ColliderCapsule& capsule,
         const ColliderSphere& sphere);
 
-    /// <summary>
-    /// ƒJƒvƒZƒ‹‚Æƒ‚ƒfƒ‹‚Ì“–‚½‚è”»’è‚ğs‚¤
-    /// </summary>
-    /// <param name="capsule">ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>“–‚½‚Á‚Ä‚¢‚éê‡trueA“–‚½‚Á‚Ä‚¢‚È‚¢ê‡false</returns>
+    // ã‚«ãƒ—ã‚»ãƒ«ã¨ãƒ¢ãƒ‡ãƒ«ã®å½“ãŸã‚Šåˆ¤å®šã‚’è¡Œã†
     static bool IsHit(
         const ColliderCapsule& capsule,
         const ColliderModel& model,
         bool isExclude = false,
         bool isTarget = false);
 
-    /// <summary>
-    /// ‹…‘Ì‚Æƒ‚ƒfƒ‹‚Ì“–‚½‚è”»’è‚ğs‚¤
-    /// </summary>
-    /// <param name="sphere">‹…‘ÌƒRƒ‰ƒCƒ_[</param>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>“–‚½‚Á‚Ä‚¢‚éê‡trueA“–‚½‚Á‚Ä‚¢‚È‚¢ê‡false</returns>
+    // çƒä½“ã¨ãƒ¢ãƒ‡ãƒ«ã®å½“ãŸã‚Šåˆ¤å®šã‚’è¡Œã†
     static bool IsHit(
         const ColliderSphere& sphere,
         const ColliderModel& model,
         bool isExclude = false,
         bool isTarget = false);
 
-    /// <summary>
-    /// ƒ‰ƒCƒ“‚Æƒ‚ƒfƒ‹‚Ì“–‚½‚è”»’è‚ğs‚¤
-    /// </summary>
-    /// <param name="line">ƒ‰ƒCƒ“ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>“–‚½‚Á‚Ä‚¢‚éê‡trueA“–‚½‚Á‚Ä‚¢‚È‚¢ê‡false</returns>
+    // ãƒ©ã‚¤ãƒ³ã¨ãƒ¢ãƒ‡ãƒ«ã®å½“ãŸã‚Šåˆ¤å®šã‚’è¡Œã†
     static bool IsHit(
         const ColliderLine& line,
         const ColliderModel& model,
         bool isExclude = false,
         bool isTarget = false);
 
-    /// <summary>
-    /// ƒ‚ƒfƒ‹‚ÌƒtƒŒ[ƒ€“à‚Ìƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è‚·‚é
-    /// </summary>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="frameIdx">ƒtƒŒ[ƒ€ƒCƒ“ƒfƒbƒNƒX</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>—LŒø‚Èƒ|ƒŠƒSƒ“‚Ìê‡trueA–³Œø‚Èê‡false</returns>
+    // ãƒ¢ãƒ‡ãƒ«ã®ãƒ•ãƒ¬ãƒ¼ãƒ å†…ã®ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®šã™ã‚‹
     static bool IsValidPoly(
         const ColliderModel& model,
         int frameIdx,
         bool isExclude,
         bool isTarget);
 
-    // ‰Ÿ‚µo‚µ—ÊŒvZˆ—
-    /// <summary>
-    /// ƒJƒvƒZƒ‹“¯m‚Ì‰Ÿ‚µo‚µƒxƒNƒgƒ‹‚ğŒvZ‚·‚é
-    /// </summary>
-    /// <param name="a">1”Ô–Ú‚ÌƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="b">2”Ô–Ú‚ÌƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="distance">‰Ÿ‚µo‚µ‹——£iƒfƒtƒHƒ‹ƒg’lF0.5fj</param>
-    /// <returns>ŒvZ‚³‚ê‚½‰Ÿ‚µo‚µƒxƒNƒgƒ‹</returns>
+    // æŠ¼ã—å‡ºã—é‡è¨ˆç®—å‡¦ç†
+    // ã‚«ãƒ—ã‚»ãƒ«åŒå£«ã®æŠ¼ã—å‡ºã—ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—ã™ã‚‹
     static VECTOR CalcPushCapsuleCapsule(
         const ColliderCapsule& a,
         const ColliderCapsule& b, 
         float distance = DEFAULT_PUSH_DISTANCE);
 
-    /// <summary>
-    /// ƒJƒvƒZƒ‹‚ªƒ‚ƒfƒ‹‚Ì•¡”ƒ|ƒŠƒSƒ“‚©‚çó‚¯‚é‘‰Ÿ‚µ–ß‚µƒxƒNƒgƒ‹‚ğŒvZ‚·‚é
-    /// </summary>
-    /// <param name="capsule">ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="pos">Šî€ˆÊ’u</param>
-    /// <param name="maxTryCnt">Å‘ås‰ñ”iƒfƒtƒHƒ‹ƒg’lF5j</param>
-    /// <param name="pushDistance">‰Ÿ‚µo‚µ‹——£iƒfƒtƒHƒ‹ƒg’lF0.5fj</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>ŒvZ‚³‚ê‚½‰Ÿ‚µo‚µƒxƒNƒgƒ‹</returns>
+    // ã‚«ãƒ—ã‚»ãƒ«ãŒãƒ¢ãƒ‡ãƒ«ã®è¤‡æ•°ãƒãƒªã‚´ãƒ³ã‹ã‚‰å—ã‘ã‚‹ç·æŠ¼ã—æˆ»ã—ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—ã™ã‚‹
     static VECTOR CalcPushCapsuleModel(
         const ColliderCapsule& capsule,
         const ColliderModel& model,
@@ -127,17 +73,7 @@ public:
         bool isExclude = false,
         bool isTarget = false);
 
-    /// <summary>
-    /// ‹…‘Ì‚ªƒ‚ƒfƒ‹‚©‚çó‚¯‚é‘‰Ÿ‚µ–ß‚µƒxƒNƒgƒ‹‚ğŒvZ‚·‚é
-    /// </summary>
-    /// <param name="sphere">‹…‘ÌƒRƒ‰ƒCƒ_[</param>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="pos">Šî€ˆÊ’u</param>
-    /// <param name="maxTryCnt">Å‘ås‰ñ”iƒfƒtƒHƒ‹ƒg’lF5j</param>
-    /// <param name="pushDistance">‰Ÿ‚µo‚µ‹——£iƒfƒtƒHƒ‹ƒg’lF0.5fj</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>ŒvZ‚³‚ê‚½‰Ÿ‚µo‚µƒxƒNƒgƒ‹</returns>
+    // çƒä½“ãŒãƒ¢ãƒ‡ãƒ«ã‹ã‚‰å—ã‘ã‚‹ç·æŠ¼ã—æˆ»ã—ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—ã™ã‚‹
     static VECTOR CalcPushSphereModel(
         const ColliderSphere& sphere,
         const ColliderModel& model,
@@ -147,16 +83,7 @@ public:
         bool isExclude = false,
         bool isTarget = false);
 
-    /// <summary>
-    /// ƒ‰ƒCƒ“‚ªƒ‚ƒfƒ‹‚©‚çó‚¯‚éã•ûŒü‚Ö‚Ì‰Ÿ‚µã‚°—Ê‚ğŒvZ‚·‚é
-    /// </summary>
-    /// <param name="line">ƒ‰ƒCƒ“ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="currentPosY">Œ»İ‚ÌYÀ•W</param>
-    /// <param name="pushDistance">‰Ÿ‚µo‚µ‹——£iƒfƒtƒHƒ‹ƒg’lF0.0fj</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>ŒvZ‚³‚ê‚½‰Ÿ‚µo‚µƒxƒNƒgƒ‹</returns>
+    // ãƒ©ã‚¤ãƒ³ãŒãƒ¢ãƒ‡ãƒ«ã‹ã‚‰å—ã‘ã‚‹ä¸Šæ–¹å‘ã¸ã®æŠ¼ã—ä¸Šã’é‡ã‚’è¨ˆç®—ã™ã‚‹
     static VECTOR CalcPushUpLineModel(
         const ColliderLine& line,
         const ColliderModel& model,
@@ -165,18 +92,7 @@ public:
         bool isExclude = false,
         bool isTarget = false);
 
-    /// <summary>
-    /// ƒJƒƒ‰‚ªƒ‚ƒfƒ‹‚ÉÕ“Ë‚µ‚È‚¢Œã‚ë‚É‰Ÿ‚µo‚·ƒxƒNƒgƒ‹‚ğŒvZ‚·‚é
-    /// </summary>
-    /// <param name="sphere">‹…‘ÌƒRƒ‰ƒCƒ_[iƒJƒƒ‰‚ÌÕ“Ë”»’è—pj</param>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="startPos">ŠJnˆÊ’u</param>
-    /// <param name="cameraPos">ƒJƒƒ‰ˆÊ’u</param>
-    /// <param name="maxTryCnt">Å‘ås‰ñ”iƒfƒtƒHƒ‹ƒg’lF10j</param>
-    /// <param name="pushDistance">‰Ÿ‚µo‚µ‹——£iƒfƒtƒHƒ‹ƒg’lF2.0fj</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>ŒvZ‚³‚ê‚½‰Ÿ‚µo‚µƒxƒNƒgƒ‹</returns>
+    // ã‚«ãƒ¡ãƒ©ãŒãƒ¢ãƒ‡ãƒ«ã«è¡çªã—ãªã„å¾Œã‚ã«æŠ¼ã—å‡ºã™ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—ã™ã‚‹
     static VECTOR CalcCameraPushBack(
         const ColliderSphere& sphere,
         const ColliderModel& model,
@@ -189,20 +105,12 @@ public:
 
 private:
 
-    // OŠpƒ|ƒŠƒSƒ“‚Ì’¸“_ƒCƒ“ƒfƒbƒNƒX
+    // ä¸‰è§’ãƒãƒªã‚´ãƒ³ã®é ‚ç‚¹ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹
     static constexpr int TRIANGLE_VERTEX_0 = 0;
     static constexpr int TRIANGLE_VERTEX_1 = 1;
     static constexpr int TRIANGLE_VERTEX_2 = 2;
 
-    /// <summary>
-    /// ƒJƒvƒZƒ‹‚ªOŠpƒ|ƒŠƒSƒ“‚©‚çó‚¯‚é–@ü•ûŒü‚Ö‚Ì‰Ÿ‚µ–ß‚µƒxƒNƒgƒ‹‚ğŒvZ‚·‚é
-    /// </summary>
-    /// <param name="capsule">ƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="poly">OŠpƒ|ƒŠƒSƒ“‚ÌÕ“ËŒ‹‰Ê</param>
-    /// <param name="pos">Šî€ˆÊ’u</param>
-    /// <param name="maxTryCnt">Å‘ås‰ñ”iƒfƒtƒHƒ‹ƒg’lF5j</param>
-    /// <param name="pushDistance">‰Ÿ‚µo‚µ‹——£iƒfƒtƒHƒ‹ƒg’lF0.5fj</param>
-    /// <returns>ŒvZ‚³‚ê‚½‰Ÿ‚µo‚µƒxƒNƒgƒ‹</returns>
+    // ã‚«ãƒ—ã‚»ãƒ«ãŒä¸‰è§’ãƒãƒªã‚´ãƒ³ã‹ã‚‰å—ã‘ã‚‹æ³•ç·šæ–¹å‘ã¸ã®æŠ¼ã—æˆ»ã—ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—ã™ã‚‹
     static VECTOR CalcPushCapsuleTriangle(
         const ColliderCapsule& capsule,
         const MV1_COLL_RESULT_POLY& poly,
@@ -210,15 +118,7 @@ private:
         int maxTryCnt = DEFAULT_MAX_TRY_CNT,
         float pushDistance = DEFAULT_PUSH_DISTANCE);
 
-    /// <summary>
-    /// ‹…‘Ì‚ªOŠpƒ|ƒŠƒSƒ“‚©‚çó‚¯‚é–@ü•ûŒü‚Ö‚Ì‰Ÿ‚µ–ß‚µƒxƒNƒgƒ‹‚ğŒvZ‚·‚é
-    /// </summary>
-    /// <param name="sphere">‹…‘ÌƒRƒ‰ƒCƒ_[</param>
-    /// <param name="poly">OŠpƒ|ƒŠƒSƒ“‚ÌÕ“ËŒ‹‰Ê</param>
-    /// <param name="pos">Šî€ˆÊ’u</param>
-    /// <param name="maxTryCnt">Å‘ås‰ñ”iƒfƒtƒHƒ‹ƒg’lF5j</param>
-    /// <param name="pushDistance">‰Ÿ‚µo‚µ‹——£iƒfƒtƒHƒ‹ƒg’lF0.5fj</param>
-    /// <returns>ŒvZ‚³‚ê‚½‰Ÿ‚µo‚µƒxƒNƒgƒ‹</returns>
+    // çƒä½“ãŒä¸‰è§’ãƒãƒªã‚´ãƒ³ã‹ã‚‰å—ã‘ã‚‹æ³•ç·šæ–¹å‘ã¸ã®æŠ¼ã—æˆ»ã—ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—ã™ã‚‹
     static VECTOR CalcPushSphereTriangle(
         const ColliderSphere& sphere,
         const MV1_COLL_RESULT_POLY& poly,
@@ -226,16 +126,7 @@ private:
         int maxTryCnt = DEFAULT_MAX_TRY_CNT,
         float pushDistance = DEFAULT_PUSH_DISTANCE);
 
-    /// <summary>
-    /// ƒ‰ƒCƒ“‚ªƒ‚ƒfƒ‹‚Ìƒ|ƒŠƒSƒ“‚ÆŒğ·‚·‚éÅ‹ßÚƒ|ƒŠƒSƒ“‚ğæ“¾‚·‚é
-    /// </summary>
-    /// <param name="model">ƒ‚ƒfƒ‹ƒRƒ‰ƒCƒ_[</param>
-    /// <param name="startPos">ü•ª‚ÌŠJnˆÊ’u</param>
-    /// <param name="endPos">ü•ª‚ÌI—¹ˆÊ’u</param>
-    /// <param name="outHitPoly">Œğ·‚µ‚½ƒ|ƒŠƒSƒ“‚Ìî•ñio—Íj</param>
-    /// <param name="isExclude">œŠOƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <param name="isTarget">‘ÎÛƒ|ƒŠƒSƒ“ƒtƒ‰ƒO</param>
-    /// <returns>ƒ|ƒŠƒSƒ“‚ªŒ©‚Â‚©‚Á‚½ê‡trueAŒ©‚Â‚©‚ç‚È‚¢ê‡false</returns>
+    // ãƒ©ã‚¤ãƒ³ãŒãƒ¢ãƒ‡ãƒ«ã®ãƒãƒªã‚´ãƒ³ã¨äº¤å·®ã™ã‚‹æœ€è¿‘æ¥ãƒãƒªã‚´ãƒ³ã‚’å–å¾—ã™ã‚‹
     static bool TryGetNearestHitPolyLineModel(
         const ColliderModel& model,
         const VECTOR& startPos,
@@ -244,13 +135,7 @@ private:
         bool isExclude = false,
         bool isTarget = false);
 
-    /// <summary>
-    /// ü•ªã‚Ìw’èˆÊ’u‚ÉÅ‚à‹ß‚¢“_‚ğæ“¾‚·‚é
-    /// </summary>
-    /// <param name="startPos">ü•ª‚ÌŠJnˆÊ’u</param>
-    /// <param name="endPos">ü•ª‚ÌI—¹ˆÊ’u</param>
-    /// <param name="targetPos">”äŠr‘ÎÛˆÊ’u</param>
-    /// <returns>ü•ªã‚ÌÅ‹ßÚ“_</returns>
+    // ç·šåˆ†ä¸Šã®æŒ‡å®šä½ç½®ã«æœ€ã‚‚è¿‘ã„ç‚¹ã‚’å–å¾—ã™ã‚‹
     static VECTOR GetNearestPointOnSegment(const VECTOR& startPos,
         const VECTOR& endPos, const VECTOR& targetPos);
 

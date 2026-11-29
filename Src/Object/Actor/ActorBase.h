@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <map>
 #include <memory>
 #include <vector>
@@ -37,7 +37,7 @@ public:
 	const Transform& GetTransform(void) const { return transform_; }
 
 	// 生存フラグ取得
-	const bool GetIsAlive(void)const { return isAlive_; }
+	bool GetIsAlive(void) const { return isAlive_; }
 
 	// 特定の自身の衝突情報取得
 	const std::vector<std::shared_ptr<ColliderBase>> GetOwnCollider(int key) const;
@@ -62,6 +62,9 @@ protected:
 
 	// リソースロード
 	virtual void InitLoad(void) = 0;
+
+	// ロード完了後のモデル生成・複製
+	virtual void InitModel(void) {}
 
 	// 大きさ、回転、座標の初期化
 	virtual void InitTransform(void) = 0;

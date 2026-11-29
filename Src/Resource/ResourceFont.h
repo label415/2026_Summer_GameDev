@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include <utility>
 #include "ResourceBase.h"
@@ -7,33 +7,33 @@ class ResourceFont : public ResourceBase
 {
 public:
 
-	// ƒfƒtƒHƒ‹ƒgƒtƒHƒ“ƒg–¼
+	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆãƒ•ã‚©ãƒ³ãƒˆå
 	static constexpr const wchar_t* DEFAULT_FONT_NAME = L"KazukiReiwa";
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ResourceFont(const std::wstring& path, const std::wstring& fontName = DEFAULT_FONT_NAME);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ResourceFont(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ResourceFont(void)override = default;
 
-	// ƒtƒHƒ“ƒgƒŠƒ\[ƒX“Ç‚İ‚İ
-	void Load(void) override;
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒªã‚½ãƒ¼ã‚¹èª­ã¿è¾¼ã¿
+	void Load(void)override;
 
-	// ƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹¶¬iƒTƒCƒYE‘¾‚³w’èj
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«ç”Ÿæˆï¼ˆã‚µã‚¤ã‚ºãƒ»å¤ªã•æŒ‡å®šï¼‰
 	int Load(int size, int thickness);
 
-	// ƒtƒHƒ“ƒgƒŠƒ\[ƒX‰ğ•ú
-	void Release(void) override;
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒªã‚½ãƒ¼ã‚¹è§£æ”¾
+	void Release(void)override;
 
 private:
 
-	// ƒtƒHƒ“ƒgƒtƒ@ƒ~ƒŠ[–¼
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒ•ã‚¡ãƒŸãƒªãƒ¼å
 	std::wstring fontName_;
 
-	// ƒtƒHƒ“ƒg“o˜^Ï‚İƒtƒ‰ƒO
+	// ãƒ•ã‚©ãƒ³ãƒˆç™»éŒ²æ¸ˆã¿ãƒ•ãƒ©ã‚°
 	bool isLoaded_;
 
-	// ¶¬Ï‚İƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹ˆê——iƒTƒCƒYE‘¾‚³ -> ƒnƒ“ƒhƒ‹j
+	// ç”Ÿæˆæ¸ˆã¿ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«ä¸€è¦§ï¼ˆã‚µã‚¤ã‚ºãƒ»å¤ªã• -> ãƒãƒ³ãƒ‰ãƒ«ï¼‰
 	std::map<std::pair<int, int>, int> fontHandles_;
 
 };

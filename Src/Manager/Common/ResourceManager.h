@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include <memory>
 #include <string>
@@ -11,17 +11,17 @@ class ResourceManager : public Singleton<ResourceManager>
 	friend class Singleton<ResourceManager>;
 public:
 
-	// ƒŠƒ\[ƒX–¼
+	// ãƒªã‚½ãƒ¼ã‚¹å
 	enum class SRC
 	{
-		// ƒ^ƒCƒgƒ‹‰æ‘œ
+		// ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒ
 		IMG_TITLE,
-		// ƒQ[ƒ€ƒNƒŠƒA‰æ‘œ
+		// ã‚²ãƒ¼ãƒ ã‚¯ãƒªã‚¢ç”»åƒ
 		IMG_GAMECLEAR,
-		// ƒQ[ƒ€ƒI[ƒo[‰æ‘œ
+		// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ç”»åƒ
 		IMG_GAMEOVER,
 
-		//ƒvƒŒƒCƒ„[
+		// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼
 		MODEL_PLAYER,
 		MODEL_WEAPON_BLADE,
 		ANIM_PLAYER_IDLE,
@@ -34,34 +34,34 @@ public:
 		ANIM_PLAYER_UP,
 		ANIM_PLAYER_RECOVERY,
 
-		// ƒXƒe[ƒWƒ‚ƒfƒ‹
+		// ã‚¹ãƒ†ãƒ¼ã‚¸ãƒ¢ãƒ‡ãƒ«
 		MODEL_MAIN_STAGE,
-		// ƒXƒJƒCƒh[ƒ€
+		// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
 		MODEL_SKY_DOME,
 
-		// ƒGƒlƒ~[ƒhƒ‰ƒSƒ“ƒ‚ƒfƒ‹
+		// ã‚¨ãƒãƒŸãƒ¼ãƒ‰ãƒ©ã‚´ãƒ³ãƒ¢ãƒ‡ãƒ«
 		MODEL_ENEMY_DRAGON,
 
-		// ƒƒbƒNƒIƒ“UI
+		// ãƒ­ãƒƒã‚¯ã‚ªãƒ³UI
 		UI_LOCKON,
-		// ‘I‘ðƒJ[ƒ\ƒ‹UI
+		// é¸æŠžã‚«ãƒ¼ã‚½ãƒ«UI
 		UI_SELECTION_CURSOR,
-		// ƒo[‚Ì˜gUI
+		// ãƒãƒ¼ã®æž UI
 		UI_BAR_FRAME,
-		// HPƒo[UI
+		// HPãƒãƒ¼UI
 		UI_HP_BAR,
-		// STƒo[UI
+		// STãƒãƒ¼UI
 		UI_ST_BAR,
-		// ƒAƒCƒeƒ€ƒ{ƒbƒNƒXUI
+		// ã‚¢ã‚¤ãƒ†ãƒ ãƒœãƒƒã‚¯ã‚¹UI
 		UI_ITEMBOX,
-		// ‰ñ•œ•rUI
+		// å›žå¾©ç“¶UI
 		UI_RECOVERY_BOTTLE,
 
 		// BGM
 		BGM_TITLE,
 		BGM_GAME,
 
-		// ƒvƒŒƒCƒ„[SE
+		// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼SE
 		SE_PLAYER_WEAPON_1,
 		SE_PLAYER_WALK,
 		SE_PLAYER_RUN,
@@ -69,7 +69,7 @@ public:
 		SE_PLAYER_EVASION,
 		SE_PLAYER_DAMAGE,
 
-		// ƒGƒlƒ~[SE
+		// ã‚¨ãƒãƒŸãƒ¼SE
 		SE_ENEMY_ROAR,
 		SE_ENEMY_WALK,
 		SE_ENEMY_ATTACK,
@@ -81,10 +81,10 @@ public:
 		SE_ENEMY_AIR_BREATH_2,
 		SE_ENEMY_HIT_DAMAGE,
 
-		// ƒtƒHƒ“ƒg
+		// ãƒ•ã‚©ãƒ³ãƒˆ
 		FONT,
 
-		// ƒGƒtƒFƒNƒg
+		// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ
 		EFF_BLOOD,
 		EFF_HP_ABSOLUTE,
 		EFF_FALLING_ATTACK,
@@ -95,48 +95,48 @@ public:
 		EFF_FIREBALL_EXPLOSION,
 	};
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	void Init(void);
 
-	// ƒŠƒ\[ƒX“o˜^
+	// ãƒªã‚½ãƒ¼ã‚¹ç™»éŒ²
 	void Add(SRC src, ResourceBase::TYPE type, const std::wstring& path);
 	void Add(SRC src, const std::wstring& path, const Vector2& num, const Vector2& size);
 
-	// ƒnƒ“ƒhƒ‹íœ(ƒV[ƒ“Ø‘ÖŽž)
+	// ãƒãƒ³ãƒ‰ãƒ«å‰Šé™¤(ã‚·ãƒ¼ãƒ³åˆ‡æ›¿æ™‚)
 	void Reset(void);
 
-	// ”z—ñ‰ð•ú(Š®‘S‰ð•úŽž)
+	// é…åˆ—è§£æ”¾(å®Œå…¨è§£æ”¾æ™‚)
 	void Release(void);
 
-	// ƒŠƒ\[ƒX‚Ìƒ[ƒh
+	// ãƒªã‚½ãƒ¼ã‚¹ã®ãƒ­ãƒ¼ãƒ‰
 	const ResourceBase& Load(SRC src);
 
-	// ƒŠƒ\[ƒX‚Ì•¡»ƒ[ƒh(ƒ‚ƒfƒ‹—p)
+	// ãƒªã‚½ãƒ¼ã‚¹ã®è¤‡è£½ãƒ­ãƒ¼ãƒ‰(ãƒ¢ãƒ‡ãƒ«ç”¨)
 	int LoadModelDuplicate(SRC src);
 
-	// ƒtƒHƒ“ƒg‚Ìƒ[ƒhiƒTƒCƒYE‘¾‚³Žw’èj
+	// ãƒ•ã‚©ãƒ³ãƒˆã®ãƒ­ãƒ¼ãƒ‰ï¼ˆã‚µã‚¤ã‚ºãƒ»å¤ªã•æŒ‡å®šï¼‰
 	int LoadFont(SRC src, int size, int thickness);
 
 private:
 
-	// ƒŠƒ\[ƒXŠÇ—‚Ì‘ÎÛ
+	// ãƒªã‚½ãƒ¼ã‚¹ç®¡ç†ã®å¯¾è±¡
 	std::map<SRC, std::unique_ptr<ResourceBase>> resourcesMap_;
 
-	// “Ç‚Ýž‚ÝÏ‚ÝƒŠƒ\[ƒX
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒªã‚½ãƒ¼ã‚¹
 	std::map<SRC, ResourceBase*> loadedMap_;
 
-	// –¢“o˜^Žž‚É•Ô‚·ƒ_ƒ~[ƒŠƒ\[ƒX
+	// æœªç™»éŒ²æ™‚ã«è¿”ã™ãƒ€ãƒŸãƒ¼ãƒªã‚½ãƒ¼ã‚¹
 	std::unique_ptr<ResourceBase> dummy_;
 
-	// ƒfƒtƒHƒ‹ƒgƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ðprivate‚É‚µ‚ÄA
-	// ŠO•”‚©‚ç¶¬‚Å‚«‚È‚¢—l‚É‚·‚é
+	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚’privateã«ã—ã¦ã€
+	// å¤–éƒ¨ã‹ã‚‰ç”Ÿæˆã§ããªã„æ§˜ã«ã™ã‚‹
 	ResourceManager(void);
-	// ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ResourceManager(const ResourceManager& manager) = delete;
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ResourceManager(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ResourceManager(void)override = default;
 
-	// “à•”ƒ[ƒh
+	// å†…éƒ¨ãƒ­ãƒ¼ãƒ‰
 	ResourceBase& _Load(SRC src);
 
 };

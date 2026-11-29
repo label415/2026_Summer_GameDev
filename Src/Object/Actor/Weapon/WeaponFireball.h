@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "WeaponBase.h"
 
 class Transform;
@@ -7,7 +7,7 @@ class WeaponFireball :public WeaponBase
 {
 public:
 
-	//UŒ‚ƒGƒtƒFƒNƒg
+	// æ”»æ’ƒã‚¨ãƒ•ã‚§ã‚¯ãƒˆ
 	enum class EFFECT_TYPE
 	{
 		NONE,
@@ -15,89 +15,89 @@ public:
 		EXPLOSION,
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	WeaponFireball(
 		const Transform& followTransform,
 		const VECTOR moveDir, int followFrameId);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~WeaponFireball(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~WeaponFireball(void)override = default;
 
-	// XV
-	void Update(void) override;
+	// æ›´æ–°
+	void Update(void)override;
 
-	// •`‰æ
+	// æç”»
 	void Draw(void)override;
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release(void)override;
 
-	// Õ“Ë”»’è‚Ì—LŒø‰»E–³Œø‰»
-	void SetCollider(void) override;
-	void ClearCollider(void) override;
+	// è¡çªåˆ¤å®šã®æœ‰åŠ¹åŒ–ãƒ»ç„¡åŠ¹åŒ–
+	void SetCollider(void)override;
+	void ClearCollider(void)override;
 
-	// ”­Ëˆ—iŒü‚«‚ÆˆÊ’u‚ğƒZƒbƒg‚µ‚ÄŠJnj
+	// ç™ºå°„å‡¦ç†ï¼ˆå‘ãã¨ä½ç½®ã‚’ã‚»ãƒƒãƒˆã—ã¦é–‹å§‹ï¼‰
 	void Shot(const VECTOR& dir);
 
 protected:
 
-	// Å¬Õ“Ë”»’è—pƒJƒvƒZƒ‹‹…‘Ì”¼Œa
+	// æœ€å°è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«çƒä½“åŠå¾„
 	static constexpr float MIN_RADIUS = 50.0f;
 
-	// Å‘åÕ“Ë”»’è—pƒJƒvƒZƒ‹‹…‘Ì”¼Œa
+	// æœ€å¤§è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«çƒä½“åŠå¾„
 	static constexpr float MAX_RADIUS = 1100.0f;
 
-	// ”š”jŠJnŠÔ
+	// çˆ†ç ´é–‹å§‹æ™‚é–“
 	static constexpr float EXPLOSION_START_TIME = 1.0f;
 
-	// ƒŠƒ\[ƒXƒ[ƒh
-	void InitLoad(void) override {}
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
+	void InitLoad(void)override {}
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
-	void InitTransform(void) override {}
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
+	void InitTransform(void)override {}
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
-	void InitCollider(void) override;
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
+	void InitCollider(void)override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
-	void InitAnimation(void) override {}
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
+	void InitAnimation(void)override {}
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
-	void InitPost(void) override;
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
+	void InitPost(void)override;
 
 private:
 
-	// ˆÚ“®ƒXƒs[ƒh
+	// ç§»å‹•ã‚¹ãƒ”ãƒ¼ãƒ‰
 	static constexpr float SPEED = 30.0f;
 
-	//@‹…‘Ì”¼Œa‘‰Á—Ê
+	//ã€€çƒä½“åŠå¾„å¢—åŠ é‡
 	static constexpr float RADIUS_INCREASE = 50.0f;
 
-	// ƒGƒtƒFƒNƒgƒ^ƒCƒv
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚¿ã‚¤ãƒ—
 	EFFECT_TYPE effectType_;
 
-	// Ä¶’†ƒGƒtƒFƒNƒgƒnƒ“ƒhƒ‹
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒãƒ³ãƒ‰ãƒ«
 	int effHandle_;
 
-	// ˆÚ“®•ûŒü
+	// ç§»å‹•æ–¹å‘
 	VECTOR moveDir_;
 
-	// ‘OƒtƒŒ[ƒ€‚ÌÀ•W
+	// å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®åº§æ¨™
 	VECTOR prePos_;
 
-	// ˆÚ“®ƒXƒs[ƒh
+	// ç§»å‹•ã‚¹ãƒ”ãƒ¼ãƒ‰
 	float moveSpeed_;
 
-	// Õ“Ë”»’è—pƒJƒvƒZƒ‹‹…‘Ì”¼Œa
+	// è¡çªåˆ¤å®šç”¨ã‚«ãƒ—ã‚»ãƒ«çƒä½“åŠå¾„
 	float radius_;
 
-	// ”š”­ŠJnŠÔ
+	// çˆ†ç™ºé–‹å§‹æ™‚é–“
 	float exState_;
 
-	// ˆÚ“®ˆ—
+	// ç§»å‹•å‡¦ç†
 	void Move(void);
 
-	// ƒGƒtƒFƒNƒgØ‚è‘Ö‚¦
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆåˆ‡ã‚Šæ›¿ãˆ
 	void ChangeEffect(EFFECT_TYPE effectType);
 
 };

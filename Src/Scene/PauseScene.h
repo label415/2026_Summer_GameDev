@@ -1,127 +1,124 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
-#include "../Object/Common/Collider2D/ColliderBox2D.h" 
 #include "../Application.h"
 #include "SceneBase.h"
 
-class UiManager;
+class UIManager;
 
 class PauseScene :public SceneBase
 {
 public:
 
-	// ‘I‘ğƒŠƒXƒg
+	// é¸æŠãƒªã‚¹ãƒˆ
 	enum class LIST
 	{
-		ƒQ[ƒ€‚É–ß‚é,
-		ƒ^ƒCƒgƒ‹‚É–ß‚é,
-		ƒQ[ƒ€I—¹,
+		RESUME,
+		TITLE,
+		QUIT,
 		MAX
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	PauseScene(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~PauseScene(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~PauseScene(void)override = default;
 
-	// “Ç‚İ‚İ
-	void Load(void)override {}
+	// èª­ã¿è¾¼ã¿
+	void Load(void)override;
 
-	// “Ç‚İ‚İŒã‚Ì‰Šú‰»
+	// èª­ã¿è¾¼ã¿å¾Œã®åˆæœŸåŒ–
 	void LoadEnd(void)override;
 
-	// XV
-	void Update(void) override;
+	// æ›´æ–°
+	void Update(void)override;
 
-	// •`‰æ
-	void Draw(void) override;
+	// æç”»
+	void Draw(void)override;
 
-	// ‰ğ•ú
-	void Release(void) override;
+	// è§£æ”¾
+	void Release(void)override;
 
 private:
 
-	// ƒtƒHƒ“ƒgÀ•W’²®’l
+	// ãƒ•ã‚©ãƒ³ãƒˆåº§æ¨™èª¿æ•´å€¤
 	static constexpr Vector2F FONT_ADJUST = { 2.0f, 90.0f };
 
-	// ƒtƒHƒ“ƒg“¯m‚ÌYÀ•WŠÔŠu
+	// ãƒ•ã‚©ãƒ³ãƒˆåŒå£«ã®Yåº§æ¨™é–“éš”
 	static constexpr float FONT_INTERVAL = 70.0f;
 
-	// ƒ|[ƒY‰æ–Ê‚Ì‚‚³
+	// ãƒãƒ¼ã‚ºç”»é¢ã®é«˜ã•
 	static constexpr float PAUSE_HEIGHT = 200.0f;
 
-	// ƒ|[ƒY‰æ–Ê‚Ì‘å‚«‚³
+	// ãƒãƒ¼ã‚ºç”»é¢ã®å¤§ãã•
 	static constexpr float PAUSE_SIZE = 1.0f;
 
-	//ƒ|[ƒY‰æ–Ê˜g‘å‚«‚³
+	// ãƒãƒ¼ã‚ºç”»é¢æ å¤§ãã•
 	static constexpr float PAUSE_FRAME_SIZE = 3.0f;
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[À•W’²®’l
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼åº§æ¨™èª¿æ•´å€¤
 	static constexpr Vector2F BOX_ADJUST = { 150.0f, 105.0f };
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚ÌƒTƒCƒY
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®ã‚µã‚¤ã‚º
 	static constexpr Vector2F BOX_SIZE = { 300.0f, 60.0f };
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[“¯m‚ÌYÀ•WŠÔŠu
+	// ãƒœãƒƒã‚¯ã‚¹ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼åŒå£«ã®Yåº§æ¨™é–“éš”
 	static constexpr float BOX_Y_INTERVAL = 70.0f;
 
-	// UIƒJ[ƒ\ƒ‹‰æ‘œƒTƒCƒY
+	// UIã‚«ãƒ¼ã‚½ãƒ«ç”»åƒã‚µã‚¤ã‚º
 	static constexpr Vector2F SELECT_IMG_SIZE = { 0.2f, 0.2f };
 
-	// UIƒJ[ƒ\ƒ‹‰æ‘œYÀ•W’²®’l
+	// UIã‚«ãƒ¼ã‚½ãƒ«ç”»åƒYåº§æ¨™èª¿æ•´å€¤
 	static constexpr float SELECT_IMG_ADJUST_Y = 0.5f;
 
-	// ƒRƒ“ƒgƒ[ƒ‰‚Ìƒfƒbƒgƒ][ƒ“
+	// ã‚³ãƒ³ãƒˆãƒ­ãƒ¼ãƒ©ã®ãƒ‡ãƒƒãƒˆã‚¾ãƒ¼ãƒ³
 	static constexpr float STICK_DEAD_ZONE = 0.5f;
 
-	// ƒ|[ƒY‰æ–Ê˜gF
+	// ãƒãƒ¼ã‚ºç”»é¢æ è‰²
 	static constexpr int PAUSE_FRAME_COLOR = 0xffffff;
 
-	// ƒ|[ƒY‰æ–Ê‚ÌƒuƒŒƒ“ƒhƒpƒ‰ƒ[ƒ^
+	// ãƒãƒ¼ã‚ºç”»é¢ã®ãƒ–ãƒ¬ãƒ³ãƒ‰ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿
 	static constexpr int PAUSE_BLENDPARAM = 168;
 
-	// ƒ|[ƒY‰æ–Ê‚ÌF
+	// ãƒãƒ¼ã‚ºç”»é¢ã®è‰²
 	static constexpr int PAUSE_COLOR = 0x000000;
 
-	// ‘I‘ğƒŠƒXƒg‚ÌÅ‘å’l
+	// é¸æŠãƒªã‚¹ãƒˆã®æœ€å¤§å€¤
 	static constexpr int LIST_MAX = static_cast<int>(LIST::MAX);
 
-	// ƒtƒHƒ“ƒg‚ÌF
+	// ãƒ•ã‚©ãƒ³ãƒˆã®è‰²
 	static constexpr int FONT_COLOR = 0xffffff;
 
-	// ƒtƒHƒ“ƒgƒTƒCƒYE‘¾‚³
+	// ãƒ•ã‚©ãƒ³ãƒˆã‚µã‚¤ã‚ºãƒ»å¤ªã•
 	static constexpr int FONT_SIZE = 30;
 	static constexpr int FONT_THICKNESS = 30;
 
-	// UI¯•ÊID
+	// UIè­˜åˆ¥ID
 	static constexpr int UI_ID_CURSOR = 0;
+	static constexpr int UI_ID_MENU_BASE = 1;
 
-	// ƒ{ƒbƒNƒXƒRƒ‰ƒCƒ_[‚Ì”z—ñ
-	std::unique_ptr<ColliderBox2D> uiBoxs_[LIST_MAX];
+	// UIç®¡ç†
+	std::unique_ptr<UIManager> uiManager_;
 
-	// UIŠÇ—
-	std::unique_ptr<UiManager> uiManager_;
+	// é¸æŠã•ã‚Œã¦ã„ã‚‹ã‹ã®åˆ¤å®š
+	bool isHovered_;
 
-	// ‘I‘ğ‚³‚ê‚Ä‚¢‚é‚©‚Ì”»’è
-	bool isHovered;
-
-	// ƒXƒeƒBƒbƒN“ü—Í‚Ì”»’è
+	// ã‚¹ãƒ†ã‚£ãƒƒã‚¯å…¥åŠ›ã®åˆ¤å®š
 	bool isStickInput_;
 
-	//ƒ|[ƒYƒŠƒXƒg‚Ì‘I‘ğ  
+	// ãƒãƒ¼ã‚ºãƒªã‚¹ãƒˆã®é¸æŠ  
 	int selectIndex_;
 
-	// ƒ|[ƒYƒtƒHƒ“ƒg
-	int pauseFont_;
-
-	// ‘I‘ğƒŠƒXƒg
+	// é¸æŠãƒªã‚¹ãƒˆ
 	std::wstring pauseList_[LIST_MAX] =
 	{
-		L"ƒQ[ƒ€‚É–ß‚é",
-		L"ƒ^ƒCƒgƒ‹‚É–ß‚é",
-		L"ƒQ[ƒ€I—¹",
+		L"ã‚²ãƒ¼ãƒ ã«æˆ»ã‚‹",
+		L"ã‚¿ã‚¤ãƒˆãƒ«ã«æˆ»ã‚‹",
+		L"ã‚²ãƒ¼ãƒ çµ‚äº†",
 	};
+
+	// ãƒ¡ãƒ‹ãƒ¥ãƒ¼é …ç›®ã‚¤ãƒ³ãƒ‡ãƒƒã‚¯ã‚¹ã‹ã‚‰UIè­˜åˆ¥IDã‚’å–å¾—ã™ã‚‹
+	int GetMenuUIId(int index) const { return UI_ID_MENU_BASE + index; }
 
 };
 

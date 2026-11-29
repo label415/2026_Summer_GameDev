@@ -1,20 +1,20 @@
-#pragma once
+ï»¿#pragma once
 #include "ResourceBase.h"
 
 class ResourceSound : public ResourceBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ResourceSound(const std::wstring& path);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ResourceSound(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ResourceSound(void)override = default;
 
-	// “Ç‚İ‚İ
-	void Load(void) override;
+	// èª­ã¿è¾¼ã¿
+	void Load(void)override;
 
-	// ‰ğ•ú
-	void Release(void) override;
+	// è§£æ”¾
+	void Release(void)override;
 
 };

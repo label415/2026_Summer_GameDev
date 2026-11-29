@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include "../../Common/Transform.h"
 #include "../ActorBase.h"
 
@@ -6,44 +6,47 @@ class SkyDome :public ActorBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	SkyDome(void){}
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	SkyDome(void) = default;
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~SkyDome(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~SkyDome(void)override = default;
 
-	// XV
+	// æ›´æ–°
 	void Update(void)override;
 
-	// •`‰æ
+	// æç”»
 	void Draw(void)override;
 
 protected:
 
-	// ƒŠƒ\[ƒXƒ[ƒh
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
 	void InitLoad(void)override;
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
+	// ãƒ¢ãƒ‡ãƒ«è¨­å®šãƒ»è¤‡è£½
+	void InitModel(void)override;
+
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
 	void InitTransform(void)override;
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
 	void InitCollider(void)override{}
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
 	void InitAnimation(void)override{}
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
 	void InitPost(void)override;
 
-	// Õ“Ë‚ÌXV
+	// è¡çªæ™‚ã®æ›´æ–°
 	void UpdateHitCollider(void)override{}
 
 private:
 
-	// ‰ñ“]‘¬“x(deg)
+	// å›è»¢é€Ÿåº¦(deg)
 	static constexpr float ROT_SPEED_DEG = -0.01f;
 
-	// ƒ‚ƒfƒ‹ƒXƒP[ƒ‹
+	// ãƒ¢ãƒ‡ãƒ«ã‚¹ã‚±ãƒ¼ãƒ«
 	static constexpr VECTOR DEFAULT_SCALE = { 100.0f, 100.0f, 100.0f };
 
 };

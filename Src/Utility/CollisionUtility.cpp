@@ -1,4 +1,4 @@
-#include "../Object/Common/Collider/ColliderCapsule.h"
+ï»¿#include "../Object/Common/Collider/ColliderCapsule.h"
 #include "../Object/Common/Collider/ColliderSphere.h"
 #include "../Object/Common/Collider/ColliderLine.h"
 #include "../Object/Common/Collider/ColliderModel.h"
@@ -10,7 +10,7 @@ bool CollisionUtility::IsHit(
 	const ColliderCapsule& capsule1,
 	const ColliderCapsule& capsule2)
 {
-	// ƒJƒvƒZƒ‹“¯m‚ÌÕ“Ë‚ğ”»’è
+	// ã‚«ãƒ—ã‚»ãƒ«åŒå£«ã®è¡çªã‚’åˆ¤å®š
 	return HitCheck_Capsule_Capsule(
 		capsule2.GetPosTop(), capsule2.GetPosDown(),
 		capsule2.GetRadius(),
@@ -22,7 +22,7 @@ bool CollisionUtility::IsHit(
 	const ColliderCapsule& capsule,
 	const ColliderSphere& sphere)
 {
-	// ‹…‘Ì‚ÆƒJƒvƒZƒ‹‚ÌÕ“Ë‚ğ”»’è
+	// çƒä½“ã¨ã‚«ãƒ—ã‚»ãƒ«ã®è¡çªã‚’åˆ¤å®š
 	return HitCheck_Sphere_Capsule(
 		sphere.GetPos(), sphere.GetRadius(),
 		capsule.GetPosTop(), capsule.GetPosDown(),
@@ -34,31 +34,31 @@ bool CollisionUtility::IsHit(
 	const ColliderModel& model,
 	bool isExclude, bool isTarget)
 {
-	// ƒ‚ƒfƒ‹‚Ì’Ç]æ‚ğæ“¾
+	// ãƒ¢ãƒ‡ãƒ«ã®è¿½å¾“å…ˆã‚’å–å¾—
 	auto modelFollow = model.GetFollow();
-	if (!modelFollow) return false;
+	if (!modelFollow)return false;
 
-	// ƒ|ƒŠƒSƒ“‚ÆƒJƒvƒZƒ‹‚ğ”»’è
+	// ãƒãƒªã‚´ãƒ³ã¨ã‚«ãƒ—ã‚»ãƒ«ã‚’åˆ¤å®š
 	auto hits = MV1CollCheck_Capsule(
 		modelFollow->modelId, -1,
 		capsule.GetPosTop(), capsule.GetPosDown(),
 		capsule.GetRadius());
 
-	// Õ“Ëˆ—
+	// è¡çªå‡¦ç†
 	bool isHit = false;
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// ƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è
+		// ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 		if (!IsValidPoly(
 			model, hits.Dim[i].FrameIndex,
 			isExclude, isTarget))continue;
 
-		// —LŒø‚Èƒ|ƒŠƒSƒ“‚ÉÕ“Ë‚µ‚Ä‚¢‚é
+		// æœ‰åŠ¹ãªãƒãƒªã‚´ãƒ³ã«è¡çªã—ã¦ã„ã‚‹
 		isHit = true;
 		break;
 	}
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	MV1CollResultPolyDimTerminate(hits);
 
 	return isHit;
@@ -69,30 +69,30 @@ bool CollisionUtility::IsHit(
 	const ColliderModel& model,
 	bool isExclude, bool isTarget)
 {
-	// ƒ‚ƒfƒ‹‚Ì’Ç]æ‚ğæ“¾
+	// ãƒ¢ãƒ‡ãƒ«ã®è¿½å¾“å…ˆã‚’å–å¾—
 	auto modelFollow = model.GetFollow();
-	if (!modelFollow) return false;
+	if (!modelFollow)return false;
 
-	// ‹…‘Ì‚Æƒ|ƒŠƒSƒ“‚ğ”»’è
+	// çƒä½“ã¨ãƒãƒªã‚´ãƒ³ã‚’åˆ¤å®š
 	auto hits = MV1CollCheck_Sphere(
 		modelFollow->modelId, -1,
 		sphere.GetPos(), sphere.GetRadius());
 
-	// Õ“Ëˆ—
+	// è¡çªå‡¦ç†
 	bool isHit = false;
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// ƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è
+		// ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 		if (!IsValidPoly(
 			model, hits.Dim[i].FrameIndex,
 			isExclude, isTarget))continue;
 
-		// —LŒø‚Èƒ|ƒŠƒSƒ“‚ÉÕ“Ë‚µ‚Ä‚¢‚é
+		// æœ‰åŠ¹ãªãƒãƒªã‚´ãƒ³ã«è¡çªã—ã¦ã„ã‚‹
 		isHit = true;
 		break;
 	}
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	MV1CollResultPolyDimTerminate(hits);
 
 	return isHit;
@@ -103,30 +103,30 @@ bool CollisionUtility::IsHit(
 	const ColliderModel& model,
 	bool isExclude, bool isTarget)
 {
-	// ƒ‚ƒfƒ‹‚Ì’Ç]æ‚ğæ“¾
+	// ãƒ¢ãƒ‡ãƒ«ã®è¿½å¾“å…ˆã‚’å–å¾—
 	auto modelFollow = model.GetFollow();
-	if (!modelFollow) return false;
+	if (!modelFollow)return false;
 
-	// ü•ª‚Æƒ|ƒŠƒSƒ“‚Ì”»’è
+	// ç·šåˆ†ã¨ãƒãƒªã‚´ãƒ³ã®åˆ¤å®š
 	auto hits = MV1CollCheck_LineDim(
 		model.GetFollow()->modelId, -1,
 		line.GetPosStart(), line.GetPosEnd());
 
-	// Õ“Ëˆ—
+	// è¡çªå‡¦ç†
 	bool isHit = false;
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// ƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è
+		// ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 		if (!IsValidPoly(
 			model, hits.Dim[i].FrameIndex,
 			isExclude, isTarget))continue;
 
-		// —LŒø‚Èƒ|ƒŠƒSƒ“‚ÆŒğ·‚µ‚Ä‚¢‚é
+		// æœ‰åŠ¹ãªãƒãƒªã‚´ãƒ³ã¨äº¤å·®ã—ã¦ã„ã‚‹
 		isHit = true;
 		break;
 	}
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	MV1CollResultPolyDimTerminate(hits);
 
 	return isHit;
@@ -136,7 +136,7 @@ bool CollisionUtility::IsValidPoly(
 	const ColliderModel& model,
 	int frameIdx, bool isExclude, bool isTarget)
 {
-	// œŠOƒtƒŒ[ƒ€‚Æ‘ÎÛƒtƒŒ[ƒ€‚Ì‘ÎÛ‚Ì‚Íˆ—‚µ‚È‚¢
+	// é™¤å¤–ãƒ•ãƒ¬ãƒ¼ãƒ ã¨å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®å¯¾è±¡ã®æ™‚ã¯å‡¦ç†ã—ãªã„
 	if (isExclude && model.IsExcludeFrame(frameIdx)
 		|| isTarget && !model.IsTargetFrame(frameIdx)) return false;
 
@@ -148,44 +148,44 @@ VECTOR CollisionUtility::CalcPushCapsuleCapsule(
 	const ColliderCapsule& b,
 	float distanc)
 {
-	// ƒJƒvƒZƒ‹b‚Ì‘ÎÛˆÊ’u‚ğæ“¾
+	// ã‚«ãƒ—ã‚»ãƒ«bã®å¯¾è±¡ä½ç½®ã‚’å–å¾—
 	VECTOR targetPos =
 		b.GetFollow() ? b.GetFollow()->pos : b.GetPosDown();
 	
-	// ƒJƒvƒZƒ‹a‚Ì²üã‚ÅtargetPos‚ÉÅ‚à‹ß‚¢“_‚ğæ“¾
+	// ã‚«ãƒ—ã‚»ãƒ«aã®è»¸ç·šä¸Šã§targetPosã«æœ€ã‚‚è¿‘ã„ç‚¹ã‚’å–å¾—
 	VECTOR p1 = GetNearestPointOnSegment(
 		a.GetPosTop(), a.GetPosDown(), targetPos);
 	
-	// ƒJƒvƒZƒ‹b‚Ì²üã‚Åp1‚ÉÅ‚à‹ß‚¢“_‚ğæ“¾
+	// ã‚«ãƒ—ã‚»ãƒ«bã®è»¸ç·šä¸Šã§p1ã«æœ€ã‚‚è¿‘ã„ç‚¹ã‚’å–å¾—
 	VECTOR p2 = GetNearestPointOnSegment(
 		b.GetPosTop(), b.GetPosDown(), p1);
 
-	// p2‚©‚çp1‚Ö‚Ì•ûŒüƒxƒNƒgƒ‹‚ğŒvZ
+	// p2ã‹ã‚‰p1ã¸ã®æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 	VECTOR vBA = VSub(p1, p2);
 	float distance = VSize(vBA);
 	
-	// 2‚Â‚ÌƒJƒvƒZƒ‹‚Ì‡Œv”¼Œa‚ğŒvZ
+	// 2ã¤ã®ã‚«ãƒ—ã‚»ãƒ«ã®åˆè¨ˆåŠå¾„ã‚’è¨ˆç®—
 	float totalRadius = a.GetRadius() + b.GetRadius();
 
-	// ÚG‚µ‚Ä‚¢‚È‚¢ê‡
-	if (distance >= totalRadius) { return AsoUtility::VECTOR_ZERO; }
+	// æ¥è§¦ã—ã¦ã„ãªã„å ´åˆ
+	if (distance >= totalRadius)return AsoUtility::VECTOR_ZERO;
 
-	// ‹——£‚ª‚Ù‚Ú0‚Ìê‡
+	// è·é›¢ãŒã»ã¼0ã®å ´åˆ
 	if (distance < AsoUtility::EPSILON)
 	{
-		// ƒfƒtƒHƒ‹ƒg•ûŒü‚ğ‰EŒü‚«‚É‚µ‚ÄA‹——£‚ğÅ¬’l‚Éİ’è
+		// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆæ–¹å‘ã‚’å³å‘ãã«ã—ã¦ã€è·é›¢ã‚’æœ€å°å€¤ã«è¨­å®š
 		vBA = AsoUtility::DIR_R;
 		distance = AsoUtility::EPSILON;
 	}
 
-	// ‰Ÿ‚µo‚µ—Ê‚ğŒvZ
+	// æŠ¼ã—å‡ºã—é‡ã‚’è¨ˆç®—
 	float overlap = (totalRadius - distance) * distanc;
 	
-	// •ûŒüƒxƒNƒgƒ‹‚ğ³‹K‰»‚µAY¬•ª‚ğ0‚É‚µ‚Ä…•½•ûŒü‚Ì‚İˆ—
+	// æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã‚’æ­£è¦åŒ–ã—ã€Yæˆåˆ†ã‚’0ã«ã—ã¦æ°´å¹³æ–¹å‘ã®ã¿å‡¦ç†
 	VECTOR pushDir = VNorm(vBA);
 	pushDir.y = 0.0f;
 
-	// ‰Ÿ‚µo‚µ•ûŒü‚Æ—Ê‚©‚çƒxƒNƒgƒ‹‚ğ¶¬‚µ‚Ä•Ô‚·
+	// æŠ¼ã—å‡ºã—æ–¹å‘ã¨é‡ã‹ã‚‰ãƒ™ã‚¯ãƒˆãƒ«ã‚’ç”Ÿæˆã—ã¦è¿”ã™
 	return VScale(pushDir, overlap);
 }
 
@@ -195,41 +195,41 @@ VECTOR CollisionUtility::CalcPushCapsuleTriangle(
 	const VECTOR& pos,
 	int maxTryCnt, float pushDistance)
 {
-	// ‰Šú’l‚ğˆø”‚Ìpos‚Éİ’è
+	// åˆæœŸå€¤ã‚’å¼•æ•°ã®posã«è¨­å®š
 	VECTOR pushedPos = pos;
 
-	// ƒJƒvƒZƒ‹‚ÌŒ³‚ÌˆÊ’u‚©‚çŒ»İˆÊ’u‚Ö‚ÌˆÚ“®·•ª‚ğŒvZ
+	// ã‚«ãƒ—ã‚»ãƒ«ã®å…ƒã®ä½ç½®ã‹ã‚‰ç¾åœ¨ä½ç½®ã¸ã®ç§»å‹•å·®åˆ†ã‚’è¨ˆç®—
 	VECTOR diff = VSub(pos, capsule.GetFollow()->pos);
 	
-	// ƒJƒvƒZƒ‹‚Ìã‰º’[‚ÌÀ•W‚ğAˆÚ“®·•ª‚ÉŠî‚Ã‚¢‚ÄXV
+	// ã‚«ãƒ—ã‚»ãƒ«ã®ä¸Šä¸‹ç«¯ã®åº§æ¨™ã‚’ã€ç§»å‹•å·®åˆ†ã«åŸºã¥ã„ã¦æ›´æ–°
 	VECTOR topPos = VAdd(capsule.GetPosTop(), diff);
 	VECTOR downPos = VAdd(capsule.GetPosDown(), diff);
 	float radius = capsule.GetRadius();
 
-	// ƒ|ƒŠƒSƒ“‚Ì–@ü•ûŒü‚Éw’è‹——£‚¾‚¯ˆÚ“®‚·‚éƒxƒNƒgƒ‹‚ğŒvZ
+	// ãƒãƒªã‚´ãƒ³ã®æ³•ç·šæ–¹å‘ã«æŒ‡å®šè·é›¢ã ã‘ç§»å‹•ã™ã‚‹ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 	VECTOR pushVec = VScale(poly.Normal, pushDistance);
 
-	// Å‘ås‰ñ”‚Ü‚Å’iŠK“I‚É‰Ÿ‚µ–ß‚·
+	// æœ€å¤§è©¦è¡Œå›æ•°ã¾ã§æ®µéšçš„ã«æŠ¼ã—æˆ»ã™
 	int tryCnt = 0;
 	while (tryCnt < maxTryCnt)
 	{
-		// ƒJƒvƒZƒ‹‚Æƒ|ƒŠƒSƒ“‚ÌÕ“Ë”»’è
+		// ã‚«ãƒ—ã‚»ãƒ«ã¨ãƒãƒªã‚´ãƒ³ã®è¡çªåˆ¤å®š
 		if (!HitCheck_Capsule_Triangle(
 			topPos, downPos, radius,
 			poly.Position[TRIANGLE_VERTEX_0],
 			poly.Position[TRIANGLE_VERTEX_1],
 			poly.Position[TRIANGLE_VERTEX_2]))break;
 
-		// Õ“Ë‚µ‚Ä‚¢‚½‚ç–@ü•ûŒü‚É‰Ÿ‚µ–ß‚·
+		// è¡çªã—ã¦ã„ãŸã‚‰æ³•ç·šæ–¹å‘ã«æŠ¼ã—æˆ»ã™
 		pushedPos = VAdd(pushedPos, pushVec);
 		topPos = VAdd(topPos, pushVec);
 		downPos = VAdd(downPos, pushVec);
 
-		// s‰ñ”‚ğXV
+		// è©¦è¡Œå›æ•°ã‚’æ›´æ–°
 		tryCnt++;
 	}
 
-	// ‰Ÿ‚µ–ß‚³‚ê‚½ˆÊ’u‚ğ•Ô‚·
+	// æŠ¼ã—æˆ»ã•ã‚ŒãŸä½ç½®ã‚’è¿”ã™
 	return pushedPos;
 }
 
@@ -239,30 +239,30 @@ VECTOR CollisionUtility::CalcPushSphereTriangle(
 	const VECTOR& pos,
 	int maxTryCnt, float pushDistance)
 {
-	// ‰Šú’l‚ğİ’è
+	// åˆæœŸå€¤ã‚’è¨­å®š
 	VECTOR pushedPos = pos;
 	float radius = sphere.GetRadius();
 
-	// ƒ|ƒŠƒSƒ“‚Ì–@ü•ûŒü‚Éw’è‹——£‚¾‚¯ˆÚ“®‚·‚éƒxƒNƒgƒ‹‚ğŒvZ
+	// ãƒãƒªã‚´ãƒ³ã®æ³•ç·šæ–¹å‘ã«æŒ‡å®šè·é›¢ã ã‘ç§»å‹•ã™ã‚‹ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 	VECTOR pushVec = VScale(poly.Normal, pushDistance);
 
-	// Å‘ås‰ñ”‚Ü‚Å’iŠK“I‚É‰Ÿ‚µ–ß‚·
+	// æœ€å¤§è©¦è¡Œå›æ•°ã¾ã§æ®µéšçš„ã«æŠ¼ã—æˆ»ã™
 	int tryCnt = 0;
 	while (tryCnt < maxTryCnt)
 	{
-		// ‹…‘Ì‚Æƒ|ƒŠƒSƒ“‚ÌÕ“Ë”»’è
+		// çƒä½“ã¨ãƒãƒªã‚´ãƒ³ã®è¡çªåˆ¤å®š
 		if (!HitCheck_Sphere_Triangle(
 			pushedPos, radius,
 			poly.Position[TRIANGLE_VERTEX_0],
 			poly.Position[TRIANGLE_VERTEX_1],
 			poly.Position[TRIANGLE_VERTEX_2]))break;
 
-		// Õ“Ë‚µ‚Ä‚¢‚½‚ç–@ü•ûŒü‚É‰Ÿ‚µ–ß‚·
+		// è¡çªã—ã¦ã„ãŸã‚‰æ³•ç·šæ–¹å‘ã«æŠ¼ã—æˆ»ã™
 		pushedPos = VAdd(pushedPos, pushVec);
 		tryCnt++;
 	}
 
-	// ÅI“I‚É‰Ÿ‚µ–ß‚³‚ê‚½ˆÊ’u‚ğ•Ô‚·
+	// æœ€çµ‚çš„ã«æŠ¼ã—æˆ»ã•ã‚ŒãŸä½ç½®ã‚’è¿”ã™
 	return pushedPos;
 }
 
@@ -271,11 +271,11 @@ bool CollisionUtility::TryGetNearestHitPolyLineModel(
 	const VECTOR& endPos, MV1_COLL_RESULT_POLY& outHitPoly,
 	bool isExclude, bool isTarget)
 {
-	// ’Ç]æ‚ª‘¶İ‚µ‚È‚¢ê‡‚Íˆ—‚ğs‚í‚È‚¢
+	// è¿½å¾“å…ˆãŒå­˜åœ¨ã—ãªã„å ´åˆã¯å‡¦ç†ã‚’è¡Œã‚ãªã„
 	const Transform* modelFollow = model.GetFollow();
-	if (modelFollow == nullptr) return false;
+	if (modelFollow == nullptr)return false;
 
-	// ü•ª‚ªƒ‚ƒfƒ‹‚ÆŒğ·‚·‚éƒ|ƒŠƒSƒ“‚ğæ“¾
+	// ç·šåˆ†ãŒãƒ¢ãƒ‡ãƒ«ã¨äº¤å·®ã™ã‚‹ãƒãƒªã‚´ãƒ³ã‚’å–å¾—
 	auto hits = MV1CollCheck_LineDim(
 		modelFollow->modelId,
 		-1,
@@ -283,25 +283,25 @@ bool CollisionUtility::TryGetNearestHitPolyLineModel(
 		startPos
 	);
 
-	// Õ“Ë‚µ‚½ƒ|ƒŠƒSƒ“ƒtƒ‰ƒO
+	// è¡çªã—ãŸãƒãƒªã‚´ãƒ³ãƒ•ãƒ©ã‚°
 	bool isCollision = false;
 	double minDist = DBL_MAX;
 
-	// Õ“Ëˆ—
+	// è¡çªå‡¦ç†
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// ƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è
+		// ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 		const auto& poly = hits.Dim[i];
 		if (!IsValidPoly(
 			model, poly.FrameIndex, isExclude, isTarget))continue;
 
-		// —LŒø‚Èƒ|ƒŠƒSƒ“
+		// æœ‰åŠ¹ãªãƒãƒªã‚´ãƒ³
 		isCollision = true;
 
-		// startPos‚©‚çÕ“Ë“_‚Ü‚Å‚Ì‹——£‚ğŒvZ
+		// startPosã‹ã‚‰è¡çªç‚¹ã¾ã§ã®è·é›¢ã‚’è¨ˆç®—
 		double dist = AsoUtility::Distance(startPos, poly.HitPosition);
 		
-		// startPos‚ÉÅ‚à‹ß‚¢Õ“Ë“_‚ğ•Û
+		// startPosã«æœ€ã‚‚è¿‘ã„è¡çªç‚¹ã‚’ä¿æŒ
 		if (minDist > dist)
 		{
 			minDist = dist;
@@ -309,10 +309,10 @@ bool CollisionUtility::TryGetNearestHitPolyLineModel(
 		}
 	}
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	MV1CollResultPolyDimTerminate(hits);
 
-	// Õ“Ë‚µ‚½ƒ|ƒŠƒSƒ“‚ª‘¶İ‚·‚éê‡‚Ítrue‚ğ•Ô‚·
+	// è¡çªã—ãŸãƒãƒªã‚´ãƒ³ãŒå­˜åœ¨ã™ã‚‹å ´åˆã¯trueã‚’è¿”ã™
 	return isCollision;
 }
 
@@ -323,37 +323,37 @@ VECTOR CollisionUtility::CalcPushCapsuleModel(
 	int maxTryCnt, float pushDistance,
 	bool isExclude, bool isTarget)
 {
-	// ‰ŠúˆÊ’u‚ğİ’è
+	// åˆæœŸä½ç½®ã‚’è¨­å®š
 	VECTOR pushedPos = pos;
 
-	// ƒ‚ƒfƒ‹‚ÆƒJƒvƒZƒ‹‚Ì‚·‚×‚Ä‚ÌÕ“Ë‚ğæ“¾
+	// ãƒ¢ãƒ‡ãƒ«ã¨ã‚«ãƒ—ã‚»ãƒ«ã®ã™ã¹ã¦ã®è¡çªã‚’å–å¾—
 	auto hits = MV1CollCheck_Capsule(
 		model.GetFollow()->modelId, -1,
 		capsule.GetPosTop(),
 		capsule.GetPosDown(),
 		capsule.GetRadius());
 
-	// Õ“Ëˆ—
+	// è¡çªå‡¦ç†
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// Õ“Ë‚µ‚½ƒ|ƒŠƒSƒ“î•ñ‚ğæ“¾
+		// è¡çªã—ãŸãƒãƒªã‚´ãƒ³æƒ…å ±ã‚’å–å¾—
 		auto hitPoly = hits.Dim[i];
 		
-		// ƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è
+		// ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 		if (!IsValidPoly(
 			model, hitPoly.FrameIndex,
 			isExclude, isTarget)) continue;
 
-		// ‘O‚Ìƒ|ƒŠƒSƒ“‚Å‰Ÿ‚µ–ß‚³‚ê‚½À•W‚ğˆø‚«Œp‚¢‚Å“n‚·
-		// •¡”‚Ìƒ|ƒŠƒSƒ“‚©‚çó‚¯‚é‰Ÿ‚µo‚µ‚ğ’iŠK“I‚É—İÏ‚³‚¹‚é
+		// å‰ã®ãƒãƒªã‚´ãƒ³ã§æŠ¼ã—æˆ»ã•ã‚ŒãŸåº§æ¨™ã‚’å¼•ãç¶™ã„ã§æ¸¡ã™
+		// è¤‡æ•°ã®ãƒãƒªã‚´ãƒ³ã‹ã‚‰å—ã‘ã‚‹æŠ¼ã—å‡ºã—ã‚’æ®µéšçš„ã«ç´¯ç©ã•ã›ã‚‹
 		pushedPos = CalcPushCapsuleTriangle(
 			capsule, hitPoly, pushedPos, maxTryCnt, pushDistance);
 	}
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	MV1CollResultPolyDimTerminate(hits);
 
-	// ‰Ÿ‚µ–ß‚³‚ê‚½ˆÊ’u‚ğ•Ô‚·
+	// æŠ¼ã—æˆ»ã•ã‚ŒãŸä½ç½®ã‚’è¿”ã™
 	return pushedPos;
 }
 
@@ -364,36 +364,36 @@ VECTOR CollisionUtility::CalcPushSphereModel(
 	int maxTryCnt, float pushDistance,
 	bool isExclude, bool isTarget)
 {
-	// ‰ŠúˆÊ’u‚ğİ’è
+	// åˆæœŸä½ç½®ã‚’è¨­å®š
 	VECTOR pushedPos = pos;
 
-	// ƒ‚ƒfƒ‹‚Æ‹…‘Ì‚Ì‚·‚×‚Ä‚ÌÕ“Ë‚ğæ“¾
+	// ãƒ¢ãƒ‡ãƒ«ã¨çƒä½“ã®ã™ã¹ã¦ã®è¡çªã‚’å–å¾—
 	auto hits = MV1CollCheck_Sphere(
 		model.GetFollow()->modelId, -1,
 		sphere.GetPos(),
 		sphere.GetRadius());
 
-	// Õ“Ëˆ—
+	// è¡çªå‡¦ç†
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// Õ“Ë‚µ‚½ƒ|ƒŠƒSƒ“î•ñ‚ğæ“¾
+		// è¡çªã—ãŸãƒãƒªã‚´ãƒ³æƒ…å ±ã‚’å–å¾—
 		auto hitPoly = hits.Dim[i];
 		
-		// ƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è
+		// ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 		if (!IsValidPoly(
 			model, hitPoly.FrameIndex,
 			isExclude, isTarget)) continue;
 
-		// ‘O‚Ìƒ|ƒŠƒSƒ“‚Å‰Ÿ‚µ–ß‚³‚ê‚½À•W‚ğˆø‚«Œp‚¢‚Å“n‚·
-		// •¡”‚Ìƒ|ƒŠƒSƒ“‚©‚çó‚¯‚é‰Ÿ‚µo‚µ‚ğ’iŠK“I‚É—İÏ‚³‚¹‚é
+		// å‰ã®ãƒãƒªã‚´ãƒ³ã§æŠ¼ã—æˆ»ã•ã‚ŒãŸåº§æ¨™ã‚’å¼•ãç¶™ã„ã§æ¸¡ã™
+		// è¤‡æ•°ã®ãƒãƒªã‚´ãƒ³ã‹ã‚‰å—ã‘ã‚‹æŠ¼ã—å‡ºã—ã‚’æ®µéšçš„ã«ç´¯ç©ã•ã›ã‚‹
 		pushedPos = CalcPushSphereTriangle(
 			sphere, hitPoly, pushedPos, maxTryCnt, pushDistance);
 	}
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	MV1CollResultPolyDimTerminate(hits);
 
-	// ‰Ÿ‚µ–ß‚³‚ê‚½ˆÊ’u‚ğ•Ô‚·
+	// æŠ¼ã—æˆ»ã•ã‚ŒãŸä½ç½®ã‚’è¿”ã™
 	return pushedPos;
 }
 
@@ -403,39 +403,39 @@ VECTOR CollisionUtility::CalcPushUpLineModel(
 	const float& currentPosY,
 	float pushDistance, bool isExclude, bool isTarget)
 {
-	// ‰Ÿ‚µã‚°ˆÊ’u‚ğ‰Šú‰»
+	// æŠ¼ã—ä¸Šã’ä½ç½®ã‚’åˆæœŸåŒ–
 	VECTOR PushUpPos = { 0.0f, 0.0f, 0.0f };
 
-	// ƒ‚ƒfƒ‹‚Æƒ‰ƒCƒ“‚Ì‚·‚×‚Ä‚ÌÕ“Ë‚ğæ“¾
+	// ãƒ¢ãƒ‡ãƒ«ã¨ãƒ©ã‚¤ãƒ³ã®ã™ã¹ã¦ã®è¡çªã‚’å–å¾—
 	auto hits = MV1CollCheck_LineDim(
 		model.GetFollow()->modelId, -1,
 		line.GetPosStart(), line.GetPosEnd());
 
-	// Õ“Ëˆ—
+	// è¡çªå‡¦ç†
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// Õ“Ë‚µ‚½ƒ|ƒŠƒSƒ“î•ñ‚ğæ“¾
+		// è¡çªã—ãŸãƒãƒªã‚´ãƒ³æƒ…å ±ã‚’å–å¾—
 		auto hit = hits.Dim[i];
 		
-		// ƒ|ƒŠƒSƒ“‚ª—LŒø‚©‚Ç‚¤‚©‚ğ”»’è
+		// ãƒãƒªã‚´ãƒ³ãŒæœ‰åŠ¹ã‹ã©ã†ã‹ã‚’åˆ¤å®š
 		if (!IsValidPoly(
 			model, hit.FrameIndex,
 			isExclude, isTarget)) continue;
 
-		// Õ“Ë’n“_‚©‚çA­‚µã‚ÉˆÚ“®‚µ‚½ˆÊ’u‚ğŒvZ
-		// currentPosY‚ªƒ|ƒŠƒSƒ“‚æ‚è‰º‘¤‚É‚¢‚éê‡‚Ì‚İˆÊ’u‚ğC³‚·‚é
+		// è¡çªåœ°ç‚¹ã‹ã‚‰ã€å°‘ã—ä¸Šã«ç§»å‹•ã—ãŸä½ç½®ã‚’è¨ˆç®—
+		// currentPosYãŒãƒãƒªã‚´ãƒ³ã‚ˆã‚Šä¸‹å´ã«ã„ã‚‹å ´åˆã®ã¿ä½ç½®ã‚’ä¿®æ­£ã™ã‚‹
 		if (currentPosY < hit.HitPosition.y)
 		{
-			// Õ“Ë•¨‚æ‚èA‰º‘¤‚É‚¢‚éê‡‚Ì‚İAˆÊ’u‚ğC³‚·‚é
+			// è¡çªç‰©ã‚ˆã‚Šã€ä¸‹å´ã«ã„ã‚‹å ´åˆã®ã¿ã€ä½ç½®ã‚’ä¿®æ­£ã™ã‚‹
 			PushUpPos =
 				VAdd(hit.HitPosition, VScale(AsoUtility::DIR_U, pushDistance));
 		}
 	}
 
-	// ƒƒ‚ƒŠ‰ğ•ú
+	// ãƒ¡ãƒ¢ãƒªè§£æ”¾
 	MV1CollResultPolyDimTerminate(hits);
 
-	// ‰Ÿ‚µã‚°ˆÊ’u‚ğ•Ô‚·
+	// æŠ¼ã—ä¸Šã’ä½ç½®ã‚’è¿”ã™
 	return PushUpPos;
 }
 
@@ -444,32 +444,32 @@ VECTOR CollisionUtility::CalcCameraPushBack(
 	const VECTOR& startPos, const VECTOR& cameraPos,
 	int maxTryCnt, float pushDistance, bool isExclude, bool isTarget)
 {
-	// Õ“Ë‚µ‚½ƒ|ƒŠƒSƒ“î•ñ‚ÆÕ“Ëƒtƒ‰ƒO‚ğ‰Šú‰»
+	// è¡çªã—ãŸãƒãƒªã‚´ãƒ³æƒ…å ±ã¨è¡çªãƒ•ãƒ©ã‚°ã‚’åˆæœŸåŒ–
 	MV1_COLL_RESULT_POLY hitPoly{};
 	bool outIsLineHit = false;
 
-	// ƒvƒŒƒCƒ„[‚ÆƒJƒƒ‰‚ğŒ‹‚Ôü•ª‚ª•Ç‚ÉÕ•Á‚³‚ê‚Ä‚¢‚é‚©‚ğ”»’è
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¨ã‚«ãƒ¡ãƒ©ã‚’çµã¶ç·šåˆ†ãŒå£ã«é®è”½ã•ã‚Œã¦ã„ã‚‹ã‹ã‚’åˆ¤å®š
 	outIsLineHit = TryGetNearestHitPolyLineModel(
 		model, startPos, cameraPos, hitPoly, isExclude, isTarget);
 
 	if (outIsLineHit)
 	{
-		// ƒJƒƒ‰ˆÊ’u‚©‚çƒvƒŒƒCƒ„[‚Ö‚Ì•ûŒüƒxƒNƒgƒ‹‚ğŒvZ
+		// ã‚«ãƒ¡ãƒ©ä½ç½®ã‹ã‚‰ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã¸ã®æ–¹å‘ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 		VECTOR dirToFollow = VNorm(VSub(startPos, cameraPos));
 
-		// Õ“Ë“_‚©‚çƒvƒŒƒCƒ„[•ûŒü‚Öw’è‹——£‚¾‚¯è‘O‚ÉƒJƒƒ‰‚ğˆÚ“®
+		// è¡çªç‚¹ã‹ã‚‰ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ–¹å‘ã¸æŒ‡å®šè·é›¢ã ã‘æ‰‹å‰ã«ã‚«ãƒ¡ãƒ©ã‚’ç§»å‹•
 		VECTOR pushedPos = VAdd(
 			hitPoly.HitPosition,
 			VScale(dirToFollow, pushDistance)
 		);
 
-		// ‚³‚ç‚É‹…‘ÌƒRƒ‰ƒCƒ_[‚Ì”¼Œa•ªA•Ç‚Ì–@ü•ûŒü‚É‰Ÿ‚µ–ß‚µ‚Ä‚ß‚è‚İ‚ğ–h‚®
+		// ã•ã‚‰ã«çƒä½“ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®åŠå¾„åˆ†ã€å£ã®æ³•ç·šæ–¹å‘ã«æŠ¼ã—æˆ»ã—ã¦ã‚ã‚Šè¾¼ã¿ã‚’é˜²ã
 		return CalcPushSphereTriangle(
 			sphere, hitPoly, pushedPos, maxTryCnt, pushDistance);
 	}
 
-	// ü•ª‚ªÕ•Á‚³‚ê‚Ä‚¢‚È‚¢ê‡F
-	// ’Êí‚Ì‹…‘Ì‚Æƒ‚ƒfƒ‹‚Ì‰Ÿ‚µ–ß‚µˆ—‚Ì‚İ‚ğs‚¤
+	// ç·šåˆ†ãŒé®è”½ã•ã‚Œã¦ã„ãªã„å ´åˆï¼š
+	// é€šå¸¸ã®çƒä½“ã¨ãƒ¢ãƒ‡ãƒ«ã®æŠ¼ã—æˆ»ã—å‡¦ç†ã®ã¿ã‚’è¡Œã†
 	return CalcPushSphereModel(
 		sphere, model, cameraPos, maxTryCnt, pushDistance, isExclude, isTarget);
 }
@@ -477,34 +477,34 @@ VECTOR CollisionUtility::CalcCameraPushBack(
 VECTOR CollisionUtility::GetNearestPointOnSegment(
 	const VECTOR& startPos, const VECTOR& endPos, const VECTOR& targetPos)
 {
-	// ü•ª‚Ìn“_‚©‚çI“_‚Ö‚ÌƒxƒNƒgƒ‹‚ğŒvZ
+	// ç·šåˆ†ã®å§‹ç‚¹ã‹ã‚‰çµ‚ç‚¹ã¸ã®ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 	VECTOR segmentVec = VSub(endPos, startPos);
 	
-	// ü•ª‚Ìn“_‚©‚çƒ^[ƒQƒbƒg‚Ö‚ÌƒxƒNƒgƒ‹‚ğŒvZ
+	// ç·šåˆ†ã®å§‹ç‚¹ã‹ã‚‰ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã¸ã®ãƒ™ã‚¯ãƒˆãƒ«ã‚’è¨ˆç®—
 	VECTOR toTargetVec = VSub(targetPos, startPos);
 
-	// ü•ª‚Ì’·‚³‚Ì“ñæ‚ğŒvZ
+	// ç·šåˆ†ã®é•·ã•ã®äºŒä¹—ã‚’è¨ˆç®—
 	float lenSquare = static_cast<float>(VSquareSize(segmentVec));
 	
-	// ü•ª‚Ì’·‚³‚ª‚Ù‚Ú0‚Ìê‡
+	// ç·šåˆ†ã®é•·ã•ãŒã»ã¼0ã®å ´åˆ
 	if (lenSquare < AsoUtility::EPSILON)
 	{
-		// n“_‚ğ‚»‚Ì‚Ü‚Ü•Ô‚·
+		// å§‹ç‚¹ã‚’ãã®ã¾ã¾è¿”ã™
 		return startPos;
 	}
 	
-	// ü•ªã‚ÌÅ‹ßÚ“_‚ÌŠ„‡‚ğŒvZ
-	// ƒxƒNƒgƒ‹‚Ì“àÏ‚Æü•ª‚Ì’·‚³‚©‚çAÅ‹ßÚ“_‚ª‚Ç‚±‚É‚ ‚é‚©‚ğŒvZ
+	// ç·šåˆ†ä¸Šã®æœ€è¿‘æ¥ç‚¹ã®å‰²åˆã‚’è¨ˆç®—
+	// ãƒ™ã‚¯ãƒˆãƒ«ã®å†…ç©ã¨ç·šåˆ†ã®é•·ã•ã‹ã‚‰ã€æœ€è¿‘æ¥ç‚¹ãŒã©ã“ã«ã‚ã‚‹ã‹ã‚’è¨ˆç®—
 	float segmentRatio = VDot(toTargetVec, segmentVec) / lenSquare;
 	
-	// ü•ª‚Ì”ÍˆÍŠO‚Ìê‡‚ÍA”ÍˆÍ“à‚É§ŒÀ‚·‚é
-	// (0.0ˆÈ‰º‚È‚çn“_A1.0ˆÈã‚È‚çI“_‚Éİ’è)
+	// ç·šåˆ†ã®ç¯„å›²å¤–ã®å ´åˆã¯ã€ç¯„å›²å†…ã«åˆ¶é™ã™ã‚‹
+	// (0.0ä»¥ä¸‹ãªã‚‰å§‹ç‚¹ã€1.0ä»¥ä¸Šãªã‚‰çµ‚ç‚¹ã«è¨­å®š)
 	if (segmentRatio < 0.0f) { segmentRatio = 0.0f; }
 	if (segmentRatio > 1.0f) { segmentRatio = 1.0f; }
 
-	// ü•ªã‚ÌÅ‹ßÚ“_‚ğŒvZ‚µ‚Ä•Ô‚·
+	// ç·šåˆ†ä¸Šã®æœ€è¿‘æ¥ç‚¹ã‚’è¨ˆç®—ã—ã¦è¿”ã™
 	VECTOR nearestPos = VAdd(startPos, VScale(segmentVec, segmentRatio));
 
-	// Å‹ßÚ“_‚ğ•Ô‚·
+	// æœ€è¿‘æ¥ç‚¹ã‚’è¿”ã™
 	return nearestPos;
 }

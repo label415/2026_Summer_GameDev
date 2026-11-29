@@ -1,4 +1,4 @@
-#include "../../../Utility/AsoUtility.h"
+﻿#include "../../../Utility/AsoUtility.h"
 #include "../../../Manager/Common/ResourceManager.h"
 #include "../../Common/Collider/ColliderCapsule.h"
 #include "WeaponBlade.h"
@@ -18,7 +18,13 @@ void WeaponBlade::Update(void)
 
 void WeaponBlade::InitLoad(void)
 {
-	// モデルのロード
+	// 武器モデルの非同期読み込みを要求
+	resMng_.Load(ResourceManager::SRC::MODEL_WEAPON_BLADE);
+}
+
+void WeaponBlade::InitModel(void)
+{
+	// 読み込み済み武器モデルハンドルを設定
 	transform_.SetModel(
 		resMng_.Load(ResourceManager::SRC::MODEL_WEAPON_BLADE).handleId_);
 }
@@ -67,6 +73,7 @@ void WeaponBlade::SetCollider(void)
 	// 生存フラグを有効化し、全カプセルコライダーをオンにする
 	isAlive_ = true;
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
+	if (ownColliders_.count(capsuleType) == 0)return;
 	for (const auto& vec : ownColliders_.at(capsuleType))
 	{
 		vec->SetIsCollider(true);
@@ -78,9 +85,11 @@ void WeaponBlade::ClearCollider(void)
 	// 生存フラグを無効化し、全カプセルコライダーを初期状態へ戻す
 	isAlive_ = false;
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
+	if (ownColliders_.count(capsuleType) == 0)return;
 	for (const auto& vec : ownColliders_.at(capsuleType))
 	{
 		auto capsuleCollider = std::dynamic_pointer_cast<ColliderCapsule>(vec);
+		if (!capsuleCollider)continue;
 		// 当たり判定をオフにする
 		capsuleCollider->SetIsCollider(false);
 

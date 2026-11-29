@@ -1,61 +1,78 @@
-#pragma once
+ï»¿#pragma once
+#include <memory>
 #include "../Template/Vector2Template.h"
+#include "../Object/Common/Collider2D/ColliderBase2D.h"
 
 class UIBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	UIBase(int img, Vector2F pos, Vector2F size);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~UIBase(void) = default;
 
-	// XV
+	// æ›´æ–°
 	virtual void Update(void) = 0;
 
-	// •`‰æ
+	// æç”»
 	virtual void Draw(void) = 0;
 
-	// ‰ğ•ú
-	virtual void Release(void) {}
+	// è§£æ”¾
+	virtual void Release(void);
 
-	// —LŒøE–³Œø”»’è
-	bool IsActive(void) const { return active_; }
+	// æœ‰åŠ¹ãƒ»ç„¡åŠ¹åˆ¤å®š
+	bool GetIsActive(void) const { return active_; }
 
-	// —LŒøE–³Œøİ’è
+	// æœ‰åŠ¹ãƒ»ç„¡åŠ¹è¨­å®š
 	void SetActive(bool active) { active_ = active; }
 
-	// ‰æ‘œƒnƒ“ƒhƒ‹İ’è
+	// ç”»åƒãƒãƒ³ãƒ‰ãƒ«è¨­å®š
 	void SetImg(int img) { img_ = img; }
 
-	// ‰æ‘œƒnƒ“ƒhƒ‹æ“¾
+	// ç”»åƒãƒãƒ³ãƒ‰ãƒ«å–å¾—
 	int GetImg(void) const { return img_; }
 
-	// À•Wİ’è
+	// åº§æ¨™è¨­å®š
 	void SetPos(Vector2F pos) { pos_ = pos; }
 
-	// À•Wæ“¾
+	// åº§æ¨™å–å¾—
 	Vector2F GetPos(void) const { return pos_; }
 
-	// ‘å‚«‚³İ’è
+	// å¤§ãã•è¨­å®š
 	void SetSize(Vector2F size) { size_ = size; }
 
-	// ‘å‚«‚³æ“¾
+	// å¤§ãã•å–å¾—
 	Vector2F GetSize(void) const { return size_; }
+
+	// å½“ãŸã‚Šåˆ¤å®šã‚’è¨­å®š
+	void SetCollider(std::unique_ptr<ColliderBase2D> collider);
+
+	// å½“ãŸã‚Šåˆ¤å®šã‚’å–å¾—
+	ColliderBase2D* GetCollider(void) const { return collider_.get(); }
+
+	// æŒ‡å®šåº§æ¨™ãŒUIã®å½“ãŸã‚Šåˆ¤å®šå†…ã«å«ã¾ã‚Œã‚‹ã‹
+	bool Contains(const Vector2F& pos) const;
+
+	// å½“ãŸã‚Šåˆ¤å®šã®ãƒ‡ãƒãƒƒã‚°æç”»
+	void DrawCollider(void) const;
 
 protected:
 
-	// ‰æ‘œ‚Ìƒnƒ“ƒhƒ‹ID
+	// ç”»åƒã®ãƒãƒ³ãƒ‰ãƒ«ID
 	int img_;
 
-	// À•W
+	// åº§æ¨™
 	Vector2F pos_;
 
-	// ‘å‚«‚³
+	// å¤§ãã•
 	Vector2F size_;
 
-	// —LŒøE–³Œø
+	// æœ‰åŠ¹ãƒ»ç„¡åŠ¹
 	bool active_;
+
+	// 2Då½“ãŸã‚Šåˆ¤å®š
+	std::unique_ptr<ColliderBase2D> collider_;
 
 };

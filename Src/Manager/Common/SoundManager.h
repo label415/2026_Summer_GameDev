@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include "../../Template/Singleton.h"
 
@@ -7,7 +7,7 @@ class SoundManager : public Singleton<SoundManager>
     friend class Singleton<SoundManager>;
 public:
 
-    // ƒTƒEƒ“ƒh‚Ìí—Ş‚ğ’è‹`‚·‚éenum
+    // ã‚µã‚¦ãƒ³ãƒ‰ã®ç¨®é¡ã‚’å®šç¾©ã™ã‚‹enum
     enum class SOUND_ID
     {
         BGM_TITLE,
@@ -33,45 +33,45 @@ public:
         MAX,
     };
 
-    // ƒ†[ƒU[‚ªw’è‚·‚éÅ‘å‰¹—Ê
+    // ãƒ¦ãƒ¼ã‚¶ãƒ¼ãŒæŒ‡å®šã™ã‚‹æœ€å¤§éŸ³é‡
     static constexpr int MAX_VOLUME_VALUE = 100;
-    // DxLib“à•”‚Åˆµ‚í‚ê‚éÅ‘å‰¹—Ê
+    // DxLibå†…éƒ¨ã§æ‰±ã‚ã‚Œã‚‹æœ€å¤§éŸ³é‡
     static constexpr int DX_LIB_MAX_VOLUME = 255;
-    // ‹¤’ÊBGM‰¹—Ê
+    // å…±é€šBGMéŸ³é‡
     static constexpr int BGM_VOLUME = 40;
-    // ‹¤’ÊSE‰¹—Ê
+    // å…±é€šSEéŸ³é‡
     static constexpr int SE_VOLUME = 50;
 
-    // ‰Šú‰»
+    // åˆæœŸåŒ–
     void Init(void);
 
-	// ‰ğ•ú
+	// è§£æ”¾
     void Release(void);
 
-    // ƒTƒEƒ“ƒh“o˜^
+    // ã‚µã‚¦ãƒ³ãƒ‰ç™»éŒ²
     void Add(SOUND_ID soundId, int handle, int volume, bool isBgm = false);
 
-	// ƒTƒEƒ“ƒhÄ¶
+	// ã‚µã‚¦ãƒ³ãƒ‰å†ç”Ÿ
     void PlaySoundId(SOUND_ID soundId, bool isLoop = false);
 
-	// ƒTƒEƒ“ƒh’â~
+	// ã‚µã‚¦ãƒ³ãƒ‰åœæ­¢
     void StopSound(SOUND_ID soundId);
 
-	// ‘S‚Ä‚ÌƒTƒEƒ“ƒh’â~
+	// å…¨ã¦ã®ã‚µã‚¦ãƒ³ãƒ‰åœæ­¢
     void AllStopSound(void);
 
-	// ‘S‚Ä‚ÌBGM’â~
+	// å…¨ã¦ã®BGMåœæ­¢
     void AllStopSE(void);
 
-	// ƒTƒEƒ“ƒh‚Ì‰¹—Ê‚ğİ’è‚·‚é
+	// ã‚µã‚¦ãƒ³ãƒ‰ã®éŸ³é‡ã‚’è¨­å®šã™ã‚‹
     void SetVolume(SOUND_ID id, int volume);
 
-	// ƒTƒEƒ“ƒh‚ÌÄ¶‘¬“x‚ğİ’è‚·‚é
+	// ã‚µã‚¦ãƒ³ãƒ‰ã®å†ç”Ÿé€Ÿåº¦ã‚’è¨­å®šã™ã‚‹
     void SetSpeed(SOUND_ID id, float speed);
 
 private:
 
-    // ƒTƒEƒ“ƒhŠÇ—ƒf[ƒ^
+    // ã‚µã‚¦ãƒ³ãƒ‰ç®¡ç†ãƒ‡ãƒ¼ã‚¿
     struct SoundInfo
     {
         int handle = -1;
@@ -80,19 +80,19 @@ private:
         bool isBgm = false;
     };
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    SoundManager(void);
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    SoundManager(void) = default;
 
-    // ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-    SoundManager(const SoundManager& instance) = default;
+    // ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    SoundManager(const SoundManager& instance) = delete;
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
-    ~SoundManager(void) override = default;
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+    ~SoundManager(void)override = default;
 
-    // ƒTƒEƒ“ƒhID‚²‚Æ‚ÌŠÇ—ƒ}ƒbƒv
+    // ã‚µã‚¦ãƒ³ãƒ‰IDã”ã¨ã®ç®¡ç†ãƒãƒƒãƒ—
     std::map<SOUND_ID, SoundInfo> sounds_;
 
-    // 0-100‚Ì’l‚ğDxLib—p‚Ì0-255‚É•ÏŠ·‚·‚é“à•”ŠÖ”
+    // 0-100ã®å€¤ã‚’DxLibç”¨ã®0-255ã«å¤‰æ›ã™ã‚‹å†…éƒ¨é–¢æ•°
     int CalcVolume(int volume) const {
         return (DX_LIB_MAX_VOLUME * volume) / MAX_VOLUME_VALUE;
     }

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <cmath>
 #include <DxLib.h>
 #include <algorithm>
@@ -6,54 +6,54 @@ class Quaternion
 {
 public:
 
-	// ƒNƒH[ƒ^ƒjƒIƒ“‚Ì³‹K‰»‚Ég—p‚·‚éÅ¬’l
+	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã®æ­£è¦åŒ–ã«ä½¿ç”¨ã™ã‚‹æœ€å°å€¤
 	static constexpr float kEpsilonNormalSqrt = 1e-15F;
 
-	// ƒNƒH[ƒ^ƒjƒIƒ“¬•ªiÀ•”wA‹••”x, y, zj
+	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³æˆåˆ†ï¼ˆå®Ÿéƒ¨wã€è™šéƒ¨x, y, zï¼‰
 	double w;
 	double x;
 	double y;
 	double z;
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Quaternion(void);
 	explicit Quaternion(const VECTOR& rad);
 	Quaternion(double w, double x, double y, double z);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~Quaternion(void) {}
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~Quaternion(void) = default;
 
-	// ƒIƒCƒ‰[Šp‚©‚çƒNƒH[ƒ^ƒjƒIƒ“‚Ö•ÏŠ·
+	// ã‚ªã‚¤ãƒ©ãƒ¼è§’ã‹ã‚‰ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã¸å¤‰æ›
 	static Quaternion Euler(const VECTOR& rad) { return Euler(rad.x, rad.y, rad.z); }
 	static Quaternion Euler(double radX, double radY, double radZ);
 
-	// ƒNƒH[ƒ^ƒjƒIƒ“‚Ì‡¬
+	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã®åˆæˆ
 	static Quaternion Mult(const Quaternion& q1, const Quaternion& q2);
 	Quaternion Mult(const Quaternion& q) const { return Mult(Quaternion(w, x, y, z), q); }
 
-	// w’è²‚ğw’èŠp•ªA‰ñ“]‚³‚¹‚é
+	// æŒ‡å®šè»¸ã‚’æŒ‡å®šè§’åˆ†ã€å›è»¢ã•ã›ã‚‹
 	static Quaternion AngleAxis(double rad, VECTOR axis);
 
-	// À•W‚ğ‰ñ“]‚³‚¹‚é
+	// åº§æ¨™ã‚’å›è»¢ã•ã›ã‚‹
 	static VECTOR PosAxis(const Quaternion& q, VECTOR pos);
 	VECTOR PosAxis(VECTOR pos) const { return PosAxis(Quaternion(w, x, y, z), pos); }
 
-	// ƒNƒH[ƒ^ƒjƒIƒ“‚©‚çƒIƒCƒ‰[Šp‚Ö•ÏŠ·
+	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‹ã‚‰ã‚ªã‚¤ãƒ©ãƒ¼è§’ã¸å¤‰æ›
 	static VECTOR ToEuler(const Quaternion& q);
 	VECTOR ToEuler(void) const { return ToEuler(Quaternion(w, x, y, z)); }
 
-	// ƒNƒH[ƒ^ƒjƒIƒ“‚©‚çs—ñ‚Ö•ÏŠ·
+	// ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‹ã‚‰è¡Œåˆ—ã¸å¤‰æ›
 	static MATRIX ToMatrix(const Quaternion& q);
 	MATRIX ToMatrix(void) const { return ToMatrix(Quaternion(w, x, y, z)); }
 
-	// ƒxƒNƒgƒ‹‚©‚çƒNƒH[ƒ^ƒjƒIƒ“‚É•ÏŠ·
+	// ãƒ™ã‚¯ãƒˆãƒ«ã‹ã‚‰ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã«å¤‰æ›
 	static Quaternion LookRotation(const VECTOR& dir);
 	static Quaternion LookRotation(const VECTOR& dir, const VECTOR& up);
 
-	// s—ñ‚©‚çƒNƒH[ƒ^ƒjƒIƒ“‚É•ÏŠ·
+	// è¡Œåˆ—ã‹ã‚‰ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã«å¤‰æ›
 	static Quaternion GetRotation(const MATRIX& mat);
 
-	// Šî–{ƒxƒNƒgƒ‹‚ğæ“¾
+	// åŸºæœ¬ãƒ™ã‚¯ãƒˆãƒ«ã‚’å–å¾—
 	VECTOR GetForward(void) const;
 	VECTOR GetBack(void) const;
 	VECTOR GetRight(void) const;
@@ -61,63 +61,63 @@ public:
 	VECTOR GetUp(void) const;
 	VECTOR GetDown(void) const;
 
-	// “àÏ
+	// å†…ç©
 	static double Dot(const Quaternion& q1, const Quaternion& q2) { return (q1.w * q2.w + q1.x * q2.x + q1.y * q2.y + q1.z * q2.z); }
 	double Dot(const Quaternion& b) const { return (w * b.w + x * b.x + y * b.y + z * b.z); }
 
-	// ³‹K‰»
+	// æ­£è¦åŒ–
 	static Quaternion Normalize(const Quaternion& q);
 	Quaternion Normalized(void) const;
 	void Normalize(void);
 
-	// ‹tƒNƒH[ƒ^ƒjƒIƒ“
+	// é€†ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³
 	Quaternion Inverse(void) const;
 
-	// ‹…–Ê•âŠÔ
+	// çƒé¢è£œé–“
 	static Quaternion Slerp(const Quaternion& from, const Quaternion& to, double t);
 
-	// ‚Q‚Â‚ÌƒxƒNƒgƒ‹ŠÔ‚Ì‰ñ“]—Ê‚ğæ“¾‚·‚é
+	// ï¼’ã¤ã®ãƒ™ã‚¯ãƒˆãƒ«é–“ã®å›è»¢é‡ã‚’å–å¾—ã™ã‚‹
 	static Quaternion FromToRotation(const VECTOR& fromDir, const VECTOR& toDir);
 
-	// w’èŠp“xãŒÀ‚Å–Ú•W‰ñ“]‚Ö‹ß‚Ã‚¯‚é
+	// æŒ‡å®šè§’åº¦ä¸Šé™ã§ç›®æ¨™å›è»¢ã¸è¿‘ã¥ã‘ã‚‹
 	static Quaternion RotateTowards(const Quaternion& from, const Quaternion& to, float maxDegreesDelta);
 
-	// ‚Q‚Â‚ÌƒNƒH[ƒ^ƒjƒIƒ“ŠÔ‚ÌŠp“x‚ğæ“¾
+	// ï¼’ã¤ã®ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³é–“ã®è§’åº¦ã‚’å–å¾—
 	static double Angle(const Quaternion& q1, const Quaternion& q2);
 
-	// ƒNƒ‰ƒ“ƒv‚È‚µ‚Ì‹…–Ê•âŠÔ
+	// ã‚¯ãƒ©ãƒ³ãƒ—ãªã—ã®çƒé¢è£œé–“
 	static Quaternion SlerpUnclamped(Quaternion a, Quaternion b, float t);
 
-	// ’PˆÊƒNƒH[ƒ^ƒjƒIƒ“‚ğæ“¾
+	// å˜ä½ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã‚’å–å¾—
 	static Quaternion Identity(void) { return Quaternion(1.0f, 0.0f, 0.0f, 0.0f); }
 
-	// ’·‚³
+	// é•·ã•
 	double Length(void) const { return sqrt(x * x + y * y + z * z + w * w); }
 
-	// ’·‚³‚Ì2æ
+	// é•·ã•ã®2ä¹—
 	double LengthSquared(void) const { return x * x + y * y + z * z + w * w; }
 
-	// ‹••”ƒxƒNƒgƒ‹(x, y, z)‚ğæ“¾
+	// è™šéƒ¨ãƒ™ã‚¯ãƒˆãƒ«(x, y, z)ã‚’å–å¾—
 	VECTOR xyz(void) const { return { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) }; }
 
-	// ‘ÎÛ•ûŒü‚Ì‰ñ“]
+	// å¯¾è±¡æ–¹å‘ã®å›è»¢
 	void ToAngleAxis(float* angle, VECTOR* axis);
 
 private:
 
-	// ‹tŒü‚«”»’èŠp“x‚µ‚«‚¢’l
+	// é€†å‘ãåˆ¤å®šè§’åº¦ã—ãã„å€¤
 	static constexpr double OPPOSITE_ANGLE_DEG_THRESHOLD = 179.9196;
 
-	// Slerp‚ÉüŒ`•âŠÔ‚ÖƒtƒH[ƒ‹ƒoƒbƒN‚·‚é“àÏ‚µ‚«‚¢’l
+	// Slerpæ™‚ã«ç·šå½¢è£œé–“ã¸ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯ã™ã‚‹å†…ç©ã—ãã„å€¤
 	static constexpr float SLERP_DOT_THRESHOLD = 0.99f;
 
-	// Šî–{ƒxƒNƒgƒ‹‚ğæ“¾
+	// åŸºæœ¬ãƒ™ã‚¯ãƒˆãƒ«ã‚’å–å¾—
 	VECTOR GetDir(VECTOR dir) const { return PosAxis(dir); }
 
-	// ƒXƒJƒ‰[æZ‰‰Zq
+	// ã‚¹ã‚«ãƒ©ãƒ¼ä¹—ç®—æ¼”ç®—å­
 	Quaternion operator*(float rhs) { return Quaternion(w * rhs, x * rhs, y * rhs, z * rhs); }
 
-	// ‰ÁZ‰‰Zq
+	// åŠ ç®—æ¼”ç®—å­
 	Quaternion operator+(const Quaternion& rhs) { return Quaternion(w + rhs.w, x + rhs.x, y + rhs.y, z + rhs.z); }
 
 };

@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "ColliderBase.h"
 
@@ -8,7 +8,7 @@ class ColliderSphere : public ColliderBase
 {
 public:
 
-    // ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+    // ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
     ColliderSphere(
         TAG tag,
         const std::vector<TAG>& targetTags,
@@ -17,38 +17,38 @@ public:
         float radius,
         int partTag = 0);
 
-    // ƒfƒXƒgƒ‰ƒNƒ^
+    // ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~ColliderSphere(void)override = default;
 
-    // eTransform‚©‚ç‚Ì‘Š‘ÎˆÊ’u‚ğæ“¾
+    // è¦ªTransformã‹ã‚‰ã®ç›¸å¯¾ä½ç½®ã‚’å–å¾—
     const VECTOR& GetLocalPos(void) const { return localPos_; }
 
-    // eTransform‚©‚ç‚Ì‘Š‘ÎˆÊ’u‚ğƒZƒbƒg
+    // è¦ªTransformã‹ã‚‰ã®ç›¸å¯¾ä½ç½®ã‚’ã‚»ãƒƒãƒˆ
     void SetLocalPos(const VECTOR& localPos) { localPos_ = localPos; }
 
-    // ƒ[ƒ‹ƒhÀ•W‚ğæ“¾
+    // ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‚’å–å¾—
     VECTOR GetPos(void) const { return GetRotPos(localPos_); }
 
-    // ”¼Œa
+    // åŠå¾„
     float GetRadius(void) const { return radius_; }
 
-	// ”¼Œa‚Ìİ’è
+	// åŠå¾„ã®è¨­å®š
     void SetRadius(float radius) { radius_ = radius; }
 
 protected:
 
-    // ƒfƒoƒbƒO—p•`‰æ
-    void DrawDebug(int color) override { DrawSphere3D(GetPos(), GetRadius(), DIV_NUM, color, color, false); }
+    // ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
+    void DrawDebug(int color)override { DrawSphere3D(GetPos(), GetRadius(), DIV_NUM, color, color, false); }
 
 private:
 
-    // ƒfƒoƒbƒO•\¦‚Ì‹…‘Ìƒ|ƒŠƒSƒ“•ªŠ„”
+    // ãƒ‡ãƒãƒƒã‚°è¡¨ç¤ºã®çƒä½“ãƒãƒªã‚´ãƒ³åˆ†å‰²æ•°
     static constexpr int DIV_NUM = 6;
 
-    // eTransform‚©‚ç‚Ì‘Š‘ÎˆÊ’u
+    // è¦ªTransformã‹ã‚‰ã®ç›¸å¯¾ä½ç½®
     VECTOR localPos_;
 
-    // ”¼Œa
+    // åŠå¾„
     float radius_;
 
 };

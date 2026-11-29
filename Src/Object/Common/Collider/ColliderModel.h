@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include<vector>
 #include <string>
 #include "ColliderBase.h"
@@ -7,42 +7,42 @@ class ColliderModel : public ColliderBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ColliderModel(
 		TAG tag, const std::vector<TAG>& targetTags,
 		const Transform*, int partTag = 0);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ColliderModel(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ColliderModel(void)override = default;
 
-	// w’è‚³‚ê‚½•¶š‚ğŠÜ‚ŞƒtƒŒ[ƒ€‚ğÕ“Ë”»’è‚©‚çœŠO
+	// æŒ‡å®šã•ã‚ŒãŸæ–‡å­—ã‚’å«ã‚€ãƒ•ãƒ¬ãƒ¼ãƒ ã‚’è¡çªåˆ¤å®šã‹ã‚‰é™¤å¤–
 	void AddExcludeFrameId(const std::wstring& name);
 
-	// Õ“Ë”»’è‚©‚çœŠO‚·‚éƒtƒŒ[ƒ€‚ğƒNƒŠƒA‚·‚é
+	// è¡çªåˆ¤å®šã‹ã‚‰é™¤å¤–ã™ã‚‹ãƒ•ãƒ¬ãƒ¼ãƒ ã‚’ã‚¯ãƒªã‚¢ã™ã‚‹
 	void ClearExcludeFrame(void);
 
-	// œŠOƒtƒŒ[ƒ€”»’è
+	// é™¤å¤–ãƒ•ãƒ¬ãƒ¼ãƒ åˆ¤å®š
 	bool IsExcludeFrame(int frameIdx) const;
 
-	// w’è‚³‚ê‚½•¶š‚ğŠÜ‚ŞƒtƒŒ[ƒ€‚ğÕ“Ë”»’è‘ÎÛ‚Æ‚·‚é
+	// æŒ‡å®šã•ã‚ŒãŸæ–‡å­—ã‚’å«ã‚€ãƒ•ãƒ¬ãƒ¼ãƒ ã‚’è¡çªåˆ¤å®šå¯¾è±¡ã¨ã™ã‚‹
 	void AddTargetFrameId(const std::wstring& name);
 
-	// Õ“Ë”»’è‚Ì‘ÎÛ‚·‚éƒtƒŒ[ƒ€‚ğƒNƒŠƒA‚·‚é
+	// è¡çªåˆ¤å®šã®å¯¾è±¡ã™ã‚‹ãƒ•ãƒ¬ãƒ¼ãƒ ã‚’ã‚¯ãƒªã‚¢ã™ã‚‹
 	void ClearTargetFrame(void);
 
-	// ‘ÎÛƒtƒŒ[ƒ€”»’è
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ åˆ¤å®š
 	bool IsTargetFrame(int frameIdx) const;
 
 protected:
 
-	// Õ“Ë”»’è‚©‚çœŠO‚·‚éƒtƒŒ[ƒ€”Ô†
+	// è¡çªåˆ¤å®šã‹ã‚‰é™¤å¤–ã™ã‚‹ãƒ•ãƒ¬ãƒ¼ãƒ ç•ªå·
 	std::vector<int> excludeFrameIds_;
 
-	// Õ“Ë”»’è‚Ì‘ÎÛ‚Æ‚·‚éƒtƒŒ[ƒ€”Ô†
+	// è¡çªåˆ¤å®šã®å¯¾è±¡ã¨ã™ã‚‹ãƒ•ãƒ¬ãƒ¼ãƒ ç•ªå·
 	std::vector<int> targetFrameIds_;
 
-	// ƒfƒoƒbƒO—p•`‰æ
-	void DrawDebug(int color) override {};
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
+	void DrawDebug(int color)override {};
 
 };
 

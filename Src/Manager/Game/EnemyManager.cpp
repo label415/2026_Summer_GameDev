@@ -1,4 +1,4 @@
-#include <string>
+ï»¿#include <string>
 #include <fstream>
 #include "../../Application.h"
 #include "../../Utility/AsoUtility.h"
@@ -8,14 +8,14 @@
 
 void EnemyManager::Load(void)
 {
-	// CSVƒtƒ@ƒCƒ‹‚©‚çƒGƒlƒ~[’è‹`‚ğ“Ç‚İ‚İ¶¬
+	// CSVãƒ•ã‚¡ã‚¤ãƒ«ã‹ã‚‰ã‚¨ãƒãƒŸãƒ¼å®šç¾©ã‚’èª­ã¿è¾¼ã¿ç”Ÿæˆ
 	LoadCsvData();
 }
 
-void EnemyManager::Init(void)
+void EnemyManager::LoadEnd(void)
 {
-	// ƒGƒlƒ~[‚Ì‰Šú‰»
-	for (auto& enemy : enemys_)
+	// ã‚¨ãƒãƒŸãƒ¼ã®åˆæœŸåŒ–
+	for (auto& enemy : enemies_)
 	{
 		enemy->LoadEnd();
 	}
@@ -23,8 +23,8 @@ void EnemyManager::Init(void)
 
 void EnemyManager::Update(void)
 {
-	// ƒGƒlƒ~[‚ÌXV
-	for (auto& enemy : enemys_)
+	// ã‚¨ãƒãƒŸãƒ¼ã®æ›´æ–°
+	for (auto& enemy : enemies_)
 	{
 		enemy->Update();
 	}
@@ -32,8 +32,8 @@ void EnemyManager::Update(void)
 
 void EnemyManager::Draw(void)
 {
-	// ƒGƒlƒ~[‚Ì•`‰æ
-	for (auto& enemy : enemys_)
+	// ã‚¨ãƒãƒŸãƒ¼ã®æç”»
+	for (auto& enemy : enemies_)
 	{
 		enemy->Draw();
 	}
@@ -41,25 +41,29 @@ void EnemyManager::Draw(void)
 
 void EnemyManager::Release(void)
 {
-	// ƒGƒlƒ~[‚Ì‰ğ•ú
-	for (auto& enemy : enemys_)
+	// ã‚¨ãƒãƒŸãƒ¼ã®è§£æ”¾
+	for (auto& enemy : enemies_)
 	{
-		enemy->Release();
+		if (enemy)
+		{
+			enemy->Release();
+		}
 	}
+	enemies_.clear();
 }
 
 void EnemyManager::LoadCsvData(void)
 {
-	// ƒtƒ@ƒCƒ‹‚Ì“Ç
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã®èª­è¾¼
 	std::ifstream ifs = std::ifstream(Application::PATH_CSV + L"EnemyData.csv");
 	if (!ifs)
 	{
-		// ƒGƒ‰[‚ª”­¶
+		// ã‚¨ãƒ©ãƒ¼ãŒç™ºç”Ÿ
 		return;
 	}
-	// ƒtƒ@ƒCƒ‹‚ğ‚Ps‚¸‚Â“Ç‚İ‚Ş
-	std::string line;// 1s‚Ì•¶šî•ñ
-	std::vector<std::string> strSplit; // 1s‚ğ1•¶š‚Ì“®“I”z—ñ‚É•ªŠ„
+	// ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ï¼‘è¡Œãšã¤èª­ã¿è¾¼ã‚€
+	std::string line;// 1è¡Œã®æ–‡å­—æƒ…å ±
+	std::vector<std::string> strSplit; // 1è¡Œã‚’1æ–‡å­—ã®å‹•çš„é…åˆ—ã«åˆ†å‰²
 	bool isHeader = true;
 	while (getline(ifs, line))
 	{
@@ -68,29 +72,29 @@ void EnemyManager::LoadCsvData(void)
 			isHeader = false;
 			continue;
 		}
-		// ‚Ps‚ğƒJƒ“ƒ}‹æØ‚è‚Å•ªŠ„
+		// ï¼‘è¡Œã‚’ã‚«ãƒ³ãƒåŒºåˆ‡ã‚Šã§åˆ†å‰²
 		strSplit = AsoUtility::Split(line, ',');
 		EnemyBase* enemy = nullptr;
-		// \‘¢‘Ì‚É‡‚í‚¹‚Ä“Çƒf[ƒ^‚ğŠi”[
+		// æ§‹é€ ä½“ã«åˆã‚ã›ã¦èª­è¾¼ãƒ‡ãƒ¼ã‚¿ã‚’æ ¼ç´
 		EnemyBase::EnemyData data = EnemyBase::EnemyData();
 		int idx1 = 0;
 		// ID
 		data.id = stoi(strSplit[idx1++]);
-		// í•Ê
+		// ç¨®åˆ¥
 		data.type = static_cast<EnemyBase::TYPE>(stoi(strSplit[idx1++]));
 		// HP
 		data.hp = stoi(strSplit[idx1++]);
-		// ‰ŠúÀ•W
+		// åˆæœŸåº§æ¨™
 		data.defaultPos =
 		{
 		stof(strSplit[idx1++]),
 		stof(strSplit[idx1++]),
 		stof(strSplit[idx1++])
 		};
-		//ˆÚ“®‰Â”\”ÍˆÍ
+		// ç§»å‹•å¯èƒ½ç¯„å›²
 		data.moveRadius = stof(strSplit[idx1++]);
 
-		// ƒGƒlƒ~[¶¬
+		// ã‚¨ãƒãƒŸãƒ¼ç”Ÿæˆ
 		Create(data);
 	}
 	ifs.close();
@@ -99,7 +103,7 @@ void EnemyManager::LoadCsvData(void)
 
 void EnemyManager::Create(const EnemyBase::EnemyData& data)
 {
-	// ƒGƒlƒ~[¶¬
+	// ã‚¨ãƒãƒŸãƒ¼ç”Ÿæˆ
 	std::shared_ptr<EnemyBase> enemy = nullptr;
 
 	switch (data.type)
@@ -111,9 +115,9 @@ void EnemyManager::Create(const EnemyBase::EnemyData& data)
 		break;
 	}
 
-	if(enemy != nullptr)
+	if (enemy != nullptr)
 	{
 		enemy->Load();
-		enemys_.push_back(enemy);
+		enemies_.push_back(enemy);
 	}
 }

@@ -1,43 +1,43 @@
-#pragma once
+ï»¿#pragma once
 #include "UIBase.h"
 
 class ImgUI : public UIBase
 {
 public:
 
-	// •s“§–¾iƒuƒŒƒ“ƒh‚È‚µj‚ÌÅ‘å“§‰ß“x
+	// ä¸é€æ˜ï¼ˆã®æœ€å¤§é€éåº¦
 	static constexpr int MAX_ALPHA = 255;
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ImgUI(int img, Vector2F pos, Vector2F size, float angle = 0.0f, int alpha = MAX_ALPHA);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ImgUI(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ImgUI(void)override = default;
 
-	// XV
-	void Update(void) override {}
+	// æ›´æ–°
+	void Update(void)override {}
 
-	// •`‰æ
-	void Draw(void) override;
+	// æç”»
+	void Draw(void)override;
 
-	// ‰ñ“]Špİ’è
+	// å›è»¢è§’è¨­å®š
 	void SetAngle(float angle) { angle_ = angle; }
 
-	// ‰ñ“]Špæ“¾
+	// å›è»¢è§’å–å¾—
 	float GetAngle(void) const { return angle_; }
 
-	// “§‰ß“xİ’èi0`255j
+	// é€éåº¦è¨­å®šï¼ˆ0ï½255ï¼‰
 	void SetAlpha(int alpha);
 
-	// “§‰ß“xæ“¾
+	// é€éåº¦å–å¾—
 	int GetAlpha(void) const { return alpha_; }
 
 protected:
 
-	// •`‰æ‰ñ“]Šp
+	// æç”»å›è»¢è§’
 	float angle_;
 
-	// •`‰æ“§‰ß“xi0`255j
+	// æç”»é€éåº¦
 	int alpha_;
 
 };

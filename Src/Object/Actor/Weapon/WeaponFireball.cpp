@@ -1,4 +1,4 @@
-#include "../../../Utility/AsoUtility.h"
+﻿#include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
 #include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SoundManager.h"
@@ -26,7 +26,7 @@ WeaponFireball::WeaponFireball(
 void WeaponFireball::Update(void)
 {
 	// 生存フラグが立っていなければ処理しない
-	if (!isAlive_) return;
+	if (!isAlive_)return;
 
 	// 前フレームの座標を保存
 	prePos_ = transform_.pos;
@@ -35,7 +35,7 @@ void WeaponFireball::Update(void)
 	Move();
 
 	// エフェクトタイプがNONEならエフェクト処理を行わない
-	if (effectType_ == EFFECT_TYPE::NONE) return;
+	if (effectType_ == EFFECT_TYPE::NONE)return;
 
 	// エフェクト更新
 	EffectManager::GetInstance().SetPos(effHandle_, transform_.pos);
@@ -96,20 +96,24 @@ void WeaponFireball::Move(void)
 
 	// 球体コライダーの衝突判定を確認
 	int colliderType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
-	for (const auto& col : ownColliders_.at(colliderType))
+	if (ownColliders_.count(colliderType) > 0)
 	{
-		// 自身のカプセルコライダーを取得
-		auto* sphere = static_cast<ColliderSphere*>(col.get());
-		for (const auto& hit : sphere->GetHitColliders())
+		for (const auto& col : ownColliders_.at(colliderType))
 		{
-			// 衝突したコライダーを取得
-			auto hitCol = hit.lock();
-			if (hitCol && hitCol->GetIsCollider()
-				&& hitCol->GetTag() == ColliderBase::TAG::STAGE)
+			// 自身の球体コライダーを取得
+			auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
+			if (!sphere)continue;
+			for (const auto& hit : sphere->GetHitColliders())
 			{
-				// 衝突フラグを立てる
-				isHitStage = true;
-				break;
+				// 衝突したコライダーを取得
+				auto hitCol = hit.lock();
+				if (hitCol && hitCol->GetIsCollider()
+					&& hitCol->GetTag() == ColliderBase::TAG::STAGE)
+				{
+					// 衝突フラグを立てる
+					isHitStage = true;
+					break;
+				}
 			}
 		}
 	}
@@ -132,11 +136,15 @@ void WeaponFireball::Move(void)
 		if (radius_ <= MAX_RADIUS)
 		{
 			radius_ += RADIUS_INCREASE;
-			for (const auto& col : ownColliders_.at(colliderType))
+			if (ownColliders_.count(colliderType) > 0)
 			{
-				// 球体コライダーの半径を更新
-				auto* sphere = static_cast<ColliderSphere*>(col.get());
-				sphere->SetRadius(radius_);
+				for (const auto& col : ownColliders_.at(colliderType))
+				{
+					// 球体コライダーの半径を更新
+					auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
+					if (!sphere)continue;
+					sphere->SetRadius(radius_);
+				}
 			}
 		}
 		else
@@ -183,9 +191,11 @@ void WeaponFireball::SetCollider(void)
 {
 	// 球体コライダーの当たり判定を有効化
 	int colliderType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
+	if (ownColliders_.count(colliderType) == 0)return;
 	for (const auto& col : ownColliders_.at(colliderType))
 	{
-		auto* sphere = static_cast<ColliderSphere*>(col.get());
+		auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
+		if (!sphere)continue;
 		sphere->SetIsCollider(true);
 	}
 }
@@ -194,12 +204,16 @@ void WeaponFireball::ClearCollider(void)
 {
 	// 球体コライダーの当たり判定を無効化
 	int colliderType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
-	for (const auto& col : ownColliders_.at(colliderType))
+	if (ownColliders_.count(colliderType) > 0)
 	{
-		auto* sphere = static_cast<ColliderSphere*>(col.get());
-		// 当たり判定をオフにする
-		sphere->SetIsCollider(false);
-		sphere->SetRadius(MIN_RADIUS);
+		for (const auto& col : ownColliders_.at(colliderType))
+		{
+			auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
+			if (!sphere)continue;
+			// 当たり判定をオフにする
+			sphere->SetIsCollider(false);
+			sphere->SetRadius(MIN_RADIUS);
+		}
 	}
 
 	// 大きさと位置を初期状態へリセット

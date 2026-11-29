@@ -1,4 +1,4 @@
-#include "../../../Utility/AsoUtility.h"
+﻿#include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
 #include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SceneManager.h"
@@ -25,7 +25,7 @@ WeaponBreath::WeaponBreath(
 void WeaponBreath::Update(void)
 {
 	// 生存していない時は処理しない
-	if (!isAlive_) return;
+	if (!isAlive_)return;
 
 	// 移動処理
 	Move();
@@ -80,6 +80,7 @@ void WeaponBreath::SetCollider(void)
 {
 	// カプセルコライダーを有効化
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
+	if (ownColliders_.count(capsuleType) == 0)return;
 	for (const auto& col : ownColliders_.at(capsuleType))
 	{
 		col->SetIsCollider(true);
@@ -90,13 +91,17 @@ void WeaponBreath::ClearCollider(void)
 {
 	// カプセルコライダーを無効化して初期座標に戻す
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	for (const auto& col : ownColliders_.at(capsuleType))
+	if (ownColliders_.count(capsuleType) > 0)
 	{
-		auto* capsule = static_cast<ColliderCapsule*>(col.get());
-		capsule->SetIsCollider(false);
-		capsule->SetLocalPosTop(COL_CAPSULE_TOP_LOCAL_POS);
-		capsule->SetLocalPosDown(COL_CAPSULE_DOWN_LOCAL_POS);
-		capsule->SetRadius(COL_CAPSULE_RADIUS);
+		for (const auto& col : ownColliders_.at(capsuleType))
+		{
+			auto* capsule = dynamic_cast<ColliderCapsule*>(col.get());
+			if (!capsule)continue;
+			capsule->SetIsCollider(false);
+			capsule->SetLocalPosTop(COL_CAPSULE_TOP_LOCAL_POS);
+			capsule->SetLocalPosDown(COL_CAPSULE_DOWN_LOCAL_POS);
+			capsule->SetRadius(COL_CAPSULE_RADIUS);
+		}
 	}
 
 	// 初期座標とすべてのフラグをリセット
@@ -147,7 +152,7 @@ void WeaponBreath::Move(void)
 	transform_.pos = MV1GetFramePosition(followTransform_.modelId, followFrameId_);
 
 	// フラグがどちらも立っていない場合は移動処理を行わない
-	if (!isAttack_ && !isEnd_) return;
+	if (!isAttack_ && !isEnd_)return;
 
 	// 攻撃中は先端を伸ばし、終了フェーズでは根元側を縮めて追いつかせる
 	if (isAttack_ && !isEnd_)
@@ -170,9 +175,11 @@ void WeaponBreath::Move(void)
 
 	// 更新後の先端・根元座標をカプセルコライダーへ反映
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
+	if (ownColliders_.count(capsuleType) == 0)return;
 	for (const auto& vec : ownColliders_.at(capsuleType))
 	{
-		auto* capsuleCollider = static_cast<ColliderCapsule*>(vec.get());
+		auto* capsuleCollider = dynamic_cast<ColliderCapsule*>(vec.get());
+		if (!capsuleCollider)continue;
 		capsuleCollider->SetLocalPosTop(topPos_);
 		capsuleCollider->SetLocalPosDown(downPos_);
 	}

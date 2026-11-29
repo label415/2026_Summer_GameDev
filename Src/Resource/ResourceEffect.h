@@ -1,20 +1,20 @@
-#pragma once
+ï»¿#pragma once
 #include "ResourceBase.h"
 
 class ResourceEffect : public ResourceBase
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ResourceEffect(const std::wstring& path);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ResourceEffect(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ResourceEffect(void)override = default;
 
-	// “Ç‚İ‚İ
-	void Load(void) override;
+	// èª­ã¿è¾¼ã¿
+	void Load(void)override;
 
-	// ‰ğ•ú
-	void Release(void) override;
+	// è§£æ”¾
+	void Release(void)override;
 
 };

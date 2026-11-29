@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include <memory>
 #include <vector>
@@ -12,7 +12,7 @@ class Camera : public ActorBase
 {
 public:
 	
-	// ƒJƒƒ‰ƒ‚[ƒh
+	// ã‚«ãƒ¡ãƒ©ãƒ¢ãƒ¼ãƒ‰
 	enum class MODE
 	{
 		NONE,
@@ -22,128 +22,120 @@ public:
 		TARGET_LOCK,
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Camera(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~Camera(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~Camera(void)override = default;
 
-	// XV
-	void Update(void) override {}
+	// æ›´æ–°
+	void Update(void)override {}
 
-	// •`‰æ‘O‚ÌƒJƒƒ‰İ’è
+	// æç”»å‰ã®ã‚«ãƒ¡ãƒ©è¨­å®š
 	void SetBeforeDraw(void);
 
-	// ƒfƒoƒbƒO—p•`‰æ
-	void DrawDebug(void);
-
-	// ‰ğ•ú
+	// è§£æ”¾
 	void Release(void)override;
 
-	// À•W‚Ìæ“¾
+	// åº§æ¨™ã®å–å¾—
 	const VECTOR& GetPos(void) const { return transform_.pos; }
 
-	// Šp“x‚Ìæ“¾
+	// è§’åº¦ã®å–å¾—
 	const VECTOR& GetAngles(void) const { return angles_; }
 	const Quaternion& GetQuaRot(void) const { return transform_.quaRot; }
 
-	// X‰ñ“]‚ğ”²‚¢‚½Y²‚Ì‚İ‚ÌƒJƒƒ‰Šp“x
+	// Xå›è»¢ã‚’æŠœã„ãŸYè»¸ã®ã¿ã®ã‚«ãƒ¡ãƒ©è§’åº¦
 	const Quaternion& GetQuaRotY(void) const { return rotY_; }
 
-	// ’‹“_‚Ìæ“¾
+	// æ³¨è¦–ç‚¹ã®å–å¾—
 	const VECTOR& GetTargetPos(void) const { return fixationPos_; }
 
-	// ƒJƒƒ‰‚Ì‘O•û•ûŒü
+	// ã‚«ãƒ¡ãƒ©ã®å‰æ–¹æ–¹å‘
 	VECTOR GetForward(void) const { return VNorm(VSub(fixationPos_, transform_.pos)); }
 
-	// ƒJƒƒ‰ƒ‚[ƒh‚Ì•ÏX
+	// ã‚«ãƒ¡ãƒ©ãƒ¢ãƒ¼ãƒ‰ã®å¤‰æ›´
 	void ChangeMode(MODE mode);
 
-	//ƒJƒƒ‰ƒ‚[ƒh‚Ìæ“¾
+	// ã‚«ãƒ¡ãƒ©ãƒ¢ãƒ¼ãƒ‰ã®å–å¾—
 	const MODE& GetCameraMode(void) const { return mode_; }
 
-	// ’Ç]‘ÎÛ‚Ìİ’è
+	// è¿½å¾“å¯¾è±¡ã®è¨­å®š
 	void SetFollow(const std::weak_ptr<const ActorBase>& follow) { followActor_ = follow; }
 
-	// ƒƒbƒNƒIƒ“Œó•â‚ÌƒRƒ‰ƒCƒ_[‚ğŠi”[‚·‚é
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³å€™è£œã®ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã‚’æ ¼ç´ã™ã‚‹
 	void AddTargetCollider(const std::weak_ptr<ColliderCapsule>& target);
 
-	// ƒƒbƒNƒIƒ“Œó•âƒŠƒXƒg‚ğƒNƒŠƒA‚·‚é
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³å€™è£œãƒªã‚¹ãƒˆã‚’ã‚¯ãƒªã‚¢ã™ã‚‹
 	void ClearTargetColliders(void);
 
-	// Œ»İƒƒbƒNƒIƒ“‚µ‚Ä‚¢‚é‘ÎÛ‚ÌÀ•Wƒ|ƒCƒ“ƒ^‚ğæ“¾i”ñƒƒbƒNƒIƒ“‚Í nullptrj
+	// ç¾åœ¨ãƒ­ãƒƒã‚¯ã‚ªãƒ³ã—ã¦ã„ã‚‹å¯¾è±¡ã®åº§æ¨™ãƒã‚¤ãƒ³ã‚¿ã‚’å–å¾—ï¼ˆéãƒ­ãƒƒã‚¯ã‚ªãƒ³æ™‚ã¯ nullptrï¼‰
 	const VECTOR* GetLockOnTargetPos(void) const;
 
-	// ƒƒbƒNƒIƒ“‘ÎÛ‚Ì‘I•ÊEØ‚è‘Ö‚¦XV
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³å¯¾è±¡ã®é¸åˆ¥ãƒ»åˆ‡ã‚Šæ›¿ãˆæ›´æ–°
 	void UpdateLockOn(void);
 
 protected:
 
-	// ƒŠƒ\[ƒXƒ[ƒh
-	void InitLoad(void) override;
+	// ãƒªã‚½ãƒ¼ã‚¹ãƒ­ãƒ¼ãƒ‰
+	void InitLoad(void)override {}
 
-	// ‘å‚«‚³A‰ñ“]AÀ•W‚Ì‰Šú‰»
-	void InitTransform(void) override {}
+	// å¤§ãã•ã€å›è»¢ã€åº§æ¨™ã®åˆæœŸåŒ–
+	void InitTransform(void)override {}
 
-	// Õ“Ë”»’è‚Ì‰Šú‰»
-	void InitCollider(void) override;
+	// è¡çªåˆ¤å®šã®åˆæœŸåŒ–
+	void InitCollider(void)override;
 
-	// ƒAƒjƒ[ƒVƒ‡ƒ“‚Ì‰Šú‰»
-	void InitAnimation(void) override {}
+	// ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³ã®åˆæœŸåŒ–
+	void InitAnimation(void)override {}
 
-	// ‰Šú‰»Œã‚ÌŒÂ•Êˆ—
-	void InitPost(void) override;
+	// åˆæœŸåŒ–å¾Œã®å€‹åˆ¥å‡¦ç†
+	void InitPost(void)override;
 
-	// “–‚½‚è”»’èÕ“Ë‚ÌXVˆ—
-	void UpdateHitCollider(void) override;
+	// å½“ãŸã‚Šåˆ¤å®šè¡çªæ™‚ã®æ›´æ–°å‡¦ç†
+	void UpdateHitCollider(void)override;
 
 private:
 
-	// ƒJƒƒ‰‚Ì‰ŠúÀ•W
+	// ã‚«ãƒ¡ãƒ©ã®åˆæœŸåº§æ¨™
 	static constexpr VECTOR DEFAULT_POS = { 0.0f, 200.0f, -500.0f };
 
-	// ƒJƒƒ‰‚Ì‰ŠúŠp“x
+	// ã‚«ãƒ¡ãƒ©ã®åˆæœŸè§’åº¦
 	static constexpr VECTOR DEFAULT_ANGLES = { 0.0f, 0.0f, 0.0f };
 
-	// ƒƒbƒNƒIƒ“Å‘å‹——£E‹–ìŠp
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³æœ€å¤§è·é›¢ãƒ»è¦–é‡è§’
 	static constexpr float MAX_LOCKON_DIFF = 2000.0f;
 	static constexpr float LOCKON_VIEW_ANGLE = 80.0f;
 
-	// ƒƒbƒNƒIƒ“UI‚Ì’†SˆÊ’uiUVŠî€j
-	static constexpr Vector2F LOCKON_UI_CENTER = { 0.5f, 0.5f };
-	//ƒƒbƒNƒIƒ“UI‚Ì‘å‚«‚³
-	static constexpr float LOCKON_UI_SIZE = 50.0f;
+	// ã‚«ãƒ¡ãƒ©ã®å›è»¢é‡ï¼ˆã‚­ãƒ¼ãƒœãƒ¼ãƒ‰ãƒ»ãƒ‘ãƒƒãƒ‰ï¼‰
+	static constexpr float ROT_POW_DEG = 2.0f;
+	static constexpr float ROT_POW_RAD = ROT_POW_DEG * AsoUtility::DEG2RAD;
 
-	// ƒJƒƒ‰‚Ì‰ñ“]—ÊiƒL[ƒ{[ƒhEƒpƒbƒhj
-	const float ROT_POW_DEG = 2.0f;
-	const float ROT_POW_RAD = ROT_POW_DEG * DX_PI_F / 180.0f;
+	// ã‚«ãƒ¡ãƒ©ã®å›è»¢é‡ï¼ˆãƒã‚¦ã‚¹ï¼‰
+	static constexpr float MROT_POW_DEG = 0.1f;
+	static constexpr float MROT_POW_RAD = MROT_POW_DEG * AsoUtility::DEG2RAD;
 
-	// ƒJƒƒ‰‚Ì‰ñ“]—Êiƒ}ƒEƒXj
-	const float MROT_POW_DEG = 0.1f;
-	const float MROT_POW_RAD = MROT_POW_DEG * DX_PI_F / 180.0f;
-
-	// ƒJƒƒ‰‚ÌˆÚ“®ƒXƒs[ƒh
+	// ã‚«ãƒ¡ãƒ©ã®ç§»å‹•ã‚¹ãƒ”ãƒ¼ãƒ‰
 	static constexpr float SPEED = 20.0f;
 
-	// ƒJƒƒ‰‚ÌƒNƒŠƒbƒv”ÍˆÍ
+	// ã‚«ãƒ¡ãƒ©ã®ã‚¯ãƒªãƒƒãƒ—ç¯„å›²
 	static constexpr float VIEW_NEAR = 10.0f;
 	static constexpr float VIEW_FAR = 20000.0f;
 
-	// ’Ç]ˆÊ’u‚©‚çƒJƒƒ‰ˆÊ’u‚Ü‚Å‚Ì‘Š‘ÎÀ•W
+	// è¿½å¾“ä½ç½®ã‹ã‚‰ã‚«ãƒ¡ãƒ©ä½ç½®ã¾ã§ã®ç›¸å¯¾åº§æ¨™
 	static constexpr VECTOR FOLLOW_CAMERA_LOCAL_POS = { 0.0f, 200.0f, -350.0f };
-	// ’Ç]ˆÊ’u‚©‚ç’‹“_‚Ü‚Å‚Ì‘Š‘ÎÀ•W
+	// è¿½å¾“ä½ç½®ã‹ã‚‰æ³¨è¦–ç‚¹ã¾ã§ã®ç›¸å¯¾åº§æ¨™
 	static constexpr VECTOR FOLLOW_TARGET_LOCAL_POS = { 0.0f, 0.0f, 500.0f };
 
-	// ’Ç]ˆÊ’u‚©‚çƒJƒƒ‰ˆÊ’u‚Ü‚Å‚Ì‘Š‘ÎÀ•W
+	// è¿½å¾“ä½ç½®ã‹ã‚‰ã‚«ãƒ¡ãƒ©ä½ç½®ã¾ã§ã®ç›¸å¯¾åº§æ¨™
 	static constexpr VECTOR LOCKON_CAMERA_LOCAL_POS = { 0.0f, 200.0f, -350.0f };
-	// ’Ç]ˆÊ’u‚©‚ç’‹“_‚Ü‚Å‚Ì‘Š‘ÎÀ•W
+	// è¿½å¾“ä½ç½®ã‹ã‚‰æ³¨è¦–ç‚¹ã¾ã§ã®ç›¸å¯¾åº§æ¨™
 	static constexpr VECTOR LOCKON_TARGET_LOCAL_POS = { 0.0f, 100.0f, 0.0f };
 
-	// ƒJƒƒ‰‚ÌX‰ñ“]ãŒÀ“xŠp
-	static constexpr float LIMIT_X_UP_RAD = 60.0f * (DX_PI_F / 180.0f);
-	static constexpr float LIMIT_X_DW_RAD = 40.0f * (DX_PI_F / 180.0f);
+	// ã‚«ãƒ¡ãƒ©ã®Xå›è»¢ä¸Šé™åº¦è§’
+	static constexpr float LIMIT_X_UP_RAD = 60.0f * AsoUtility::DEG2RAD;
+	static constexpr float LIMIT_X_DW_RAD = 40.0f * AsoUtility::DEG2RAD;
 
-	// ƒƒbƒNƒIƒ“Ø‚è‘Ö‚¦•ûŒü
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³åˆ‡ã‚Šæ›¿ãˆæ–¹å‘
 	enum class SWITCH_DIR {
 		NONE,
 		UP,
@@ -152,75 +144,72 @@ private:
 		RIGHT
 	};
 
-	// ’Ç”ö‚ÌƒJƒƒ‰•âŠÔ—¦
+	// è¿½å°¾æ™‚ã®ã‚«ãƒ¡ãƒ©è£œé–“ç‡
 	static constexpr float CAMERA_FOLLOW_RATE = 0.5f;
 
-	// ƒƒbƒNƒIƒ“‚ÌƒJƒƒ‰•âŠÔ—¦
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³æ™‚ã®ã‚«ãƒ¡ãƒ©è£œé–“ç‡
 	static constexpr float CAMERA_LOCKON_RATE = 0.1f;
 
-	// Õ“Ë‚Ì‰Ÿ‚µ–ß‚µs‰ñ”
+	// è¡çªæ™‚ã®æŠ¼ã—æˆ»ã—è©¦è¡Œå›æ•°
 	static constexpr int CNT_TRY_COLLISION_CAMERA = 10;
-	// Õ“Ë‚Ì‰Ÿ‚µ–ß‚µ—Ê
+	// è¡çªæ™‚ã®æŠ¼ã—æˆ»ã—é‡
 	static constexpr float COLLISION_BACK_DIS = 1.0f;
-	// Õ“Ë”»’è—p‹…‘Ì”¼Œa
+	// è¡çªåˆ¤å®šç”¨çƒä½“åŠå¾„
 	static constexpr float COL_SPHERE_RADIUS = 50.0f;
 
-	// ƒƒbƒNƒIƒ“Œó•â‚ÌƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[ƒŠƒXƒg
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³å€™è£œã®ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒªã‚¹ãƒˆ
 	std::vector<std::weak_ptr<ColliderCapsule>> targetColliders_;
 
-	// Œ»İƒƒbƒNƒIƒ“‚µ‚Ä‚¢‚é‘ÎÛ‚ÌƒJƒvƒZƒ‹ƒRƒ‰ƒCƒ_[
+	// ç¾åœ¨ãƒ­ãƒƒã‚¯ã‚ªãƒ³ã—ã¦ã„ã‚‹å¯¾è±¡ã®ã‚«ãƒ—ã‚»ãƒ«ã‚³ãƒ©ã‚¤ãƒ€ãƒ¼
 	std::weak_ptr<ColliderCapsule> targetCollider_;
 
-	// ƒJƒƒ‰‚ª’Ç]‘ÎÛ‚Æ‚·‚éƒAƒNƒ^[
+	// ã‚«ãƒ¡ãƒ©ãŒè¿½å¾“å¯¾è±¡ã¨ã™ã‚‹ã‚¢ã‚¯ã‚¿ãƒ¼
 	std::weak_ptr<const ActorBase> followActor_;
 
-	// ƒJƒƒ‰ƒ‚[ƒh
+	// ã‚«ãƒ¡ãƒ©ãƒ¢ãƒ¼ãƒ‰
 	MODE mode_;
 
-	// ƒJƒƒ‰Šp“x(rad)
+	// ã‚«ãƒ¡ãƒ©è§’åº¦(rad)
 	VECTOR angles_;
 
-	// ƒJƒƒ‰Šp“x(Y²‚Ì‚İ)
+	// ã‚«ãƒ¡ãƒ©è§’åº¦(Yè»¸ã®ã¿)
 	Quaternion rotY_;
 
-	// ’‹“_
+	// æ³¨è¦–ç‚¹
 	VECTOR fixationPos_;
 
-	// ƒƒbƒNƒIƒ“UIƒnƒ“ƒhƒ‹
-	int lockOnImg_;
-
-	// ‰EƒXƒeƒBƒbƒN‚Ì‘O‰ñ“ü—Í•Û—p
+	// å³ã‚¹ãƒ†ã‚£ãƒƒã‚¯ã®å‰å›å…¥åŠ›ä¿æŒç”¨
 	Vector2F prevStick_;
 
-	// ƒJƒƒ‰‚ğ‰ŠúˆÊ’u‚É–ß‚·
+	// ã‚«ãƒ¡ãƒ©ã‚’åˆæœŸä½ç½®ã«æˆ»ã™
 	void SetDefault(void);
 
-	// ’Ç]‘ÎÛ‚Æ‚ÌˆÊ’u“¯Šú‚ğæ‚é
+	// è¿½å¾“å¯¾è±¡ã¨ã®ä½ç½®åŒæœŸã‚’å–ã‚‹
 	void SyncFollow(void);
 
-	// ƒ^[ƒQƒbƒg‚Æ‚ÌˆÊ’u“¯Šú‚ğæ‚é
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆã¨ã®ä½ç½®åŒæœŸã‚’å–ã‚‹
 	void SyncLockOn(void);
 
-	// ƒJƒƒ‰‘€ì
+	// ã‚«ãƒ¡ãƒ©æ“ä½œ
 	void ProcessRot(bool isLimit);
 	void ProcessMove(void);
 
-	// ƒJƒƒ‰‰ñ“](ƒL[ƒ{[ƒh)
+	// ã‚«ãƒ¡ãƒ©å›è»¢(ã‚­ãƒ¼ãƒœãƒ¼ãƒ‰)
 	void RotMouse(bool isLimit);
 
-	// ƒJƒƒ‰‰ñ“](ƒQ[ƒ€ƒpƒbƒh)
+	// ã‚«ãƒ¡ãƒ©å›è»¢(ã‚²ãƒ¼ãƒ ãƒ‘ãƒƒãƒ‰)
 	void RotGamePad(bool isLimit);
 
-	// ƒ‚[ƒh•ÊXVƒXƒeƒbƒv
+	// ãƒ¢ãƒ¼ãƒ‰åˆ¥æ›´æ–°ã‚¹ãƒ†ãƒƒãƒ—
 	void SetBeforeDrawFixedPoint(void) {}
 	void SetBeforeDrawFree(void);
 	void SetBeforeDrawFollow(void);
 	void SetBeforeDrawTargetLockOn(void);
 
-	// Ši”[‚³‚ê‚½ƒRƒ‰ƒCƒ_[ƒŠƒXƒg‚©‚çğŒ‚É‡‚¤‘ÎÛ‚ğŒŸõ‚·‚é
+	// æ ¼ç´ã•ã‚ŒãŸã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ãƒªã‚¹ãƒˆã‹ã‚‰æ¡ä»¶ã«åˆã†å¯¾è±¡ã‚’æ¤œç´¢ã™ã‚‹
 	std::weak_ptr<ColliderCapsule> FindLockOnTarget(SWITCH_DIR switchDir) const;
 
-	// ƒ^[ƒQƒbƒgØ‚è‘Ö‚¦“ü—Í
+	// ã‚¿ãƒ¼ã‚²ãƒƒãƒˆåˆ‡ã‚Šæ›¿ãˆå…¥åŠ›
 	void HandleTargetSwitching(void);
 
 };

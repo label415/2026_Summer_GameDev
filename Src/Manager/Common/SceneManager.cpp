@@ -1,4 +1,4 @@
-#include <chrono>
+﻿#include <chrono>
 #include <DxLib.h>
 #include "../../Scene/Loading/Loading.h"
 #include "../../Common/Fader.h"
@@ -89,7 +89,7 @@ void SceneManager::PushScene(SCENE_ID sceneId)
 void SceneManager::PopScene(void)
 {
 	// 最後の1シーンは残す
-	if (scenes_.size() <= 1) return;
+	if (scenes_.size() <= 1)return;
 
 	// 末尾のシーンを解放して削除する
 	scenes_.back()->Release();
@@ -99,10 +99,17 @@ void SceneManager::PopScene(void)
 void SceneManager::Update(void)
 {
 	// ロード画面の更新
+	bool wasLoading = load_->GetIsLoading();
 	load_->Update();
 
 	// ロード中はシーンを更新しない
-	if (load_->GetIsLoading()) return;
+	if (load_->GetIsLoading())return;
+
+	// 非同期ロード完了後に1回だけLoadEnd()を実行する
+	if (wasLoading && !scenes_.empty() && scenes_.back())
+	{
+		scenes_.back()->LoadEnd();
+	}
 
 	if (!scenes_.empty())
 	{
@@ -124,7 +131,7 @@ void SceneManager::Draw(void)
 	load_->Draw();
 
 	// ロード中はシーンを更新しない
-	if (load_->GetIsLoading()) return;
+	if (load_->GetIsLoading())return;
 
 	// カメラの描画前設定を行う
 	camera_->SetBeforeDraw();
@@ -133,8 +140,6 @@ void SceneManager::Draw(void)
 	{
 		scene->Draw();
 	}
-
-	camera_->DrawDebug();
 }
 
 void SceneManager::Release(void)
@@ -143,10 +148,16 @@ void SceneManager::Release(void)
 	ReleaseAllScenes();
 
 	// カメラの解放
-	camera_->Release();
+	if (camera_)
+	{
+		camera_->Release();
+	}
 
 	// ロード画面の解放
-	load_->Release();
+	if (load_)
+	{
+		load_->Release();
+	}
 }
 
 std::unique_ptr<SceneBase> SceneManager::CreateScene(SCENE_ID sceneId)
@@ -179,11 +190,10 @@ void SceneManager::DoChangeScene(void)
 	// 新しいシーンを生成
 	scenes_.push_back(CreateScene(nextSceneId_));
 
-	// 読み込み
+	// 読み込み（非同期ロードのみキューに積み、完了後のLoadEnd()はUpdate側で1回だけ呼ぶ）
 	load_->StartAsyncLoad();
 	scenes_.back()->Load();
 	load_->EndAsyncLoad();
-	scenes_.back()->LoadEnd();
 }
 
 void SceneManager::ReleaseAllScenes(void)
@@ -191,7 +201,10 @@ void SceneManager::ReleaseAllScenes(void)
 	// 上に積まれているシーンから順に解放する
 	for (auto& scene : scenes_)
 	{
-		scene->Release();
+		if (scene)
+		{
+			scene->Release();
+		}
 	}
 
 	// シーンの解放が終わったら、シーンの配列をクリアする
@@ -206,7 +219,10 @@ void SceneManager::ResetSceneResources(void)
 	ResourceManager::GetInstance().Reset();
 	
 	// カメラのリセット
-	camera_->Release();
+	if (camera_)
+	{
+		camera_->Release();
+	}
 }
 
 SceneManager::SceneManager(void)

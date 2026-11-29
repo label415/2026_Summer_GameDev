@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "../../../Template/Vector2Template.h"
 #include "ColliderBase2D.h"
@@ -9,37 +9,43 @@ class ColliderBox2D : public ColliderBase2D
 {
 public:
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ColliderBox2D(
 		TAG tag, const Vector2F& pos,
 		const Vector2F& size);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
-	~ColliderBox2D(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	~ColliderBox2D(void)override = default;
 
-	// ‹«ŠEÀ•W‚ÌŽæ“¾
+	// åº§æ¨™ãƒ»ã‚µã‚¤ã‚ºè¨­å®š
+	void SetPos(const Vector2F& pos) { boxPos_ = pos; }
+	void SetSize(const Vector2F& size) { boxSize_ = size; }
+	const Vector2F& GetPos(void) const { return boxPos_; }
+	const Vector2F& GetSize(void) const { return boxSize_; }
+
+	// å¢ƒç•Œåº§æ¨™ã®å–å¾—
 	float Left(void)   const { return boxPos_.x; }
 	float Right(void)  const { return boxPos_.x + boxSize_.x; }
 	float Top(void)    const { return boxPos_.y; }
 	float Bottom(void) const { return boxPos_.y + boxSize_.y; }
 
-	// “_‚ªŠÜ‚Ü‚ê‚Ä‚¢‚é‚©”»’è
-	bool Contains(const Vector2F& pos) const
+	// ç‚¹ãŒå«ã¾ã‚Œã¦ã„ã‚‹ã‹åˆ¤å®š
+	bool Contains(const Vector2F& pos) const override
 	{
 		return (pos.x >= boxPos_.x && pos.x <= Right() && pos.y >= boxPos_.y && pos.y <= Bottom());
 	}
 
 protected:
 
-	// ƒfƒoƒbƒO—p•`‰æ
-	void DrawDebug(int color) override;
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
+	void DrawDebug(int color)override;
 
 private:
 
-	//ƒ{ƒbƒNƒX‚Ìã‰º‚ÌÀ•W
+	// ãƒœãƒƒã‚¯ã‚¹ã®ä¸Šä¸‹ã®åº§æ¨™
 	Vector2F boxPos_;
 
-	// ƒ{ƒbƒNƒX‚Ì•‚Æ‚‚³
+	// ãƒœãƒƒã‚¯ã‚¹ã®å¹…ã¨é«˜ã•
 	Vector2F boxSize_;
 
 };

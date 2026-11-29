@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include "../../Common/AnimationController.h"
 #include "../Weapon/WeaponBase.h"
 #include "../ActorBase.h"
@@ -12,19 +12,22 @@ public:
     CharacterBase(void);
 
     // デストラクタ
-    ~CharacterBase(void) override = default;
+    ~CharacterBase(void)override = default;
 
     // 更新
-    virtual void Update(void) override;
+    void Update(void)override;
 
     // 描画
-    virtual void Draw(void) override;
+    void Draw(void)override;
 
     // 解放
-    virtual void Release(void) override;
+    void Release(void)override;
+
+    // 追尾対象の設定
+    void SetTargetPos(const VECTOR* targetTrans) { targetPos_ = targetTrans; }
 
     // 追尾対象の取得
-    void SetTargetPos(const VECTOR* targetTrans) { targetPos_ = targetTrans; }
+    const VECTOR* GetTargetPos(void) const { return targetPos_; }
 
     // 所有武器一覧取得
     const std::vector<std::unique_ptr<WeaponBase>>& GetWeapons(void) const { return weapons_; }
@@ -33,7 +36,7 @@ public:
     float GetHp(void) const { return hp_; }
     float GetMaxHp(void) const { return maxHp_; }
     float GetHpRate(void) const { return (maxHp_ > 0.0f && hp_ > 0.0f) ? (hp_ / maxHp_) : 0.0f; }
-    bool IsDead(void) const { return hp_ <= 0.0f; }
+    bool GetIsDead(void) const { return hp_ <= 0.0f; }
     void TakeDamage(float amount);
     void HealHp(float amount);
 
@@ -61,7 +64,7 @@ protected:
     float hp_;
     float maxHp_;
 
-    //アニメーションコントローラ
+    // アニメーションコントローラ
     std::unique_ptr<AnimationController> animationController_;
 
     // 武器
@@ -92,7 +95,7 @@ protected:
     bool isJump_;
 
     // リソースロード
-    virtual void InitLoad(void) override{}
+    virtual void InitLoad(void)override{}
 
     // 更新処理（派生クラス個別）
     virtual void UpdateProcess(void) = 0;
@@ -118,7 +121,7 @@ protected:
     // カプセル衝突判定
     virtual void CollisionCapsule(void);
 
-    //キャラクター移動量の無効
+    // キャラクター移動量の無効
     void SetFrameUserLocalPos(VECTOR localPos, int frameNo);
 
 };

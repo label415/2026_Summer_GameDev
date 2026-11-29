@@ -1,4 +1,4 @@
-#pragma once
+п»ї#pragma once
 #include <string>
 #include <vector>
 #include "EnemyBase.h"
@@ -10,28 +10,28 @@ class EnemyDragon : public EnemyBase
 {
 public:
 
-	// Џу‘Ф
+	// зЉ¶ж…‹
 	enum class STATE
 	{
-		NONE,			//‰Ѕ‚а‚И‚µ
-		THINK,			//ЋvЌl
-		IDLE,			//‘Т‹@
-		ROAR,			//™фљK
-		CHARGE,			//“Лђi
-		PATROL,			//’TЌх
-		FLYING,			//”тЌs’†
-		FALLING_ATTACK, //—Ћ‰єЌUЊ‚
-		FLYING_ATTACK,	//‹у’†‰О‹…ЌUЊ‚
-		BREATH_ATTACK,//’nЏгѓuѓЊѓX
-		MELEE_ATTACK,	//Љљ‚Э‚В‚«ЌUЊ‚
-		HOVER,			//‹у’†’вЋ~
-		TAKEOFF,		//ЏгЏё
-		LANDING,			//Ќ~‰є
-		DEAD,			//ЋЂ–S
-		END				//ЏI—№
+		NONE,			// дЅ•г‚‚гЃЄгЃ—
+		THINK,			// жЂќиЂѓ
+		IDLE,			// еѕ…ж©џ
+		ROAR,			// е’†е“®
+		CHARGE,			// зЄЃйЂІ
+		PATROL,			// жЋўзґў
+		FLYING,			// йЈ›иЎЊдё­
+		FALLING_ATTACK, // иђЅдё‹ж”»ж’ѓ
+		FLYING_ATTACK,	// з©єдё­зЃ«зђѓж”»ж’ѓ
+		BREATH_ATTACK,//ењ°дёЉгѓ–гѓ¬г‚№
+		MELEE_ATTACK,	// е™›гЃїгЃ¤гЃЌж”»ж’ѓ
+		HOVER,			// з©єдё­еЃњж­ў
+		TAKEOFF,		// дёЉж‡
+		LANDING,			// й™Ќдё‹
+		DEAD,			// ж­»дєЎ
+		END				// зµ‚дє†
 	};
 
-	// Ќs“®‘®ђ«Ѓi’nЏгЃE‹у’†Ѓj
+	// иЎЊе‹•е±ћжЂ§пј€ењ°дёЉгѓ»з©єдё­пј‰
 	enum class ATTRIBUTE
 	{
 		NONE,
@@ -39,7 +39,7 @@ public:
 		AIR
 	};
 
-	// ѓAѓjѓЃЃ[ѓVѓ‡ѓ“Ћн•К
+	// г‚ўгѓ‹гѓЎгѓјг‚·гѓ§гѓізЁ®е€Ґ
 	enum class ANIM_TYPE
 	{
 		ROAR = 1,
@@ -57,7 +57,7 @@ public:
 		DIE = 3
 	};
 
-	//Љe•”€К‚Мѓ^ѓO
+	// еђ„йѓЁдЅЌгЃ®г‚їг‚°
 	enum class PART_TAG {
 		HEAD,
 		TAIL,
@@ -67,17 +67,17 @@ public:
 		NECK,
 	};
 
-	//•”€К‚МѓJѓvѓZѓ‹ѓtѓЊЃ[ѓЂ
+	// йѓЁдЅЌгЃ®г‚«гѓ—г‚»гѓ«гѓ•гѓ¬гѓјгѓ 
 	struct FramePair {
-		// •”€Кѓ^ѓO
+		// йѓЁдЅЌг‚їг‚°
 		PART_TAG partTag;
-		// Џг•”ѓtѓЊЃ[ѓЂ”ФЌ†
+		// дёЉйѓЁгѓ•гѓ¬гѓјгѓ з•ЄеЏ·
 		int top;
-		// ‰є•”ѓtѓЊЃ[ѓЂ”ФЌ†
+		// дё‹йѓЁгѓ•гѓ¬гѓјгѓ з•ЄеЏ·
 		int down;
 	};
 
-	// ѓAѓjѓЃЃ[ѓVѓ‡ѓ“ЌДђ¶‘¬“x
+	// г‚ўгѓ‹гѓЎгѓјг‚·гѓ§гѓіе†Ќз”џйЂџеє¦
 	static constexpr float ANIM_SPEED_IDLE = 30.0f;
 	static constexpr float ANIM_SPEED_WALK = 30.0f;
 	static constexpr float ANIM_SPEED_CHARGE = 50.0f;
@@ -91,43 +91,43 @@ public:
 	static constexpr float ANIM_SPEED_ROAR = 30.0f;
 	static constexpr float ANIM_SPEED_MELEE_ATTACK = 20.0f;
 
-	// ѓTѓEѓ“ѓhѓsѓbѓ`
+	// г‚µг‚¦гѓігѓ‰гѓ”гѓѓгѓЃ
 	static constexpr float SE_SPEED_PATROL = 1.2f;
 
-	// ѓGѓtѓFѓNѓg’иђ”
+	// г‚Ёгѓ•г‚§г‚Їгѓ€е®љж•°
 	static constexpr VECTOR EFFECT_ROAR_SCALE = { 250.0f, 250.0f, 250.0f };
 	static constexpr VECTOR EFFECT_CHARGE_SCALE = { 150.0f, 150.0f, 150.0f };
 	static constexpr VECTOR EFFECT_FALLING_SCALE = { 150.0f, 150.0f, 150.0f };
 	static constexpr VECTOR EFFECT_BLOOD_SCALE = { 7.5f, 7.5f, 7.5f };
 
-	// AIЌs“®”»’ии‡’l
+	// AIиЎЊе‹•е€¤е®љй–ѕеЂ¤
 	static constexpr float AI_DIST_NEAR = 800.0f;
 	static constexpr float AI_DIST_MID = 1000.0f;
 	static constexpr float AI_DIST_FAR = 2000.0f;
 
-	// AIЌs“®Љm—¦и‡’l
+	// AIиЎЊе‹•зўєзЋ‡й–ѕеЂ¤
 	static constexpr int AI_PROB_TAKEOFF = 30;
 	static constexpr int AI_PROB_MELEE_IN_NEAR = 40;
 	static constexpr int AI_PROB_PATROL_IN_MID = 20;
 	static constexpr int AI_PROB_CHARGE_IN_MID = 60;
 	static constexpr int AI_PROB_LANDING = 20;
 
-	// “Лђi€ЪЌsѓXѓeѓbѓv
+	// зЄЃйЂІз§»иЎЊг‚№гѓ†гѓѓгѓ—
 	static constexpr float CHARGE_SE_START_STEP = 107.0f;
 	static constexpr float CHARGE_SE_END_STEP = 109.0f;
 	static constexpr float CHARGE_TRANS_STEP = 109.0f;
 
-	// —Ћ‰єЌUЊ‚Ћћ‚МѓWѓѓѓ“ѓv‰БЋZ‘¬“x
+	// иђЅдё‹ж”»ж’ѓж™‚гЃ®г‚ёгѓЈгѓігѓ—еЉ з®—йЂџеє¦
 	static constexpr float FALLING_JUMP_SPEED = 5.0f;
 	static constexpr float FALLING_ANIM_LOOP_START = 15.0f;
 	static constexpr float FALLING_ANIM_LOOP_END = 20.0f;
 
-	// ‹у’†ѓuѓЊѓX
+	// з©єдё­гѓ–гѓ¬г‚№
 	static constexpr float FLYING_ATTACK_ANIM_STATE_TIME = 90.0f;
 	static constexpr float FLYING_ATTACK_FIRE_STEP = 120.0f;
 	static constexpr float FLYING_ATTACK_END_STEP = 180.0f;
 
-	// ’nЏгѓuѓЊѓX
+	// ењ°дёЉгѓ–гѓ¬г‚№
 	static constexpr float BREATH_SE2_START_STEP = 24.0f;
 	static constexpr float BREATH_SE2_END_STEP = 26.0f;
 	static constexpr float BREATH_ATTACK_START_STEP = 27.0f;
@@ -137,159 +137,162 @@ public:
 	static constexpr float BREATH_WEAPON_END_STEP = 40.0f;
 	static constexpr float BREATH_ATTACK_END_STEP = 60.0f;
 
-	// Љљ‚Э‚В‚«ЌUЊ‚
+	// е™›гЃїгЃ¤гЃЌж”»ж’ѓ
 	static constexpr float MELEE_ATTACK_SE_START_STEP = 20.0f;
 	static constexpr float MELEE_MOVE_DIR_LOCK_STEP = 20.0f;
 
-	// ЏгЏёЋћ‚МЏгЏё‘¬“x
+	// дёЉж‡ж™‚гЃ®дёЉж‡йЂџеє¦
 	static constexpr float TAKEOFF_SPEED = 690.0f;
 
-	// ЋЂ–S‰‰Џo
+	// ж­»дєЎжј”е‡є
 	static constexpr float DIE_FADE_SPEED = 0.3f;
 	static constexpr float DIE_END_THRESHOLD = 1.8f;
 
-	// ЊыЊіѓtѓЊЃ[ѓЂ
+	// еЏЈе…ѓгѓ•гѓ¬гѓјгѓ 
 	static constexpr int FRAME_NO_MOUTH = 28;
 
-	// ЋсЃEђK”ц‚М”јЊa
+	// й¦–гѓ»е°»е°ѕгЃ®еЌЉеѕ„
 	static constexpr float NECK_TAIL_RADIUS = 80.0f;
-	// “·‘МѓRѓ‰ѓCѓ_‚МYЋІѓIѓtѓZѓbѓg
+	// иѓґдЅ“г‚ігѓ©г‚¤гѓЂгЃ®Yи»ёг‚Єгѓ•г‚»гѓѓгѓ€
 	static constexpr float BODY_COL_OFFSET_Y = -90.0f;
-	// ЋсЃEђK”цѓRѓ‰ѓCѓ_‚МYЋІѓIѓtѓZѓbѓg
+	// й¦–гѓ»е°»е°ѕг‚ігѓ©г‚¤гѓЂгЃ®Yи»ёг‚Єгѓ•г‚»гѓѓгѓ€
 	static constexpr float NECK_TAIL_COL_OFFSET_Y = -50.0f;
 
-	// ѓvѓЊѓCѓ„Ѓ[ЌUЊ‚‚Й‚ж‚й”нѓ_ѓЃЃ[ѓW—К
+	// гѓ—гѓ¬г‚¤гѓ¤гѓјж”»ж’ѓгЃ«г‚€г‚‹иў«гѓЂгѓЎгѓјг‚ёй‡Џ
 	static constexpr float DAMAGE_HIT_PLAYER_WEAPON = 8.0f;
 
-	//Ќs“®—ђђ”
+	// иЎЊе‹•д№±ж•°
 	static constexpr int STATE_RAND = 100;
 
-	//Ќs“®ЏI—№‚Ь‚Е‚М—ђђ”
+	// иЎЊе‹•зµ‚дє†гЃѕгЃ§гЃ®д№±ж•°
 	static constexpr int STATE_END_RAND = 2;
 
-	// ѓRѓ“ѓXѓgѓ‰ѓNѓ^
+	// г‚ігѓіг‚№гѓ€гѓ©г‚Їг‚ї
 	EnemyDragon(const EnemyBase::EnemyData& data);
 
-	// ѓfѓXѓgѓ‰ѓNѓ^
-	~EnemyDragon(void) override = default;
+	// гѓ‡г‚№гѓ€гѓ©г‚Їг‚ї
+	~EnemyDragon(void)override = default;
 
-	// •`‰жЏ€—ќ
-	void Draw(void) override;
+	// жЏЏз”»е‡¦зђ†
+	void Draw(void)override;
 
-	// ‰р•ъЏ€—ќ
-	void Release(void) override;
+	// и§Јж”ѕе‡¦зђ†
+	void Release(void)override;
 
 protected:
 
-	// ѓЌЃ[ѓh
-	void InitLoad(void) override;
+	// гѓ­гѓјгѓ‰
+	void InitLoad(void)override;
 
-	// ‘е‚«‚іЃA‰с“]ЃAЌА•W‚МЏ‰Љъ‰»
-	void InitTransform(void) override;
+	// гѓ­гѓјгѓ‰е®Њдє†еѕЊгЃ®гѓўгѓ‡гѓ«и¤‡иЈЅгѓ»иЁ­е®љ
+	void InitModel(void)override;
 
-	// ѓRѓ‰ѓCѓ_Ѓ[Џ‰Љъ‰»
-	void InitCollider(void) override;
+	// е¤§гЃЌгЃ•гЂЃе›ћи»ўгЂЃеє§жЁ™гЃ®е€ќжњџеЊ–
+	void InitTransform(void)override;
 
-	// ѓAѓjѓЃЃ[ѓVѓ‡ѓ“Џ‰Љъ‰»
-	void InitAnimation(void) override;
+	// г‚ігѓ©г‚¤гѓЂгѓје€ќжњџеЊ–
+	void InitCollider(void)override;
 
-	// ‚»‚М‘јЏ‰Љъ‰»
-	void InitPost(void) override;
+	// г‚ўгѓ‹гѓЎгѓјг‚·гѓ§гѓіе€ќжњџеЊ–
+	void InitAnimation(void)override;
 
-	// –€ѓtѓЊЃ[ѓЂ‚МЋеЌXђVЏ€—ќ
-	void UpdateProcess(void) override;
+	// гЃќгЃ®д»–е€ќжњџеЊ–
+	void InitPost(void)override;
 
-	// –€ѓtѓЊЃ[ѓЂ‚МЊгЌXђVЏ€—ќ
-	void UpdateProcessPost(void) override;
+	// жЇЋгѓ•гѓ¬гѓјгѓ гЃ®дё»ж›ґж–°е‡¦зђ†
+	void UpdateProcess(void)override;
+
+	// жЇЋгѓ•гѓ¬гѓјгѓ гЃ®еѕЊж›ґж–°е‡¦зђ†
+	void UpdateProcessPost(void)override;
 	
-	// ’n–К‚Ж‚МѓJѓvѓZѓ‹ЏХ“Л”»’и‚Ж‰џ‚µЏo‚µЏ€—ќ
-	void CollisionCapsule(void) override;
+	// ењ°йќўгЃЁгЃ®г‚«гѓ—г‚»гѓ«иЎќзЄЃе€¤е®љгЃЁжЉјгЃ—е‡єгЃ—е‡¦зђ†
+	void CollisionCapsule(void)override;
 
-	// “–‚Ѕ‚и”»’иЏХ“ЛЋћ‚МЌXђVЏ€—ќ
-	void UpdateHitCollider(void) override;
+	// еЅ“гЃџг‚Ље€¤е®љиЎќзЄЃж™‚гЃ®ж›ґж–°е‡¦зђ†
+	void UpdateHitCollider(void)override;
 
 private:
 
-	// ѓ‚ѓfѓ‹‚М‘е‚«‚і
+	// гѓўгѓ‡гѓ«гЃ®е¤§гЃЌгЃ•
 	static constexpr float SCALE = 0.4f;
-	// ѓ‚ѓfѓ‹‚М‰с“]’Іђ®
+	// гѓўгѓ‡гѓ«гЃ®е›ћи»ўиЄїж•ґ
 	static constexpr VECTOR DEFAULT_LOCAL_ROT =
-	{ 0.0f, 180.0f * DX_PI_F / 180.0f, 0.0f };
+	{ 0.0f, 180.0f * AsoUtility::DEG2RAD, 0.0f };
 
-	// ’n–КЏХ“Л”»’и—pђь•ЄЉJЋn
+	// ењ°йќўиЎќзЄЃе€¤е®љз”Ёз·ље€†й–‹е§‹
 	static constexpr VECTOR COL_LINE_START_LOCAL_POS = { 0.0f, 80.0f, 0.0f };
-	// ’n–КЏХ“Л”»’и—pђь•ЄЏI—№
+	// ењ°йќўиЎќзЄЃе€¤е®љз”Ёз·ље€†зµ‚дє†
 	static constexpr VECTOR COL_LINE_END_LOCAL_POS = { 0.0f, -10.0f, 0.0f };
 
-	// ’n–КЏХ“Л”»’и—pѓJѓvѓZѓ‹Џг•”‹…‘М
+	// ењ°йќўиЎќзЄЃе€¤е®љз”Ёг‚«гѓ—г‚»гѓ«дёЉйѓЁзђѓдЅ“
 	static constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 110.0f, 300.0f };
-	// ’n–КЏХ“Л”»’и—pѓJѓvѓZѓ‹‰є•”‹…‘М
+	// ењ°йќўиЎќзЄЃе€¤е®љз”Ёг‚«гѓ—г‚»гѓ«дё‹йѓЁзђѓдЅ“
 	static constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 110.0f, -300.0f };
-	// ’n–КЏХ“Л”»’и—pѓJѓvѓZѓ‹‹…‘М”јЊa
+	// ењ°йќўиЎќзЄЃе€¤е®љз”Ёг‚«гѓ—г‚»гѓ«зђѓдЅ“еЌЉеѕ„
 	static constexpr float COL_CAPSULE_RADIUS = 200.0f;
 
-	// ЌUЊ‚”»’и—pѓJѓvѓZѓ‹‹…‘М”јЊa
+	// ж”»ж’ѓе€¤е®љз”Ёг‚«гѓ—г‚»гѓ«зђѓдЅ“еЌЉеѕ„
 	static constexpr float HIT_RADIUS = 50.0f;
 
-	// “·‘МЏХ“Л”»’и—pѓJѓvѓZѓ‹‹…‘М”јЊa
+	// иѓґдЅ“иЎќзЄЃе€¤е®љз”Ёг‚«гѓ—г‚»гѓ«зђѓдЅ“еЌЉеѕ„
 	static constexpr float BODY_RADIUS = 100.0f;
 
-	// ЌЕЌ‚Ќ‚“x
+	// жњЂй«й«еє¦
 	static constexpr float MAX_HEIGHT = 500.0f;
 
-	//Љљ‚Э‚В‚«ЌUЊ‚”»’и”­ђ¶ЋћЉФ
+	// е™›гЃїгЃ¤гЃЌж”»ж’ѓе€¤е®љз™єз”џж™‚й–“
 	static constexpr float MELEE_ATTACK_COLLIDER = 22.0f;
 
-	//ѓAѓjѓЃЃ[ѓVѓ‡ѓ“‚рЊЕ’и‰»‚·‚йЌА•W
+	// г‚ўгѓ‹гѓЎгѓјг‚·гѓ§гѓіг‚’е›єе®љеЊ–гЃ™г‚‹еє§жЁ™
 	static constexpr VECTOR LOCK_POS = { 0.0f, 2.0f, 0.0f };
 
-	//ѓAѓjѓЃЃ[ѓVѓ‡ѓ“‚рЊЕ’и‰»‚·‚йѓtѓЊЃ[ѓЂ
+	// г‚ўгѓ‹гѓЎгѓјг‚·гѓ§гѓіг‚’е›єе®љеЊ–гЃ™г‚‹гѓ•гѓ¬гѓјгѓ 
 	static constexpr int LOCK_FRAME_NO = 1;
 
-	// €Ъ“®‘¬“x(’КЏн)
+	// з§»е‹•йЂџеє¦(йЂљеёё)
 	static constexpr float SPEED_MOVE = 10.0f;
-	// €Ъ“®‘¬“x(ѓ_ѓbѓVѓ…)
+	// з§»е‹•йЂџеє¦(гѓЂгѓѓг‚·гѓҐ)
 	static constexpr float SPEED_DASH = 20.0f;
 
-	//Љe•”€К‚МѓtѓЊЃ[ѓЂ
+	// еђ„йѓЁдЅЌгЃ®гѓ•гѓ¬гѓјгѓ 
 	static constexpr FramePair ENEMY_CAPSULE_FRAMES[] =
 	{
-		// “·‘М
+		// иѓґдЅ“
 		{ PART_TAG::BODY, 1, 8 },
-		// ЋсЏг
+		// й¦–дёЉ
 		{ PART_TAG::NECK, 10, 14 },
-		// “Є
+		// й ­
 		{ PART_TAG::HEAD, 15, 30 },
-		// ђK”ц
+		// е°»е°ѕ
 		{ PART_TAG::TAIL, 117, 125 }, { PART_TAG::TAIL, 125, 132 },
-		// Ћи
+		// ж‰‹
 		{ PART_TAG::HAND, 75, 76 }, { PART_TAG::HAND, 37, 38 },
-		// ‘«
+		// и¶і
 		{ PART_TAG::LEG, 2, 4 }, { PART_TAG::LEG, 111, 113 }
 	};
 
-	// ѓ{ѓX‚М‘I‘р‹——Ј
+	// гѓњг‚№гЃ®йЃёжЉћи·ќй›ў
 	static constexpr float ATTACK_RANGE_DISTANCES[] = { 500.0f,1000.0f, 1500.0f };
 
-	// Џу‘Ф
+	// зЉ¶ж…‹
 	STATE state_;
 
-	//‘®ђ«
+	// е±ћжЂ§
 	ATTRIBUTE attribute_;
 
-	//ЌДђ¶’†ѓGѓtѓFѓNѓgѓnѓ“ѓhѓ‹
+	// е†Ќз”џдё­г‚Ёгѓ•г‚§г‚Їгѓ€гѓЏгѓігѓ‰гѓ«
 	int effHandle_;
 
-	//ЌUЊ‚ЋћЉФ
+	// ж”»ж’ѓж™‚й–“
 	float attackCnt_;
 
-	// ЌXђVѓXѓeѓbѓv
+	// ж›ґж–°г‚№гѓ†гѓѓгѓ—
 	float step_;
 
-	// Ќs“®‘J€Ъ
+	// иЎЊе‹•йЃ·з§»
 	void ChangeState(STATE state);
 
-    // ЉeѓXѓeЃ[ѓgЏ‰Љъ‰»ѓnѓ“ѓhѓ‰
+    // еђ„г‚№гѓ†гѓјгѓ€е€ќжњџеЊ–гѓЏгѓігѓ‰гѓ©
 	void ChangeStateNone(void);
 	void ChangeStateThink(void);
 	void ChangeStateIdle(void);
@@ -308,7 +311,7 @@ private:
 	void ChangeStateEnd(void);
 
 	
-	// ЉeѓXѓeЃ[ѓgЌXђVѓnѓ“ѓhѓ‰
+	// еђ„г‚№гѓ†гѓјгѓ€ж›ґж–°гѓЏгѓігѓ‰гѓ©
 	void UpdateNone(void) {}
 	void UpdateThink(void);
 	void UpdateIdle(void);
@@ -326,25 +329,25 @@ private:
 	void UpdateDead(void);
 	void UpdateEnd(void);
 
-	// ѓRѓ‰ѓCѓ_Ѓ[ѓgѓ‰ѓ“ѓXѓtѓHЃ[ѓЂ
+	// г‚ігѓ©г‚¤гѓЂгѓјгѓ€гѓ©гѓіг‚№гѓ•г‚©гѓјгѓ 
 	Transform colTransform_;
 
-	// ImGuiѓfѓoѓbѓO•\Ћ¦‚МЌXђV
+	// ImGuiгѓ‡гѓђгѓѓг‚°иЎЁз¤єгЃ®ж›ґж–°
 	void UpdateDebugImGui(void) {}
 
-	// ‘O‰с‚М€Ъ“®•ыЊь
+	// е‰Ќе›ћгЃ®з§»е‹•ж–№еђ‘
 	VECTOR preMoveDir_;
 
-	// ”н’eЊг‚М–і“GЋћЉФ
+	// иў«ејѕеѕЊгЃ®з„Ўж•µж™‚й–“
 	static constexpr float INVINCIBLE_TIME = 1.0f;
 
-	// –і“Gѓtѓ‰ѓO
-	bool isInvincible_ = false;
+	// з„Ўж•µгѓ•гѓ©г‚°
+	bool isInvincible_;
 
-	// –і“Gѓ^ѓCѓ}Ѓ[
-	float invincibleTimer_ = 0.0f;
+	// з„Ўж•µг‚їг‚¤гѓћгѓј
+	float invincibleTimer_;
 
-	// ”нѓ_ѓЃЃ[ѓW“K—pЏ€—ќ
+	// иў«гѓЂгѓЎгѓјг‚ёйЃ©з”Ёе‡¦зђ†
 	void ApplyDamage(const VECTOR& hitPos, float damageAmount);
 
 };

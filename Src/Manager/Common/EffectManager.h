@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <map>
 #include <DxLib.h>
 #include "../../Template/Singleton.h"
@@ -6,12 +6,12 @@
 class EffectManager : public Singleton<EffectManager>
 {
 
-	// Singleton Šî’êƒNƒ‰ƒX‚©‚çƒRƒ“ƒXƒgƒ‰ƒNƒ^EƒfƒXƒgƒ‰ƒNƒ^‚ÖƒAƒNƒZƒX‚Å‚«‚é‚æ‚¤‚É‚·‚é
+	// Singleton åŸºåº•ã‚¯ãƒ©ã‚¹ã‹ã‚‰ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ãƒ»ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã¸ã‚¢ã‚¯ã‚»ã‚¹ã§ãã‚‹ã‚ˆã†ã«ã™ã‚‹
 	friend class Singleton<EffectManager>;
 
 public:
 
-	// ŠÇ—‚·‚éƒGƒtƒFƒNƒgí•ÊID
+	// ç®¡ç†ã™ã‚‹ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç¨®åˆ¥ID
 	enum class EFFECT_ID
 	{
 		BLOOD,
@@ -24,21 +24,21 @@ public:
 		FIREBALL_EXPLOSION,
 	};
 
-	// ƒfƒtƒHƒ‹ƒg‚ÌÀ•WE‰ñ“]EƒXƒP[ƒ‹
+	// ãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã®åº§æ¨™ãƒ»å›è»¢ãƒ»ã‚¹ã‚±ãƒ¼ãƒ«
 	static constexpr VECTOR DEFAULT_POS = { 0.0f, 0.0f, 0.0f };
 	static constexpr VECTOR DEFAULT_ROT = { 0.0f, 0.0f, 0.0f };
 	static constexpr VECTOR DEFAULT_SCALE = { 1.0f, 1.0f, 1.0f };
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	void Init(void);
 
-	// Effekseer –{‘Ì‚ÌI—¹ˆ—
+	// Effekseer æœ¬ä½“ã®çµ‚äº†å‡¦ç†
 	void EndEffekseer(void);
 
-	// ƒGƒtƒFƒNƒgƒŠƒ\[ƒX“o˜^
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒªã‚½ãƒ¼ã‚¹ç™»éŒ²
 	void Add(EFFECT_ID effectId, int resHandle);
 
-	// ƒGƒtƒFƒNƒgÄ¶iÄ¶ŠÇ—ƒnƒ“ƒhƒ‹‚ğ•Ô‚·j
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆå†ç”Ÿï¼ˆå†ç”Ÿç®¡ç†ãƒãƒ³ãƒ‰ãƒ«ã‚’è¿”ã™ï¼‰
 	int PlayEffect(
 		EFFECT_ID effectId,
 		const VECTOR& pos = DEFAULT_POS,
@@ -46,82 +46,82 @@ public:
 		const VECTOR& scale = DEFAULT_SCALE,
 		bool isLoop = false);
 
-	// Ä¶’†ƒGƒtƒFƒNƒg‚Ì’â~
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®åœæ­¢
 	void Stop(int playHandle);
 
-	// Ä¶’†‚Ì‘SƒGƒtƒFƒNƒg‚ğ’â~iƒŠƒ\[ƒXQÆ‚Í•Ûj
+	// å†ç”Ÿä¸­ã®å…¨ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã‚’åœæ­¢ï¼ˆãƒªã‚½ãƒ¼ã‚¹å‚ç…§ã¯ä¿æŒï¼‰
 	void AllStop(void);
 
-	// XVˆ—
+	// æ›´æ–°å‡¦ç†
 	void Update(void);
 
-	// •`‰æˆ—
+	// æç”»å‡¦ç†
 	void Draw(void);
 
-	// ‰ğ•úˆ—
+	// è§£æ”¾å‡¦ç†
 	void Release(void);
 
-	// Ä¶’†ƒGƒtƒFƒNƒg‚ÌˆÊ’uİ’è
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ä½ç½®è¨­å®š
 	void SetPos(int playHandle, const VECTOR& pos);
 
-	// Ä¶’†ƒGƒtƒFƒNƒg‚ÌƒXƒP[ƒ‹İ’è
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®ã‚¹ã‚±ãƒ¼ãƒ«è¨­å®š
 	void SetScl(int playHandle, const VECTOR& scale);
 
-	// Ä¶’†ƒGƒtƒFƒNƒg‚Ì‰ñ“]İ’è
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆã®å›è»¢è¨­å®š
 	void SetRot(int playHandle, const VECTOR& rot);
 
-	// w’è‚µ‚½Ä¶ƒnƒ“ƒhƒ‹‚ªÄ¶I—¹‚µ‚Ä‚¢‚é‚©‚ğ•Ô‚·
-	bool IsEnd(int playHandle) const;
+	// æŒ‡å®šã—ãŸå†ç”Ÿãƒãƒ³ãƒ‰ãƒ«ãŒå†ç”Ÿçµ‚äº†ã—ã¦ã„ã‚‹ã‹ã‚’è¿”ã™
+	bool GetIsEnd(int playHandle) const;
 
 private:
 
-	// Effekseer ‚ÌÅ‘åƒp[ƒeƒBƒNƒ‹”
+	// Effekseer ã®æœ€å¤§ãƒ‘ãƒ¼ãƒ†ã‚£ã‚¯ãƒ«æ•°
 	static constexpr int EFFEKSEER_MAX_PARTICLES = 8000;
 
-	// Ä¶’†ƒGƒtƒFƒNƒg1Œ•ª‚ÌŠÇ—î•ñ
+	// å†ç”Ÿä¸­ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ1ä»¶åˆ†ã®ç®¡ç†æƒ…å ±
 	struct PlayInstance
 	{
-		// ƒGƒtƒFƒNƒgí•ÊID
+		// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆç¨®åˆ¥ID
 		EFFECT_ID id = EFFECT_ID::BLOOD;
-		// Œ³ƒŠƒ\[ƒXƒnƒ“ƒhƒ‹
+		// å…ƒãƒªã‚½ãƒ¼ã‚¹ãƒãƒ³ãƒ‰ãƒ«
 		int resId = -1;
-		// Effekseer Ä¶ƒnƒ“ƒhƒ‹
+		// Effekseer å†ç”Ÿãƒãƒ³ãƒ‰ãƒ«
 		int playId = -1;
-		// Œ»İÀ•W
+		// ç¾åœ¨åº§æ¨™
 		VECTOR pos = DEFAULT_POS;
-		// Œ»İ‰ñ“]
+		// ç¾åœ¨å›è»¢
 		VECTOR rot = DEFAULT_ROT;
-		// Œ»İƒXƒP[ƒ‹
+		// ç¾åœ¨ã‚¹ã‚±ãƒ¼ãƒ«
 		VECTOR scale = DEFAULT_SCALE;
-		// ƒ‹[ƒvÄ¶ƒtƒ‰ƒO
+		// ãƒ«ãƒ¼ãƒ—å†ç”Ÿãƒ•ãƒ©ã‚°
 		bool isLoop = false;
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ğ private ‚É‚µ‚ÄŠO•”¶¬‚ğ–h~
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚’ private ã«ã—ã¦å¤–éƒ¨ç”Ÿæˆã‚’é˜²æ­¢
 	EffectManager(void);
 
-	// ƒRƒs[ƒRƒ“ƒXƒgƒ‰ƒNƒ^‚ğ‹Ö~
+	// ã‚³ãƒ”ãƒ¼ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚’ç¦æ­¢
 	EffectManager(const EffectManager& instance) = delete;
 
-	// ƒfƒXƒgƒ‰ƒNƒ^‚àprivate‚É‚µ‚ÄŠO•””jŠü‚ğ–h~
-	~EffectManager(void) override = default;
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿ã‚‚privateã«ã—ã¦å¤–éƒ¨ç ´æ£„ã‚’é˜²æ­¢
+	~EffectManager(void)override = default;
 
-	// Effekseer –{‘Ì‚Ì‰Šú‰»
+	// Effekseer æœ¬ä½“ã®åˆæœŸåŒ–
 	void InitEffekseer(void);
 
-	// ƒGƒtƒFƒNƒgID‚ÆƒŠƒ\[ƒXƒnƒ“ƒhƒ‹‚Ì‘Î‰ƒ}ƒbƒv
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆIDã¨ãƒªã‚½ãƒ¼ã‚¹ãƒãƒ³ãƒ‰ãƒ«ã®å¯¾å¿œãƒãƒƒãƒ—
 	std::map<EFFECT_ID, int> effectResIds_;
 
-	// ”­s‚µ‚½Ä¶ƒnƒ“ƒhƒ‹‚ÆÄ¶ƒCƒ“ƒXƒ^ƒ“ƒX‚Ì‘Î‰ƒ}ƒbƒv
+	// ç™ºè¡Œã—ãŸå†ç”Ÿãƒãƒ³ãƒ‰ãƒ«ã¨å†ç”Ÿã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã®å¯¾å¿œãƒãƒƒãƒ—
 	std::map<int, PlayInstance> playInstances_;
 
-	// Ÿ‚É”­s‚·‚éÄ¶ŠÇ—ƒnƒ“ƒhƒ‹”Ô†
+	// æ¬¡ã«ç™ºè¡Œã™ã‚‹å†ç”Ÿç®¡ç†ãƒãƒ³ãƒ‰ãƒ«ç•ªå·
 	int nextHandle_;
 
-	// Effekseer–{‘Ì‰Šú‰»Ï‚İƒtƒ‰ƒO
+	// Effekseeræœ¬ä½“åˆæœŸåŒ–æ¸ˆã¿ãƒ•ãƒ©ã‚°
 	bool isSystemInitialized_;
 
-	// Ä¶’†ƒnƒ“ƒhƒ‹‚ÖÀ•WE‰ñ“]EƒXƒP[ƒ‹‚ğ”½‰f‚·‚é“à•”ƒwƒ‹ƒp
+	// å†ç”Ÿä¸­ãƒãƒ³ãƒ‰ãƒ«ã¸åº§æ¨™ãƒ»å›è»¢ãƒ»ã‚¹ã‚±ãƒ¼ãƒ«ã‚’åæ˜ ã™ã‚‹å†…éƒ¨ãƒ˜ãƒ«ãƒ‘
 	void ApplyTransform(const PlayInstance& inst) const;
 
 };

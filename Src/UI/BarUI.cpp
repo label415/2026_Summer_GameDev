@@ -6,12 +6,9 @@
 #include "BarUI.h"
 
 BarUI::BarUI(
-	int barImg,
-	int frameImg,
-	Vector2F pos,
-	Vector2F barScl,
-	float frameScl,
-	float initRate)
+	int barImg, int frameImg,
+	Vector2F pos, Vector2F barScl,
+	float frameScl, float initRate)
 	: UIBase(barImg, pos, barScl)
 	, frameImg_(frameImg)
 	, frameScl_(frameScl)
@@ -19,7 +16,6 @@ BarUI::BarUI(
 	, displayRate_(std::clamp(initRate, 0.0f, 1.0f))
 	, rateGetter_(nullptr)
 {
-	// 枠・バー画像と初期表示割合を初期化（ゲーム数値本体は保持しない）
 }
 
 void BarUI::Update(void)
@@ -45,27 +41,15 @@ void BarUI::Update(void)
 void BarUI::Draw(void)
 {
 	// 非表示時は描画しない
-	if (!active_)
-	{
-		return;
-	}
+	if (!active_)return;
 
 	// 背景枠の描画
 	if (frameImg_ >= 0)
 	{
 		DrawRotaGraphF(
-			pos_.x,
-			pos_.y,
-			frameScl_,
-			0.0f,
-			frameImg_,
-			true);
-	}
-
-	// バー画像未読み込み、またはスケールが不正な場合はバー描画をスキップ
-	if (img_ < 0 || size_.x <= 0.0f || size_.y <= 0.0f)
-	{
-		return;
+			pos_.x, pos_.y, 
+			frameScl_, 0.0f, 
+			frameImg_, true);
 	}
 
 	// バー画像の元サイズを取得
@@ -85,16 +69,11 @@ void BarUI::Draw(void)
 
 	// 表示割合に応じたバー本体の伸縮描画
 	DrawRectExtendGraphF(
-		left,
-		top,
-		currentBarRight,
-		bottom,
-		0,
-		0,
-		srcWidth,
-		srcSize.y,
-		img_,
-		true);
+		left, top,
+		currentBarRight, bottom,
+		0, 0,
+		srcWidth, srcSize.y,
+		img_, true);
 }
 
 void BarUI::BindRate(std::function<float(void)> rateGetter)
@@ -110,6 +89,6 @@ void BarUI::BindRate(std::function<float(void)> rateGetter)
 
 void BarUI::SetRate(float rate)
 {
-	// 目標割合を 0.0f?1.0f の範囲に収めて設定する
+	// 目標割合を範囲に収めて設定する
 	targetRate_ = std::clamp(rate, 0.0f, 1.0f);
 }

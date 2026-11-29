@@ -1,4 +1,4 @@
-#include "../../../../Utility/AsoUtility.h"
+ï»¿#include "../../../../Utility/AsoUtility.h"
 #include "EnemyBase.h"
 
 EnemyBase::EnemyBase(const EnemyBase::EnemyData& data)
@@ -7,18 +7,17 @@ EnemyBase::EnemyBase(const EnemyBase::EnemyData& data)
 	type_(data.type),
 	hp_(data.hp),
 	defaultPos_(data.defaultPos),
-	moveRadius_(data.moveRadius)
+	moveRadius_(data.moveRadius),
+	deathAnimationTime_(0.0f)
 {
-	// ‰ŠúÀ•W‚Ìİ’è
+	// åˆæœŸåº§æ¨™ã®è¨­å®š
 	transform_.pos = defaultPos_;
-
-	deathAnimationTime_ = 0.0f;
 }
 
 void EnemyBase::ChangeState(int state)
 {
 	stateBase_ = state;
-	// Šeó‘Ô‘JˆÚ‚Ì‰Šúˆ—
+	// å„çŠ¶æ…‹é·ç§»ã®åˆæœŸå‡¦ç†
 	stateChanges_[stateBase_]();
 }
 
@@ -26,11 +25,11 @@ bool EnemyBase::InMovableRange(void) const
 {
 	bool ret = false;
 
-	// ‰ŠúˆÊ’u‚©‚ç‚Ì‹——£
+	// åˆæœŸä½ç½®ã‹ã‚‰ã®è·é›¢
 	float dis = static_cast<float>(
 		AsoUtility::SqrMagnitude(defaultPos_, transform_.pos));
 
-	// w’è‹——£”»’è
+	// æŒ‡å®šè·é›¢åˆ¤å®š
 	if (dis < moveRadius_ * moveRadius_)
 	{
 		return true;
@@ -40,6 +39,6 @@ bool EnemyBase::InMovableRange(void) const
 
 void EnemyBase::Draw(void)
 {
-	// Šî’êƒNƒ‰ƒX‚Ìƒ‚ƒfƒ‹E•Ší•`‰æ‚ğÀs
+	// åŸºåº•ã‚¯ãƒ©ã‚¹ã®ãƒ¢ãƒ‡ãƒ«ãƒ»æ­¦å™¨æç”»ã‚’å®Ÿè¡Œ
 	CharacterBase::Draw();
 }

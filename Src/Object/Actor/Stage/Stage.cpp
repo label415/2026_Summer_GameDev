@@ -1,4 +1,4 @@
-#include "../../../Manager/Common/ResourceManager.h"
+﻿#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SceneManager.h"
 #include "../../Common/Collider/ColliderModel.h"
 #include "../../Common/Collider/ColliderSphere.h"
@@ -12,18 +12,6 @@ void Stage::Update(void)
 
 void Stage::Draw(void)
 {
-#ifdef _DEBUG
-	// 所有しているコライダの描画
-	for (const auto& own : ownColliders_){
-		for (const auto& collider : own.second){
-			if (collider)
-			{
-				collider->Draw();
-			}
-		}
-	}
-#endif // _DEBUG
-
 	// モデル描画
 	if (transform_.modelId != -1)
 	{
@@ -33,7 +21,13 @@ void Stage::Draw(void)
 
 void Stage::InitLoad(void)
 {
-	// モデルのロード
+	// ステージモデルの非同期読み込みを要求
+	resMng_.Load(ResourceManager::SRC::MODEL_MAIN_STAGE);
+}
+
+void Stage::InitModel(void)
+{
+	// 読み込み済みステージモデルを複製設定
 	transform_.SetModel(resMng_.LoadModelDuplicate(
 		ResourceManager::SRC::MODEL_MAIN_STAGE));
 }
