@@ -10,15 +10,18 @@ public:
 	T x, y;
 
 	// コンストラクタ
-	constexpr Vector2Template(void) : x(static_cast<T>(0)), y(static_cast<T>(0)) {}
+	constexpr Vector2Template(void) 
+		: x(static_cast<T>(0))
+		, y(static_cast<T>(0)) {}
 
 	// コンストラクタ
-	constexpr Vector2Template(T vX, T vY) : x(vX), y(vY) {}
+	constexpr Vector2Template(T vX, T vY) 
+		: x(vX), y(vY) {}
 
 	template <typename U>
 	constexpr Vector2Template(const Vector2Template<U>& v)
-		: x(static_cast<T>(v.x)), y(static_cast<T>(v.y)) {
-	}
+		: x(static_cast<T>(v.x))
+		, y(static_cast<T>(v.y)) {}
 
 	// デストラクタ
 	~Vector2Template(void) = default;
