@@ -69,7 +69,7 @@ private:
 	static constexpr int UI_ID_RESULT = 0;
 	static constexpr int UI_ID_LOCKON = 1;
 
-	// ロックオンUIの中心位置（UV基準）・サイズ
+	// ロックオンUIの中心位置・サイズ
 	static constexpr Vector2F LOCKON_UI_CENTER = { 0.5f, 0.5f };
 	static constexpr float LOCKON_UI_SIZE = 50.0f;
 

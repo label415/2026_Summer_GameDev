@@ -23,7 +23,7 @@ bool Application::Init(void)
 
 	// ウィンドウサイズ
 	SetGraphMode(SCREEN_SIZE.x, SCREEN_SIZE.y, COLOR_BIT);
-	ChangeWindowMode(true);
+	ChangeWindowMode(false);
 	SetMultiThreadFlag(true);
 
 	// FPS制御初期化
