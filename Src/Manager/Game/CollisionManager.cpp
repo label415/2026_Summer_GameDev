@@ -23,7 +23,10 @@ void CollisionManager::Update(void)
 	);
 
 	// コライダーが存在しない場合は処理しない
-	if (colliders_.empty())return;
+	if (colliders_.empty())
+	{
+		return;
+	}
 
 	// 前回の衝突結果を全コライダークリア
 	for (auto& col : colliders_)
@@ -37,18 +40,27 @@ void CollisionManager::Update(void)
 	// 総当たり判定
 	for (size_t i = 0; i < colliders_.size(); ++i)
 	{
+		auto colA = colliders_[i].lock();
+		if (!colA || !colA->GetIsCollider())
+		{
+			continue;
+		}
+
 		for (size_t j = i + 1; j < colliders_.size(); ++j)
 		{
-			auto colA = colliders_[i].lock();
 			auto colB = colliders_[j].lock();
 
 			// コライダーが無効化されている場合はスキップ
-			if (!colA || !colB
-				|| !colA->GetIsCollider()
-				|| !colB->GetIsCollider()) continue;
+			if (!colB || !colB->GetIsCollider())
+			{
+				continue;
+			}
 
 			// お互いが対象タグに含まれているか確認
-			if (!CanCollide(*colA, *colB))continue;
+			if (!CanCollide(*colA, *colB))
+			{
+				continue;
+			}
 
 			// 判定および結果の格納
 			ResolveCollision(colA, colB);
@@ -156,13 +168,7 @@ void CollisionManager::ResolveCollision(
 	if (isHit)
 	{
 		// プレイヤーと敵武器の接触時は壁による遮蔽チェックを行う
-		bool isPlayerVsEnemyWeapon =
-			(colA->GetTag() == ColliderBase::TAG::PLAYER
-				&& colB->GetTag() == ColliderBase::TAG::ENEMY_WEAPON)
-			|| (colB->GetTag() == ColliderBase::TAG::PLAYER
-				&& colA->GetTag() == ColliderBase::TAG::ENEMY_WEAPON);
-
-		if (isPlayerVsEnemyWeapon
+		if (IsPlayerVsEnemyWeapon(*colA, *colB)
 			&& colA->GetFollow() != nullptr
 			&& colB->GetFollow() != nullptr
 			&& CheckWallOcclusion(colA->GetFollow()->pos, colB->GetFollow()->pos))
@@ -171,15 +177,27 @@ void CollisionManager::ResolveCollision(
 		}
 
 		// 対象タグに含まれていたら格納
-		if (colA->IsTargetTag(colB->GetTag())) {
+		if (colA->IsTargetTag(colB->GetTag()))
+		{
 			colA->SetHitCollider(colB);
 		}
 
 		// 対象タグに含まれていたら格納
-		if (colB->IsTargetTag(colA->GetTag())) {
+		if (colB->IsTargetTag(colA->GetTag()))
+		{
 			colB->SetHitCollider(colA);
 		}
 	}
+}
+
+bool CollisionManager::IsPlayerVsEnemyWeapon(
+	const ColliderBase& a,
+	const ColliderBase& b) const
+{
+	return (a.GetTag() == ColliderBase::TAG::PLAYER
+			&& b.GetTag() == ColliderBase::TAG::ENEMY_WEAPON)
+		|| (b.GetTag() == ColliderBase::TAG::PLAYER
+			&& a.GetTag() == ColliderBase::TAG::ENEMY_WEAPON);
 }
 
 bool CollisionManager::CheckWallOcclusion(const VECTOR& start, const VECTOR& end)
@@ -189,7 +207,7 @@ bool CollisionManager::CheckWallOcclusion(const VECTOR& start, const VECTOR& end
 
 	ColliderLine tempLine(
 		ColliderBase::TAG::NONE,
-		targetTags, nullptr, start,end);
+		targetTags, nullptr, start, end);
 
 	// ステージコライダーを探して線コライダーとの交差を判定
 	for (const auto& col : colliders_)
@@ -197,14 +215,22 @@ bool CollisionManager::CheckWallOcclusion(const VECTOR& start, const VECTOR& end
 		auto locked = col.lock();
 		if (!locked
 			|| locked->GetShape() != ColliderBase::SHAPE::MODEL
-			|| locked->GetTag() != ColliderBase::TAG::STAGE)continue;
+			|| locked->GetTag() != ColliderBase::TAG::STAGE)
+		{
+			continue;
+		}
 
 		auto modelCol = std::dynamic_pointer_cast<ColliderModel>(locked);
-		if (!modelCol || !modelCol->GetIsCollider())continue;
+		if (!modelCol || !modelCol->GetIsCollider())
+		{
+			continue;
+		}
 
 		// CollisionUtility の線分 vs モデル交差判定
-		if (CollisionUtility::IsHit(
-			tempLine, *modelCol))return true;
+		if (CollisionUtility::IsHit(tempLine, *modelCol))
+		{
+			return true;
+		}
 	}
 	return false;
 }

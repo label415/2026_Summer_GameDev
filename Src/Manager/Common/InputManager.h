@@ -58,7 +58,7 @@ public:
 	};
 
 	// ゲームコントローラーの入力情報
-	struct JOYPAD_IN_STATE
+	struct JoypadInState
 	{
 		unsigned char ButtonsOld[static_cast<int>(JOYPAD_BTN::MAX)]; // 1フレーム前のボタン入力値
 		unsigned char ButtonsNew[static_cast<int>(JOYPAD_BTN::MAX)]; // 現フレームのボタン入力値
@@ -121,7 +121,7 @@ public:
 	float GetMouseWheelRot(void) const { return mouseWheelRotVolF_; }
 
 	// コントローラの入力情報を取得する
-	JOYPAD_IN_STATE GetJPadInputState(JOYPAD_NO no);
+	JoypadInState GetJPadInputState(JOYPAD_NO no);
 
 	// ボタンが押されているか判定
 	bool IsPadBtnNew(JOYPAD_NO no, JOYPAD_BTN btn) const { return padInfos_[static_cast<int>(no)].IsNew[static_cast<int>(btn)]; }
@@ -210,7 +210,7 @@ private:
 	static constexpr int DINPUT_PS_BTN_R2 = 7;
 
 	// パッド情報
-	JOYPAD_IN_STATE padInfos_[PAD_INFO_MAX];
+	JoypadInState padInfos_[PAD_INFO_MAX];
 
 	// デフォルトコンストラクタをprivateにして、
 	// 外部から生成できない様にする

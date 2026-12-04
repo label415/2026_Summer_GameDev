@@ -10,8 +10,6 @@ ActorBase::ActorBase(void)
 	, transform_(Transform())
 	, isAlive_(true)
 {
-	// 所有コライダーマップを空に初期化
-	ownColliders_.clear();
 }
 
 void ActorBase::LoadEnd(void)

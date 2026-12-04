@@ -13,22 +13,16 @@ Quaternion::Quaternion(void)
 }
 
 Quaternion::Quaternion(const VECTOR& rad)
+	: Quaternion(Euler(rad.x, rad.y, rad.z))
 {
-	// オイラー角(ラジアン)からクォータニオンへ変換して初期化
-	Quaternion q = Euler(rad.x, rad.y, rad.z);
-	w = q.w;
-	x = q.x;
-	y = q.y;
-	z = q.z;
 }
 
 Quaternion::Quaternion(double ww, double wx, double wy, double wz)
+	: w(ww)
+	, x(wx)
+	, y(wy)
+	, z(wz)
 {
-	// 各成分を直接設定
-	w = ww;
-	x = wx;
-	y = wy;
-	z = wz;
 }
 
 Quaternion Quaternion::Euler(double radX, double radY, double radZ)
@@ -62,14 +56,14 @@ Quaternion Quaternion::Mult(const Quaternion& q1, const Quaternion& q2)
 	Quaternion ret = Quaternion();
 	double d1, d2, d3, d4;
 
-	// wの計算 
+	// wの計算
 	d1 = q1.w * q2.w;
 	d2 = -q1.x * q2.x;
 	d3 = -q1.y * q2.y;
 	d4 = -q1.z * q2.z;
 	ret.w = d1 + d2 + d3 + d4;
 
-	// xの計算 
+	// xの計算
 	d1 = q1.w * q2.x;
 	d2 = q2.w * q1.x;
 	d3 = q1.y * q2.z;
@@ -101,7 +95,6 @@ Quaternion Quaternion::AngleAxis(double rad, VECTOR axis)
 	double c, s;
 
 	// Unityに合わせる
-	// ret.w = ret.x = ret.y = ret.z = 0.0;
 	ret.w = 1.0;
 	ret.x = ret.y = ret.z = 0.0;
 
@@ -349,7 +342,7 @@ Quaternion Quaternion::Normalize(const Quaternion& q)
 {
 	// 長さの逆数を掛けて正規化したクォータニオンを返す
 	float scale = 1.0f / static_cast<float>(q.Length());
-	VECTOR v = VScale(q.xyz(), scale);
+	VECTOR v = VScale(q.GetXYZ(), scale);
 	Quaternion ret = Quaternion(q.w * scale, v.x, v.y, v.z);
 	return ret;
 }
@@ -377,23 +370,25 @@ Quaternion Quaternion::Inverse(void) const
 	// 共役クォータニオンをノルム2乗で割って逆クォータニオンを算出
 	double n = 1.0f / (w * w + x * x + y * y + z * z);
 	Quaternion tmp = Quaternion(w, -x, -y, -z);
-	return Quaternion(tmp.w * n, tmp.x * n, tmp.y * n, tmp.z * n);;
+	return Quaternion(tmp.w * n, tmp.x * n, tmp.y * n, tmp.z * n);
 }
 
 Quaternion Quaternion::Slerp(const Quaternion& from, const Quaternion& to, double t)
 {
-	// 補間係数 t を 0.0?1.0 にクランプして球面線形補間を実行
+	// 補間係数 t を 0.0～1.0 にクランプして球面線形補間を実行
 	if (t > 1) t = 1;
 	if (t < 0) t = 0;
 	return SlerpUnclamped(from, to, (float)t);
 }
 
-inline float SIGN(float x) {
+inline float SIGN(float x)
+{
 	// 数値の符号を +1.0 / -1.0 で返す
 	return (x >= 0.0f) ? +1.0f : -1.0f;
 }
 
-inline float NORM(float a, float b, float c, float d) {
+inline float NORM(float a, float b, float c, float d)
+{
 	// 4要素ベクトルのユークリッドノルムを算出
 	return sqrtf(a * a + b * b + c * c + d * d);
 }
@@ -407,7 +402,6 @@ Quaternion Quaternion::FromToRotation(const VECTOR& fromDir, const VECTOR& toDir
 	{
 		auto r = VCross(fromDir, AsoUtility::DIR_R);
 		axis = VCross(r, fromDir);
-		// if (axis.sqrMagnitude < 0.000001f)
 		float len = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
 		if (len < AsoUtility::EPSILON)
 		{
@@ -455,8 +449,7 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 		return a;
 	}
 
-
-	float cosHalfAngle = (float)(a.w * b.w) + VDot(a.xyz(), b.xyz());
+	float cosHalfAngle = (float)(a.w * b.w) + VDot(a.GetXYZ(), b.GetXYZ());
 
 	if (cosHalfAngle >= 1.0f || cosHalfAngle <= -1.0f)
 	{
@@ -465,7 +458,6 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 	}
 	else if (cosHalfAngle < 0.0f)
 	{
-		// b.xyz() = -b.xyz();
 		b.x = b.x * -1.0f;
 		b.y = b.y * -1.0f;
 		b.z = b.z * -1.0f;
@@ -491,9 +483,7 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 		blendB = t;
 	}
 
-	// Quaternion result = Quaternion(blendA * a.xyz() + blendB * b.xyz(), blendA * a.w + blendB * b.w);
-	VECTOR v = VAdd(VScale(a.xyz(), blendA), VScale(b.xyz(), blendB));
-	// Quaternion result = Quaternion(v.x, v.y, v.z, blendA * a.w + blendB * b.w);
+	VECTOR v = VAdd(VScale(a.GetXYZ(), blendA), VScale(b.GetXYZ(), blendB));
 	Quaternion result = Quaternion(blendA * a.w + blendB * b.w, v.x, v.y, v.z);
 	if (result.LengthSquared() > 0.0f)
 	{
@@ -524,8 +514,7 @@ void Quaternion::ToAngleAxis(float* angle, VECTOR* axis)
 	float den = sqrtf(1.0f - (float)(this->w * this->w));
 	if (den > AsoUtility::EPSILON_SMALL)
 	{
-		// axis = q->xyz / den;
-		auto v = this->xyz();
+		auto v = this->GetXYZ();
 		axis->x = v.x / den;
 		axis->y = v.y / den;
 		axis->z = v.z / den;

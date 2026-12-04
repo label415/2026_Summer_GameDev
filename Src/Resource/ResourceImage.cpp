@@ -1,21 +1,21 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "ResourceImage.h"
 
 ResourceImage::ResourceImage(const std::wstring& path)
 	: ResourceBase(TYPE::IMG, path)
 {
-	// ’Pˆê‰æ‘œƒŠƒ\[ƒX‚Æ‚µ‚ÄŠî’êƒNƒ‰ƒX‚ğ‰Šú‰»
+	// å˜ä¸€ç”»åƒãƒªã‚½ãƒ¼ã‚¹ã¨ã—ã¦åŸºåº•ã‚¯ãƒ©ã‚¹ã‚’åˆæœŸåŒ–
 }
 
 void ResourceImage::Load(void)
 {
-	// ‰æ‘œƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚İƒnƒ“ƒhƒ‹‚ğæ“¾
+	// ç”»åƒãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã¿ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
 	handleId_ = LoadGraph(path_.c_str());
 }
 
 void ResourceImage::Release(void)
 {
-	// “Ç‚İ‚İÏ‚İ‚Ì‰æ‘œƒnƒ“ƒhƒ‹‚ª‘¶İ‚·‚ê‚Î‰ğ•ú
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ã®ç”»åƒãƒãƒ³ãƒ‰ãƒ«ãŒå­˜åœ¨ã™ã‚Œã°è§£æ”¾
 	if (handleId_ != -1)
 	{
 		DeleteGraph(handleId_);

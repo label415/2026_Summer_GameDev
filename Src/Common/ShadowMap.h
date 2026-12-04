@@ -18,7 +18,7 @@ public:
 	// シャドウマップの描画範囲を設定
 	void AddShadowMapDrawArea(VECTOR minPos, VECTOR maxPos) { SetShadowMapDrawArea(shadowId_, minPos, maxPos); }
 
-	// シャドウマップの深度を調整	
+	// シャドウマップの深度を調整
 	void AddShadowMapAdjustDepth(float depth) { SetShadowMapAdjustDepth(shadowId_, depth); }
 
 	// シャドウマップへの描画の準備
@@ -48,4 +48,3 @@ private:
 	int shadowId_;
 
 };
-

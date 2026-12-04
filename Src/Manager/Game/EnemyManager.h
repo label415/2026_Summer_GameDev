@@ -45,4 +45,3 @@ private:
 	std::vector<std::shared_ptr<EnemyBase>> enemies_;
 
 };
-

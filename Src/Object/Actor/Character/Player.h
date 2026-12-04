@@ -53,7 +53,7 @@ public:
 	};
 
 	// 攻撃コンボ制御
-	struct ATTACK_COMBO
+	struct AttackCombo
 	{
 		// アニメーション種別
 		ANIM_TYPE animType = ANIM_TYPE::IDLE;
@@ -82,11 +82,9 @@ public:
 		// 追加の更新処理
 		std::function<void(void)> extraUpdate = nullptr;
 		// 追加の割込条件
-		std::function<bool(ATTACK_COMBO&)> isExtraInterrupt = nullptr;
+		std::function<bool(AttackCombo&)> isExtraInterrupt = nullptr;
 		// 追加の終了条件
 		std::function<bool(void)> isExtraEnd = nullptr;
-		// 更新ステップ
-		float step = 0.0f;
 
 		// コンボ受付有効ステップ
 		bool IsValidCombo(float step) const
@@ -131,7 +129,7 @@ public:
 	// 攻撃時スタミナ消費量
 	static constexpr float CONSUMPTION_ST_ATTACK = 23.0f;
 	// スタミナ枯渇時のクールタイム
-	static constexpr float CT = 2.0f;
+	static constexpr float ST_EMPTY_COOL_TIME = 2.0f;
 
 	// 敵本体接触時の被ダメージ
 	static constexpr float DAMAGE_ENEMY_BODY = 20.0f;
@@ -151,9 +149,6 @@ public:
 	static constexpr float EFFECT_RECOVERY_SCALE = 10.0f;
 	// 回復エフェクトY軸オフセット
 	static constexpr float EFFECT_RECOVERY_OFFSET_Y = 100.0f;
-
-	// 敵接触時の押し出し量
-	static constexpr int PUSH_BACK_POWER = 20;
 
 	// ターゲット追従時の回転Slerp補間係数
 	static constexpr float ROT_TARGET_SLERP_RATE = 0.1f;
@@ -220,9 +215,6 @@ public:
 	// 初期スポーン位置
 	static constexpr VECTOR INITIAL_POS = { 0.0f, 0.0f, -1000.0f };
 
-	// 攻撃判定発生時間
-	static constexpr float STATE_ATTACK_COLLIDER = 18.0f;
-
 	// コンストラクタ
 	Player(void);
 
@@ -284,7 +276,6 @@ private:
 	// アニメーションを固定化する座標
 	static constexpr VECTOR LOCK_POS1 = { 0.0f, 78.0f, 0.0f };
 	static constexpr VECTOR LOCK_POS2 = { 0.0f, 20.0f, 0.0f };
-	static constexpr VECTOR LOCK_POS3 = { 0.0f, 20.0f, 0.0f };
 	static constexpr VECTOR LOCK_POS4 = { 0.0f, 30.0f, 0.0f };
 
 	// アニメーションを固定化するフレーム
@@ -302,16 +293,11 @@ private:
 	// 衝突判定用カプセル球体半径
 	static constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
-	// 移動速度上限
-	static constexpr float MAX_MOVE_SPEED = 100.0f;
-	// 移動量減衰の補間係数
-	static constexpr float MOVE_DECEL_RATE = 0.0001f;
-
 	// 無敵時間
 	static constexpr float INVINCIBLE_TIME = 2.0f;
 
 	// 攻撃コンボデータ
-	std::map<STATE_ATTACK_COMBO, ATTACK_COMBO> atkComboData_;
+	std::map<STATE_ATTACK_COMBO, AttackCombo> atkComboData_;
 	// 状態
 	STATE state_;
 	// 初期角度を保存
@@ -359,5 +345,19 @@ private:
 	void ConsumeSt(float delta);
 	// スタミナ回復処理
 	void RecoverSt(float amount);
+
+	// 地上通常状態（待機・歩行・ダッシュ）かどうかを判定
+	bool IsGroundNeutralState(void) const;
+	// スタミナ自然回復が可能な状態かどうかを判定
+	bool CanRecoverSt(void) const;
+	// 回復アクションを開始できるか判定
+	bool CanStartRecovery(bool isRecoveryInput) const;
+
+	// 攻撃処理の細分化ヘルパー
+	void TryStartAttack(bool isAttackInput);
+	void UpdateAttackStepMove(const AttackCombo& comboData, float currentStep);
+	void UpdateAttackComboAndCollider(AttackCombo& comboData, float currentStep, bool isAttackInput);
+	void TryTransitionNextCombo(AttackCombo& comboData, float currentStep);
+	void SetWeaponsColliderActive(bool isActive);
 
 };

@@ -1,4 +1,4 @@
-#include "../../Common/Transform.h"
+ï»¿#include "../../Common/Transform.h"
 #include "ColliderModel.h"
 ColliderModel::ColliderModel(
 	TAG tag, const std::vector<TAG>& targetTags,
@@ -10,15 +10,15 @@ ColliderModel::ColliderModel(
 
 void ColliderModel::AddExcludeFrameId(const std::wstring& name)
 {
-	// ƒtƒŒ[ƒ€”‚ğæ“¾
+	// ãƒ•ãƒ¬ãƒ¼ãƒ æ•°ã‚’å–å¾—
 	int num = MV1GetFrameNum(follow_->modelId);
 	for (int i = 0; i < num; i++)
 	{
-		// ƒtƒŒ[ƒ€–¼Ì‚ğæ“¾
+		// ãƒ•ãƒ¬ãƒ¼ãƒ åç§°ã‚’å–å¾—
 		std::wstring frameName = MV1GetFrameName(follow_->modelId, i);
 		if (frameName.find(name) != std::wstring::npos)
 		{
-			// œŠOƒtƒŒ[ƒ€‚É’Ç‰Á
+			// é™¤å¤–ãƒ•ãƒ¬ãƒ¼ãƒ ã«è¿½åŠ 
 			excludeFrameIds_.push_back(i);
 		}
 	}
@@ -26,19 +26,19 @@ void ColliderModel::AddExcludeFrameId(const std::wstring& name)
 
 void ColliderModel::ClearExcludeFrame(void)
 {
-	// œŠO‘ÎÛƒtƒŒ[ƒ€IDƒŠƒXƒg‚ğƒNƒŠƒA
+	// é™¤å¤–å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ IDãƒªã‚¹ãƒˆã‚’ã‚¯ãƒªã‚¢
 	excludeFrameIds_.clear();
 }
 
 bool ColliderModel::IsExcludeFrame(int frameIdx) const
 {
-	// œŠO”»’è
+	// é™¤å¤–åˆ¤å®š
 	if (std::find(
 		excludeFrameIds_.begin(),
 		excludeFrameIds_.end(),
 		frameIdx) != excludeFrameIds_.end())
 	{
-		// œŠO‚ÉŠY“–‚·‚é
+		// é™¤å¤–ã«è©²å½“ã™ã‚‹
 		return true;
 	}
 	return false;
@@ -46,15 +46,15 @@ bool ColliderModel::IsExcludeFrame(int frameIdx) const
 
 void ColliderModel::AddTargetFrameId(const std::wstring& name)
 {
-	// ƒtƒŒ[ƒ€”‚ğæ“¾
+	// ãƒ•ãƒ¬ãƒ¼ãƒ æ•°ã‚’å–å¾—
 	int num = MV1GetFrameNum(follow_->modelId);
 	for (int i = 0; i < num; i++)
 	{
-		// ƒtƒŒ[ƒ€–¼Ì‚ğæ“¾
+		// ãƒ•ãƒ¬ãƒ¼ãƒ åç§°ã‚’å–å¾—
 		std::wstring frameName = MV1GetFrameName(follow_->modelId, i);
 		if (frameName.find(name) != std::wstring::npos)
 		{
-			// œŠOƒtƒŒ[ƒ€‚É’Ç‰Á
+			// é™¤å¤–ãƒ•ãƒ¬ãƒ¼ãƒ ã«è¿½åŠ 
 			targetFrameIds_.push_back(i);
 		}
 	}
@@ -62,19 +62,19 @@ void ColliderModel::AddTargetFrameId(const std::wstring& name)
 
 void ColliderModel::ClearTargetFrame(void)
 {
-	// ”»’è‘ÎÛƒtƒŒ[ƒ€IDƒŠƒXƒg‚ğƒNƒŠƒA
+	// åˆ¤å®šå¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ IDãƒªã‚¹ãƒˆã‚’ã‚¯ãƒªã‚¢
 	targetFrameIds_.clear();
 }
 
 bool ColliderModel::IsTargetFrame(int frameIdx) const
 {
-	// œŠO”»’è
+	// é™¤å¤–åˆ¤å®š
 	if (std::find(
 		targetFrameIds_.begin(),
 		targetFrameIds_.end(),
 		frameIdx) != targetFrameIds_.end())
 	{
-		// œŠO‚ÉŠY“–‚·‚é
+		// é™¤å¤–ã«è©²å½“ã™ã‚‹
 		return true;
 	}
 	return false;

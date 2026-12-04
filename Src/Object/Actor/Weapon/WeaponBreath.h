@@ -105,4 +105,3 @@ private:
 	// 移動処理
 	void Move(void);
 };
-

@@ -1,29 +1,36 @@
-#pragma once
+ï»¿#pragma once
 
-// Vector2ƒeƒ“ƒvƒŒ[ƒgƒNƒ‰ƒX
+// Vector2ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆã‚¯ãƒ©ã‚¹
 template <typename T>
 class Vector2Template
 {
 public:
 
-	// ƒeƒ“ƒvƒŒ[ƒg•Ï”
+	// ãƒ†ãƒ³ãƒ—ãƒ¬ãƒ¼ãƒˆå¤‰æ•°
 	T x, y;
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	constexpr Vector2Template(void) 
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	constexpr Vector2Template(void)
 		: x(static_cast<T>(0))
-		, y(static_cast<T>(0)) {}
+		, y(static_cast<T>(0))
+	{
+	}
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
-	constexpr Vector2Template(T vX, T vY) 
-		: x(vX), y(vY) {}
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	constexpr Vector2Template(T vX, T vY)
+		: x(vX)
+		, y(vY)
+	{
+	}
 
 	template <typename U>
 	constexpr Vector2Template(const Vector2Template<U>& v)
 		: x(static_cast<T>(v.x))
-		, y(static_cast<T>(v.y)) {}
+		, y(static_cast<T>(v.y))
+	{
+	}
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~Vector2Template(void) = default;
 
 };
@@ -31,4 +38,3 @@ public:
 using Vector2 = Vector2Template<int>;
 
 using Vector2F = Vector2Template<float>;
-

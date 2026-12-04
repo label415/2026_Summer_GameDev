@@ -2,13 +2,11 @@
 #include "EnemyBase.h"
 
 EnemyBase::EnemyBase(const EnemyBase::EnemyData& data)
-	:
-	CharacterBase(),
-	type_(data.type),
-	hp_(data.hp),
-	defaultPos_(data.defaultPos),
-	moveRadius_(data.moveRadius),
-	deathAnimationTime_(0.0f)
+	: CharacterBase()
+	, type_(data.type)
+	, defaultPos_(data.defaultPos)
+	, moveRadius_(data.moveRadius)
+	, deathAnimationTime_(0.0f)
 {
 	// 初期座標の設定
 	transform_.pos = defaultPos_;
@@ -23,18 +21,12 @@ void EnemyBase::ChangeState(int state)
 
 bool EnemyBase::InMovableRange(void) const
 {
-	bool ret = false;
-
 	// 初期位置からの距離
 	float dis = static_cast<float>(
 		AsoUtility::SqrMagnitude(defaultPos_, transform_.pos));
 
 	// 指定距離判定
-	if (dis < moveRadius_ * moveRadius_)
-	{
-		return true;
-	}
-	return ret;
+	return dis < moveRadius_ * moveRadius_;
 }
 
 void EnemyBase::Draw(void)

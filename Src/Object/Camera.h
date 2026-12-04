@@ -11,7 +11,7 @@ class ColliderCapsule;
 class Camera : public ActorBase
 {
 public:
-	
+
 	// カメラモード
 	enum class MODE
 	{
@@ -150,6 +150,9 @@ private:
 	// ロックオン時のカメラ補間率
 	static constexpr float CAMERA_LOCKON_RATE = 0.1f;
 
+	// ロックオン時の水平角度更新を行う最小距離の二乗
+	static constexpr float LOCKON_MIN_HORIZONTAL_SQ = 1.0f;
+
 	// 衝突時の押し戻し試行回数
 	static constexpr int CNT_TRY_COLLISION_CAMERA = 10;
 	// 衝突時の押し戻し量
@@ -211,5 +214,20 @@ private:
 
 	// ターゲット切り替え入力
 	void HandleTargetSwitching(void);
+
+	// 期限切れのロックオン候補をリストから除外する
+	void PruneExpiredTargets(void);
+
+	// 角度(angles_)からクォータニオン姿勢を更新する
+	void UpdateRotationFromAngles(void);
+
+	// X軸回転角度を上限・下限内に制限する
+	void ClampAngleX(bool isLimit);
+
+	// ロックオン状態を解除すべきか判定する
+	bool ShouldCancelLockOn(
+		const std::shared_ptr<ColliderCapsule>& target,
+		const ActorBase& follow,
+		bool isLockOnTrg) const;
 
 };

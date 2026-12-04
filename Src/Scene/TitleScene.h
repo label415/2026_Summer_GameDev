@@ -1,8 +1,8 @@
-﻿#pragma once  
+﻿#pragma once
 #include "../Application.h"
-#include "SceneBase.h"  
+#include "../UI/MenuSelector.h"
+#include "SceneBase.h"
 
-class SkyDome;
 class UIManager;
 
 class TitleScene : public SceneBase
@@ -17,25 +17,25 @@ public:
 		MAX
 	};
 
-	// コンストラクタ  
+	// コンストラクタ
 	TitleScene(void);
 
-	// デストラクタ  
+	// デストラクタ
 	~TitleScene(void)override = default;
 
-	// 読み込み  
+	// 読み込み
 	void Load(void)override;
 
-	// 読み込み後の初期化  
+	// 読み込み後の初期化
 	void LoadEnd(void)override;
 
-	// 更新  
+	// 更新
 	void Update(void)override;
 
-	// 描画  
+	// 描画
 	void Draw(void)override;
 
-	// 解放  
+	// 解放
 	void Release(void)override;
 
 private:
@@ -80,11 +80,11 @@ private:
 	static constexpr int FONT_SIZE = 30;
 	static constexpr int FONT_THICKNESS = 30;
 
-	// 選択リスト  
+	// 選択リスト
 	std::wstring titleList_[LIST_MAX] =
 	{
-		L"GAME START",	// 続ける
-		L"QUIT",		// ゲームの終了  
+		L"GAME START",	// ゲーム開始
+		L"QUIT",		// ゲームの終了
 	};
 
 	// UI識別ID
@@ -99,16 +99,7 @@ private:
 	// UI管理
 	std::unique_ptr<UIManager> uiManager_;
 
-	// ポーズリストの選択  
-	int selectIndex_;
-
-	// 選択されているかの判定
-	bool isHovered_;
-
-	// スティック入力の判定
-	bool isStickInput_;
-
-	// メニュー項目インデックスからUI識別IDを取得する
-	int GetMenuUIId(int index) const { return static_cast<int>(UI_ID::MENU_START) + index; }
+	// メニュー選択コントローラ
+	MenuSelector menuSelector_;
 
 };

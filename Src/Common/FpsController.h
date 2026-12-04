@@ -26,7 +26,7 @@ public:
 private:
 
 	// 時間経過割合
-	static constexpr float  WAIT_MILLI = 1000.0f;
+	static constexpr float WAIT_MILLI = 1000.0f;
 
 	// 最大FPS
 	static constexpr int MAX_FPS = 1200;

@@ -3,7 +3,6 @@
 
 class ResourceManager;
 class SceneManager;
-class SoundManager;
 
 class SceneBase
 {
@@ -37,8 +36,5 @@ protected:
 
 	// シーン管理
 	SceneManager& scnMng_;
-
-	// サウンド管理
-	SoundManager& sndMng_;
 
 };

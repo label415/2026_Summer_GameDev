@@ -1,4 +1,4 @@
-#include "../../../Utility/AsoUtility.h"
+ï»¿#include "../../../Utility/AsoUtility.h"
 #include "../../Common/Transform.h"
 #include "ColliderModel.h"
 #include "ColliderLine.h"
@@ -14,7 +14,7 @@ ColliderLine::ColliderLine(
 
 VECTOR ColliderLine::GetPosStart(void) const
 {
-	// ’Ç]æ‚ªİ’è‚³‚ê‚Ä‚¢‚ê‚ÎAƒ[ƒJƒ‹À•W‚ğƒ[ƒ‹ƒhÀ•W‚É•ÏŠ·‚µ‚Ä•Ô‚·
+	// è¿½å¾“å…ˆãŒè¨­å®šã•ã‚Œã¦ã„ã‚Œã°ã€ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã«å¤‰æ›ã—ã¦è¿”ã™
 	if (follow_ != nullptr)
 	{
 		return GetRotPos(localPosStart_);
@@ -24,7 +24,7 @@ VECTOR ColliderLine::GetPosStart(void) const
 
 VECTOR ColliderLine::GetPosEnd(void) const
 {
-	// ’Ç]æ‚ªİ’è‚³‚ê‚Ä‚¢‚ê‚ÎAƒ[ƒJƒ‹À•W‚ğƒ[ƒ‹ƒhÀ•W‚É•ÏŠ·‚µ‚Ä•Ô‚·
+	// è¿½å¾“å…ˆãŒè¨­å®šã•ã‚Œã¦ã„ã‚Œã°ã€ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã‚’ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã«å¤‰æ›ã—ã¦è¿”ã™
 	if (follow_ != nullptr)
 	{
 		return GetRotPos(localPosEnd_);
@@ -36,9 +36,9 @@ void ColliderLine::DrawDebug(int color)
 {
 	VECTOR s = GetPosStart();
 	VECTOR e = GetPosEnd();
-	// ü•ª‚ğ•`‰æ
+	// ç·šåˆ†ã‚’æç”»
 	DrawLine3D(s, e, color);
-	// n“_EI“_‚ğ‹…‘Ì‚Å•â••\¦
+	// å§‹ç‚¹ãƒ»çµ‚ç‚¹ã‚’çƒä½“ã§è£œåŠ©è¡¨ç¤º
 	DrawSphere3D(s, RADIUS, DIV_NUM, color, color, true);
 	DrawSphere3D(e, RADIUS, DIV_NUM, color, color, true);
 }

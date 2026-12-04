@@ -4,6 +4,9 @@
 #include "../../UI/BillboardUI.h"
 #include "UIManager.h"
 
+UIManager::UIManager(void) = default;
+UIManager::~UIManager(void) = default;
+
 void UIManager::Add(std::unique_ptr<UIBase> ui)
 {
 	// 有効なUIインスタンスを管理配列へ追加する

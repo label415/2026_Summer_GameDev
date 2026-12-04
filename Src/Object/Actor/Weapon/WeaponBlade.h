@@ -58,4 +58,3 @@ private:
 	static constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
 };
-

@@ -7,7 +7,7 @@ class Quaternion
 public:
 
 	// クォータニオンの正規化に使用する最小値
-	static constexpr float kEpsilonNormalSqrt = 1e-15F;
+	static constexpr float EPSILON_NORMAL_SQRT = 1e-15F;
 
 	// クォータニオン成分（実部w、虚部x, y, z）
 	double w;
@@ -98,7 +98,7 @@ public:
 	double LengthSquared(void) const { return x * x + y * y + z * z + w * w; }
 
 	// 虚部ベクトル(x, y, z)を取得
-	VECTOR xyz(void) const { return { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) }; }
+	VECTOR GetXYZ(void) const { return { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) }; }
 
 	// 対象方向の回転
 	void ToAngleAxis(float* angle, VECTOR* axis);

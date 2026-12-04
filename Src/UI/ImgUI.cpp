@@ -1,4 +1,4 @@
-#include <algorithm>
+ï»¿#include <algorithm>
 #include <DxLib.h>
 #include "../Utility/AsoUtility.h"
 #include "ImgUI.h"
@@ -12,24 +12,24 @@ ImgUI::ImgUI(int img, Vector2F pos, Vector2F size, float angle, int alpha)
 
 void ImgUI::Draw(void)
 {
-	// ”ñ•\¦E‰æ‘œ–¢“Ç‚İ‚İEŠ®‘S“§–¾‚Í•`‰æ‚µ‚È‚¢
+	// éè¡¨ç¤ºãƒ»ç”»åƒæœªèª­ã¿è¾¼ã¿ãƒ»å®Œå…¨é€æ˜æ™‚ã¯æç”»ã—ãªã„
 	if (!active_ || img_ < 0 || alpha_ <= 0)
 	{
 		return;
 	}
 
-	// ‰æ‘œ‚ÌŒ³ƒTƒCƒY‚ğæ“¾‚µ‚Ä’†SÀ•W‚ğZo
+	// ç”»åƒã®å…ƒã‚µã‚¤ã‚ºã‚’å–å¾—ã—ã¦ä¸­å¿ƒåº§æ¨™ã‚’ç®—å‡º
 	Vector2F imgSize;
 	GetGraphSizeF(img_, &imgSize.x, &imgSize.y);
 
-	// “§‰ßw’è‚ª‚ ‚éê‡‚ÍƒAƒ‹ƒtƒ@ƒuƒŒƒ“ƒh‚ğ—LŒø‰»‚·‚é
+	// é€éæŒ‡å®šãŒã‚ã‚‹å ´åˆã¯ã‚¢ãƒ«ãƒ•ã‚¡ãƒ–ãƒ¬ãƒ³ãƒ‰ã‚’æœ‰åŠ¹åŒ–ã™ã‚‹
 	bool useAlpha = (alpha_ < MAX_ALPHA);
 	if (useAlpha)
 	{
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha_);
 	}
 
-	// w’èÀ•WEƒXƒP[ƒ‹E‰ñ“]Šp‚Å’†SŠî€•`‰æ‚ğs‚¤
+	// æŒ‡å®šåº§æ¨™ãƒ»ã‚¹ã‚±ãƒ¼ãƒ«ãƒ»å›è»¢è§’ã§ä¸­å¿ƒåŸºæº–æç”»ã‚’è¡Œã†
 	DrawRotaGraph3F(
 		pos_.x, pos_.y,
 		imgSize.x * AsoUtility::HALF,
@@ -37,7 +37,7 @@ void ImgUI::Draw(void)
 		size_.x, size_.y,
 		angle_, img_, true);
 
-	// ƒuƒŒƒ“ƒhİ’è‚ğŒ³‚É–ß‚·
+	// ãƒ–ãƒ¬ãƒ³ãƒ‰è¨­å®šã‚’å…ƒã«æˆ»ã™
 	if (useAlpha)
 	{
 		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
@@ -46,6 +46,6 @@ void ImgUI::Draw(void)
 
 void ImgUI::SetAlpha(int alpha)
 {
-	// “§‰ß“x‚ğ 0`255 ‚Ì”ÍˆÍ‚É§ŒÀ‚µ‚Äİ’è‚·‚é
+	// é€éåº¦ã‚’ 0ï½255 ã®ç¯„å›²ã«åˆ¶é™ã—ã¦è¨­å®šã™ã‚‹
 	alpha_ = std::clamp(alpha, 0, MAX_ALPHA);
 }

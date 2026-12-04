@@ -1,4 +1,4 @@
-#include "../../Common/Transform.h"
+ï»¿#include "../../Common/Transform.h"
 #include "ColliderBase.h"
 
 ColliderBase::ColliderBase(
@@ -17,27 +17,32 @@ ColliderBase::ColliderBase(
 
 void ColliderBase::Draw(void)
 {
-	// —LŒøE–³Œø‚É‰‚¶‚½ƒfƒoƒbƒO•`‰æF‚ğ‘I‘ğ
+	// æœ‰åŠ¹ãƒ»ç„¡åŠ¹ã«å¿œã˜ãŸãƒ‡ãƒãƒƒã‚°æç”»è‰²ã‚’é¸æŠ
 	int color = COLOR_INVALID;
 	if (isCollider_)
 	{
 		color = COLOR_VALID;
 	}
 
-	// ”h¶ƒNƒ‰ƒX‚²‚Æ‚ÌŒ`óƒfƒoƒbƒO•`‰æ‚ğÀs
+	// æ´¾ç”Ÿã‚¯ãƒ©ã‚¹ã”ã¨ã®å½¢çŠ¶ãƒ‡ãƒãƒƒã‚°æç”»ã‚’å®Ÿè¡Œ
 	DrawDebug(color);
 }
 
 VECTOR ColliderBase::GetRotPos(const VECTOR& localPos) const
 {
-	// ’Ç]‘Šè‚Ì‰ñ“]‚É‡‚í‚¹‚Äw’èƒ[ƒJƒ‹À•W‚ğ‰ñ“]‚µA
-	// Šî€À•W‚É‰Á‚¦‚é‚±‚Æ‚Åƒ[ƒ‹ƒhÀ•W‚Ö•ÏŠ·
+	if (!follow_)
+	{
+		return localPos;
+	}
+
+	// è¿½å¾“ç›¸æ‰‹ã®å›è»¢ã«åˆã‚ã›ã¦æŒ‡å®šãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã‚’å›è»¢ã—ã€
+	// åŸºæº–åº§æ¨™ã«åŠ ãˆã‚‹ã“ã¨ã§ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã¸å¤‰æ›
 	VECTOR localRotPos = follow_->quaRot.PosAxis(localPos);
 	return VAdd(follow_->pos, localRotPos);
 }
 
 void ColliderBase::ClearHitCollider(void)
 {
-	// ‘OƒtƒŒ[ƒ€‚ÌÕ“Ë‘ŠèƒŠƒXƒg‚ğƒNƒŠƒA
+	// å‰ãƒ•ãƒ¬ãƒ¼ãƒ ã®è¡çªç›¸æ‰‹ãƒªã‚¹ãƒˆã‚’ã‚¯ãƒªã‚¢
 	hitCollider_.clear();
 }

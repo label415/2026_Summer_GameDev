@@ -48,4 +48,9 @@ private:
 		const ColliderBase& a,
 		const ColliderBase& b) const;
 
+	// プレイヤーと敵武器の接触ペアかどうか判定
+	bool IsPlayerVsEnemyWeapon(
+		const ColliderBase& a,
+		const ColliderBase& b) const;
+
 };

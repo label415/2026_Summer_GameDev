@@ -1,8 +1,8 @@
-#include "MatrixUtility.h"
+ï»¿#include "MatrixUtility.h"
 
 MATRIX MatrixUtility::GetMatrixRotateXYZ(const VECTOR& euler)
 {
-	// ƒIƒCƒ‰[Šp‚©‚ç‰ñ“]s—ñXYZ‡‚ğæ“¾
+	// ã‚ªã‚¤ãƒ©ãƒ¼è§’ã‹ã‚‰å›è»¢è¡Œåˆ—XYZé †ã‚’å–å¾—
 	MATRIX ret = MGetIdent();
 	ret = MMult(ret, MGetRotX(euler.x));
 	ret = MMult(ret, MGetRotY(euler.y));
@@ -12,7 +12,7 @@ MATRIX MatrixUtility::GetMatrixRotateXYZ(const VECTOR& euler)
 
 MATRIX MatrixUtility::Multiplication(const VECTOR& childEuler, const VECTOR& parentEuler)
 {
-	// eq‚ÌƒIƒCƒ‰[Šp‚ğ‡¬‚·‚é
+	// è¦ªå­ã®ã‚ªã‚¤ãƒ©ãƒ¼è§’ã‚’åˆæˆã™ã‚‹
 	MATRIX parent = MatrixUtility::GetMatrixRotateXYZ(parentEuler);
 	MATRIX child = MatrixUtility::GetMatrixRotateXYZ(childEuler);
 	return MMult(child, parent);

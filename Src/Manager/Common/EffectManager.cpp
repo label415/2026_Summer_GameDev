@@ -7,9 +7,6 @@ EffectManager::EffectManager(void)
 	: nextHandle_(1)
 	, isSystemInitialized_(false)
 {
-	// コンテナを初期状態で空にしておく
-	effectResIds_.clear();
-	playInstances_.clear();
 }
 
 void EffectManager::InitEffekseer(void)
@@ -184,7 +181,7 @@ void EffectManager::SetPos(int playHandle, const VECTOR& pos)
 	// 管理中の再生インスタンスを検索
 	auto it = playInstances_.find(playHandle);
 	if (it == playInstances_.end())return;
-	
+
 	// 座標を保存して Effekseer 側へ反映
 	it->second.pos = pos;
 	SetPosPlayingEffekseer3DEffect(it->second.playId, pos.x, pos.y, pos.z);
@@ -206,7 +203,7 @@ void EffectManager::SetRot(int playHandle, const VECTOR& rot)
 	// 管理中の再生インスタンスを検索
 	auto it = playInstances_.find(playHandle);
 	if (it == playInstances_.end())return;
-	
+
 	// 回転を保存して Effekseer 側へ反映
 	it->second.rot = rot;
 	SetRotationPlayingEffekseer3DEffect(it->second.playId, rot.x, rot.y, rot.z);
@@ -226,7 +223,7 @@ void EffectManager::ApplyTransform(const PlayInstance& inst) const
 {
 	// 無効ハンドルには適用しない
 	if (inst.playId == -1)return;
-	
+
 	// 座標・回転・スケールを Effekseer 再生ハンドルへ反映
 	SetPosPlayingEffekseer3DEffect(inst.playId, inst.pos.x, inst.pos.y, inst.pos.z);
 	SetRotationPlayingEffekseer3DEffect(inst.playId, inst.rot.x, inst.rot.y, inst.rot.z);

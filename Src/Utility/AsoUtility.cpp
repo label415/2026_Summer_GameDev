@@ -397,13 +397,11 @@ double AsoUtility::AngleDeg(const VECTOR& from, const VECTOR& to)
 	auto fLen = SqrMagnitude(from);
 	auto tLen = SqrMagnitude(to);
 	auto denominator = sqrt(fLen * tLen);
-	if (denominator < kEpsilonNormalSqrt)
+	if (denominator < EPSILON_NORMAL_SQRT)
 	{
 		return 0.0f;
 	}
 
-	// float dot = std::clamp(Dot(from, to) / denominator, -1.0f, 1.0f);
-	// auto dot = Dot(from, to) / denominator;
 	auto dot = VDot(from, to) / denominator;
 	if (dot < -1.0f)
 	{

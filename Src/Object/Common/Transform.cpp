@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "../../Utility/AsoUtility.h"
 #include "Transform.h"
 
@@ -19,24 +19,24 @@ Transform::Transform(void)
 
 void Transform::Update(void)
 {
-	// ‘å‚«‚³
+	// å¤§ãã•
 	matScl = MGetScale(scl);
 
-	// ‰ñ“]
+	// å›è»¢
 	rot = quaRot.ToEuler();
 	matRot = quaRot.ToMatrix();
 
-	// ˆÊ’u
+	// ä½ç½®
 	matPos = MGetTranslate(pos);
 
-	// s—ñ‚Ì‡¬
+	// è¡Œåˆ—ã®åˆæˆ
 	MATRIX mat = MGetIdent();
 	mat = MMult(mat, matScl);
 	Quaternion q = quaRot.Mult(quaRotLocal);
 	mat = MMult(mat, q.ToMatrix());
 	mat = MMult(mat, matPos);
 
-	// s—ñ‚ğƒ‚ƒfƒ‹‚É”»’è
+	// è¡Œåˆ—ã‚’ãƒ¢ãƒ‡ãƒ«ã«åˆ¤å®š
 	if (modelId != -1)
 	{
 		MV1SetMatrix(modelId, mat);

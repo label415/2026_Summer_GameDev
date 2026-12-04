@@ -1,5 +1,5 @@
 ﻿#pragma once
-#include<vector>
+#include <vector>
 #include <string>
 #include "ColliderBase.h"
 
@@ -42,7 +42,6 @@ protected:
 	std::vector<int> targetFrameIds_;
 
 	// デバッグ用描画
-	void DrawDebug(int color)override {};
+	void DrawDebug(int /*color*/)override {}
 
 };
-

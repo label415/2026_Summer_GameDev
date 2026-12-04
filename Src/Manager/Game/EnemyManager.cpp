@@ -74,7 +74,6 @@ void EnemyManager::LoadCsvData(void)
 		}
 		// １行をカンマ区切りで分割
 		strSplit = AsoUtility::Split(line, ',');
-		EnemyBase* enemy = nullptr;
 		// 構造体に合わせて読込データを格納
 		EnemyBase::EnemyData data = EnemyBase::EnemyData();
 		int idx1 = 0;
@@ -87,9 +86,9 @@ void EnemyManager::LoadCsvData(void)
 		// 初期座標
 		data.defaultPos =
 		{
-		stof(strSplit[idx1++]),
-		stof(strSplit[idx1++]),
-		stof(strSplit[idx1++])
+			stof(strSplit[idx1++]),
+			stof(strSplit[idx1++]),
+			stof(strSplit[idx1++])
 		};
 		// 移動可能範囲
 		data.moveRadius = stof(strSplit[idx1++]);
@@ -99,7 +98,6 @@ void EnemyManager::LoadCsvData(void)
 	}
 	ifs.close();
 }
-
 
 void EnemyManager::Create(const EnemyBase::EnemyData& data)
 {

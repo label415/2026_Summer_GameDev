@@ -1,7 +1,5 @@
-﻿#include <chrono>
-#include <DxLib.h>
+﻿#include <DxLib.h>
 #include "../../Scene/Loading/Loading.h"
-#include "../../Common/Fader.h"
 #include "../../Scene/TitleScene.h"
 #include "../../Scene/GameScene.h"
 #include "../../Scene/PauseScene.h"
@@ -22,9 +20,6 @@ void SceneManager::Init(void)
 	// カメラ
 	camera_ = std::make_shared<Camera>();
 	camera_->LoadEnd();
-
-	// デルタタイム
-	preTime_ = std::chrono::system_clock::now();
 
 	// 3D用の設定
 	Init3D();
@@ -89,7 +84,10 @@ void SceneManager::PushScene(SCENE_ID sceneId)
 void SceneManager::PopScene(void)
 {
 	// 最後の1シーンは残す
-	if (scenes_.size() <= 1)return;
+	if (scenes_.size() <= 1)
+	{
+		return;
+	}
 
 	// 末尾のシーンを解放して削除する
 	scenes_.back()->Release();
@@ -103,7 +101,10 @@ void SceneManager::Update(void)
 	load_->Update();
 
 	// ロード中はシーンを更新しない
-	if (load_->GetIsLoading())return;
+	if (load_->GetIsLoading())
+	{
+		return;
+	}
 
 	// 非同期ロード完了後に1回だけLoadEnd()を実行する
 	if (wasLoading && !scenes_.empty() && scenes_.back())
@@ -131,7 +132,10 @@ void SceneManager::Draw(void)
 	load_->Draw();
 
 	// ロード中はシーンを更新しない
-	if (load_->GetIsLoading())return;
+	if (load_->GetIsLoading())
+	{
+		return;
+	}
 
 	// カメラの描画前設定を行う
 	camera_->SetBeforeDraw();
@@ -217,7 +221,7 @@ void SceneManager::ResetSceneResources(void)
 	SoundManager::GetInstance().AllStopSound();
 	EffectManager::GetInstance().AllStop();
 	ResourceManager::GetInstance().Reset();
-	
+
 	// カメラのリセット
 	if (camera_)
 	{
@@ -228,6 +232,5 @@ void SceneManager::ResetSceneResources(void)
 SceneManager::SceneManager(void)
 	: sceneId_(SCENE_ID::NONE)
 	, nextSceneId_(SCENE_ID::NONE)
-	, deltaTime_(0.0f)
 {
 }

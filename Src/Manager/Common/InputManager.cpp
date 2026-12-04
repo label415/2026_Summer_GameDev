@@ -132,7 +132,7 @@ void InputManager::Release(void)
 	// パッド情報配列を初期状態へリセット
 	for (auto& pad : padInfos_)
 	{
-		pad = JOYPAD_IN_STATE();
+		pad = JoypadInState();
 	}
 }
 
@@ -226,7 +226,6 @@ void InputManager::SetJPadInState(JOYPAD_NO jpNo)
 		stateNow.ButtonsNew[i] = stateNew.ButtonsNew[i];
 
 		stateNow.IsOld[i] = stateNow.IsNew[i];
-		// stateNow.IsNew[i] = stateNow.ButtonsNew[i] == 128 || stateNow.ButtonsNew[i] == 255;
 		stateNow.IsNew[i] = stateNow.ButtonsNew[i] > 0;
 
 		stateNow.IsTrgDown[i] = stateNow.IsNew[i] && !stateNow.IsOld[i];
@@ -243,7 +242,10 @@ void InputManager::SetJPadInState(JOYPAD_NO jpNo)
 void InputManager::SetMouseFlag(bool isFlag)
 {
 	// 既に同じ表示設定であれば何もしない
-	if (isMouseFlag_ == isFlag)return;
+	if (isMouseFlag_ == isFlag)
+	{
+		return;
+	}
 
 	// 表示フラグと移動量を更新
 	isMouseFlag_ = isFlag;
@@ -261,21 +263,19 @@ void InputManager::SetMouseFlag(bool isFlag)
 	SetMouseDispFlag(isMouseFlag_);
 }
 
-InputManager::JOYPAD_IN_STATE InputManager::GetJPadInputState(JOYPAD_NO no)
+InputManager::JoypadInState InputManager::GetJPadInputState(JOYPAD_NO no)
 {
 	// 返却用の入力情報構造体を初期化
-	JOYPAD_IN_STATE ret = JOYPAD_IN_STATE();
+	JoypadInState ret = JoypadInState();
 
 	// 接続されているコントローラ種別を判定してマッピングを分岐
 	auto type = GetJPadType(no);
-	
+
 	switch (type)
 	{
 	case InputManager::JOYPAD_TYPE::OTHER:
 		break;
 	case InputManager::JOYPAD_TYPE::XBOX_360:
-	{
-	}
 		break;
 	case InputManager::JOYPAD_TYPE::XBOX_ONE:
 	{
@@ -291,22 +291,22 @@ InputManager::JOYPAD_IN_STATE InputManager::GetJPadInputState(JOYPAD_NO no)
 
 		// 各ボタン入力を共通ボタンIDへ格納
 		idx = static_cast<int>(JOYPAD_BTN::TOP);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_Y];// Y
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_Y]; // Y
 
 		idx = static_cast<int>(JOYPAD_BTN::LEFT);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_X];// X
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_X]; // X
 
 		idx = static_cast<int>(JOYPAD_BTN::RIGHT);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_B];// B
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_B]; // B
 
 		idx = static_cast<int>(JOYPAD_BTN::DOWN);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_A];// A
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_A]; // A
 
 		idx = static_cast<int>(JOYPAD_BTN::START);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_START];// START
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_XBOX_BTN_START]; // START
 
 		idx = static_cast<int>(JOYPAD_BTN::R_TRIGGER);
-		ret.ButtonsNew[idx] = x.RightTrigger;// R_TRIGGER
+		ret.ButtonsNew[idx] = x.RightTrigger; // R_TRIGGER
 
 		idx = static_cast<int>(JOYPAD_BTN::L_TRIGGER);
 		ret.ButtonsNew[idx] = x.LeftTrigger; // L_TRIGGER
@@ -314,11 +314,10 @@ InputManager::JOYPAD_IN_STATE InputManager::GetJPadInputState(JOYPAD_NO no)
 		// 左スティック
 		ret.AKeyLX = d.X;
 		ret.AKeyLY = d.Y;
-		
+
 		// 右スティック
 		ret.AKeyRX = d.Rx;
 		ret.AKeyRY = d.Ry;
-
 	}
 		break;
 	case InputManager::JOYPAD_TYPE::DUAL_SHOCK_4:
@@ -334,19 +333,19 @@ InputManager::JOYPAD_IN_STATE InputManager::GetJPadInputState(JOYPAD_NO no)
 
 		// 各ボタン入力を共通ボタンIDへ格納
 		idx = static_cast<int>(JOYPAD_BTN::TOP);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_TRIANGLE];// △
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_TRIANGLE]; // △
 
 		idx = static_cast<int>(JOYPAD_BTN::LEFT);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_SQUARE];// □
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_SQUARE]; // □
 
 		idx = static_cast<int>(JOYPAD_BTN::RIGHT);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_CIRCLE];// 〇
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_CIRCLE]; // 〇
 
 		idx = static_cast<int>(JOYPAD_BTN::DOWN);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_CROSS];// ×
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_CROSS]; // ×
 
 		idx = static_cast<int>(JOYPAD_BTN::R_TRIGGER);
-		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_R2];// R_TRIGGER
+		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_R2]; // R_TRIGGER
 
 		idx = static_cast<int>(JOYPAD_BTN::L_TRIGGER);
 		ret.ButtonsNew[idx] = d.Buttons[DINPUT_PS_BTN_L2]; // L_TRIGGER
@@ -354,11 +353,10 @@ InputManager::JOYPAD_IN_STATE InputManager::GetJPadInputState(JOYPAD_NO no)
 		// 左スティック
 		ret.AKeyLX = d.X;
 		ret.AKeyLY = d.Y;
-		
+
 		// 右スティック
 		ret.AKeyRX = d.Z;
 		ret.AKeyRY = d.Rz;
-
 	}
 		break;
 	case InputManager::JOYPAD_TYPE::SWITCH_JOY_CON_L:
@@ -381,7 +379,7 @@ VECTOR InputManager::GetDirectionXZAKey(int aKeyX, int aKeyY) const
 	// スティックの個々の入力値は、
 	// -1000.0f ～ 1000.0f の範囲で返ってくるが、
 	// X:1000.0f、Y:1000.0fになることは無い(1000と500くらいが最大)
-	
+
 	// スティックの入力値を -1.0 ～ 1.0 に正規化
 	float dirX = static_cast<float>(aKeyX) / AKEY_VAL_MAX;
 	float dirZ = static_cast<float>(aKeyY) / AKEY_VAL_MAX;

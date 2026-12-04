@@ -162,49 +162,25 @@ int AnimationController::GetPlayType(int type) const
 
 bool AnimationController::GetIsEnd(void) const
 {
-	bool ret = false;
-
 	if (isLoop_)
 	{
-		// ループ設定されているなら、
-		// 無条件で終了しないを返す
-		return ret;
+		// ループ設定されているなら無条件で終了しない
+		return false;
 	}
 
-	if (playAnim_.step >= playAnim_.totalTime)
-	{
-		// 再生時間を過ぎたらtrue
-		return true;
-	}
-
-	return ret;
+	return playAnim_.step >= playAnim_.totalTime;
 }
 
 bool AnimationController::GetIsEnd(int type) const
 {
 	// 指定アニメーションが未登録なら終了していない扱いとする
 	auto it = animations_.find(type);
-	if (it == animations_.end()) {
+	if (it == animations_.end())
+	{
 		return false;
 	}
 
-	bool ret = false;
-
-	if (isLoop_)
-	{
-		// ループ設定されているなら、
-		// 無条件で終了しないを返す
-		return ret;
-	}
-
-	if (playAnim_.step >= playAnim_.totalTime)
-	{
-		// 再生時間を過ぎたらtrue
-		return true;
-	}
-
-	return ret;
-
+	return GetIsEnd();
 }
 
 const AnimationController::Animation& AnimationController::GetPlayAnim(int type) const

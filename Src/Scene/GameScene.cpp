@@ -86,17 +86,7 @@ void GameScene::LoadEnd(void)
 
 	// シャドーマップ生成・初期化
 	shadowMap_ = std::make_unique<ShadowMap>(SHADOW_MAP_RESOLUTION);
-	shadowMap_->AddShadowMapLight(GetLightDirection());
-	VECTOR playerPos = player_->GetTransform().pos;
-	shadowMap_->AddShadowMapDrawArea(
-		VGet((playerPos.x - SHADOW_MAP_DIFF),
-			SHADOW_MAP_MIN_DRAW,
-			(playerPos.z - SHADOW_MAP_DIFF)),
-		VGet(
-			(playerPos.x + SHADOW_MAP_DIFF),
-			SHADOW_MAP_DIFF * SHADOW_MAP_MAX_DRAW,
-			(playerPos.z + SHADOW_MAP_DIFF))
-	);
+	UpdateShadowMapArea();
 
 	// コライダー登録
 	collisionManager_->Release();
@@ -151,18 +141,9 @@ void GameScene::Update(void)
 	{
 		uiManager_->Update();
 	}
-	
+
 	// シャドーマップ更新
-	shadowMap_->AddShadowMapLight(GetLightDirection());
-	VECTOR playerPos = player_->GetTransform().pos;
-	shadowMap_->AddShadowMapDrawArea(
-		VGet((playerPos.x - SHADOW_MAP_DIFF),
-			SHADOW_MAP_MIN_DRAW,
-			(playerPos.z - SHADOW_MAP_DIFF)),
-		VGet((playerPos.x + SHADOW_MAP_DIFF),
-			SHADOW_MAP_DIFF * SHADOW_MAP_MAX_DRAW,
-			(playerPos.z + SHADOW_MAP_DIFF))
-	);
+	UpdateShadowMapArea();
 }
 
 void GameScene::Draw(void)
@@ -280,47 +261,87 @@ void GameScene::UpdateAutoLockOn(void)
 
 void GameScene::UpdateResult(void)
 {
-	bool isResult = false;
+	// リザルトUI表示更新
+	UpdateResultUI();
 
-	// ポーズメニューの表示切り替え
-	bool isSelect = InputManager::GetInstance().IsTrgDown(KEY_INPUT_ESCAPE)
-		|| InputManager::GetInstance().IsPadBtnTrgDown(
-			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::START);
+	// タイトルシーンに遷移
+	if (ShouldReturnToTitle())
+	{
+		scnMng_.ChangeScene(SceneManager::SCENE_ID::TITLE);
+	}
 
+	// ポーズメニューの表示
+	if (IsPauseTriggered())
+	{
+		scnMng_.PushScene(SceneManager::SCENE_ID::PAUSE);
+	}
+}
+
+void GameScene::UpdateShadowMapArea(void)
+{
+	shadowMap_->AddShadowMapLight(GetLightDirection());
+	VECTOR playerPos = player_->GetTransform().pos;
+	shadowMap_->AddShadowMapDrawArea(
+		VGet(playerPos.x - SHADOW_MAP_DIFF,
+			SHADOW_MAP_MIN_DRAW,
+			playerPos.z - SHADOW_MAP_DIFF),
+		VGet(playerPos.x + SHADOW_MAP_DIFF,
+			SHADOW_MAP_DIFF * SHADOW_MAP_MAX_DRAW,
+			playerPos.z + SHADOW_MAP_DIFF));
+}
+
+void GameScene::UpdateResultUI(void)
+{
 	// 敵死亡時のゲームクリアUI表示更新
 	for (const auto& enemy : enemies_->GetEnemies())
 	{
-		if (enemy->GetState() == static_cast<int>(EnemyDragon::STATE::DEAD) && uiManager_)
+		if (enemy->GetState() == static_cast<int>(EnemyDragon::STATE::DEAD))
 		{
-			int alpha = static_cast<int>(enemy->GetDeathAnimTime() * RESULT_UI_ALPHA_MAGNIFICATION);
-			uiManager_->SetActive(UI_ID_RESULT, true);
-			uiManager_->SetImg(UI_ID_RESULT, gameClearImg_);
-			uiManager_->SetAlpha(UI_ID_RESULT, alpha);
+			ShowResultUI(gameClearImg_, enemy->GetDeathAnimTime());
 		}
 	}
 
 	// プレイヤー死亡時のゲームオーバーUI表示更新
-	if (player_->GetState() == Player::STATE::DIE && uiManager_)
+	if (player_->GetState() == Player::STATE::DIE)
 	{
-		int alpha = static_cast<int>(player_->GetDeathAnimTime() * RESULT_UI_ALPHA_MAGNIFICATION);
-		uiManager_->SetActive(UI_ID_RESULT, true);
-		uiManager_->SetImg(UI_ID_RESULT, gameOverImg_);
-		uiManager_->SetAlpha(UI_ID_RESULT, alpha);
+		ShowResultUI(gameOverImg_, player_->GetDeathAnimTime());
+	}
+}
+
+void GameScene::ShowResultUI(int imgHandle, float deathTime)
+{
+	if (!uiManager_)
+	{
+		return;
+	}
+	int alpha = static_cast<int>(deathTime * RESULT_UI_ALPHA_MAGNIFICATION);
+	uiManager_->SetActive(UI_ID_RESULT, true);
+	uiManager_->SetImg(UI_ID_RESULT, imgHandle);
+	uiManager_->SetAlpha(UI_ID_RESULT, alpha);
+}
+
+bool GameScene::ShouldReturnToTitle(void) const
+{
+	if (player_->GetState() == Player::STATE::END)
+	{
+		return true;
 	}
 
-	// プレイヤー死亡判定
-	if (player_->GetState() == Player::STATE::END)isResult = true;
-
-	// 敵全滅判定
 	for (const auto& enemy : enemies_->GetEnemies())
 	{
-		if (enemy->GetState() == static_cast<int>(EnemyDragon::STATE::END))isResult = true;
+		if (enemy->GetState() == static_cast<int>(EnemyDragon::STATE::END))
+		{
+			return true;
+		}
 	}
+	return false;
+}
 
-	// タイトルシーンに遷移
-	if (isResult) { scnMng_.ChangeScene(SceneManager::SCENE_ID::TITLE); }
-	// ポーズメニューの表示
-	if (isSelect) { scnMng_.PushScene(SceneManager::SCENE_ID::PAUSE); }
+bool GameScene::IsPauseTriggered(void) const
+{
+	return InputManager::GetInstance().IsTrgDown(KEY_INPUT_ESCAPE)
+		|| InputManager::GetInstance().IsPadBtnTrgDown(
+			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::START);
 }
 
 void GameScene::DrawUI(void)
@@ -370,42 +391,37 @@ void GameScene::RegisterGameUIs(void)
 					if (const VECTOR* targetPos = p->GetTargetPos())
 					{
 						return *targetPos;
-					} 
+					}
 				}
 				return AsoUtility::VECTOR_ZERO;
 			});
 		uiManager_->Add(UI_ID_LOCKON, std::move(lockOnUI));
 
-		auto playerHp = std::make_unique<BarUI>(
-			hpImg,
-			frameImg,
-			PLAYER_UI_HP_POS,
-			PLAYER_UI_BAR_SCALE,
-			PLAYER_UI_FRAME_SCALE);
-		playerHp->BindRate([wpPlayer](void)
+		RegisterPlayerBarUI(hpImg, frameImg, PLAYER_UI_HP_POS, [wpPlayer](void)
 			{
-				if (auto p = wpPlayer.lock())return p->GetHpRate();
+				if (auto p = wpPlayer.lock())
+				{
+					return p->GetHpRate();
+				}
 				return 0.0f;
 			});
-		uiManager_->Add(std::move(playerHp));
 
-		auto playerSt = std::make_unique<BarUI>(
-			stImg,
-			frameImg,
-			PLAYER_UI_ST_POS,
-			PLAYER_UI_BAR_SCALE,
-			PLAYER_UI_FRAME_SCALE);
-		playerSt->BindRate([wpPlayer](void)
+		RegisterPlayerBarUI(stImg, frameImg, PLAYER_UI_ST_POS, [wpPlayer](void)
 			{
-				if (auto p = wpPlayer.lock())return p->GetStRate();
+				if (auto p = wpPlayer.lock())
+				{
+					return p->GetStRate();
+				}
 				return 0.0f;
 			});
-		uiManager_->Add(std::move(playerSt));
 
 		auto playerRecovery = std::make_unique<UIRecovery>(player_->GetRecoveryBottleCnt());
 		playerRecovery->BindBottleCnt([wpPlayer](void)
 			{
-				if (auto p = wpPlayer.lock())return p->GetRecoveryBottleCnt();
+				if (auto p = wpPlayer.lock())
+				{
+					return p->GetRecoveryBottleCnt();
+				}
 				return 0;
 			});
 		uiManager_->Add(std::move(playerRecovery));
@@ -429,7 +445,10 @@ void GameScene::RegisterGameUIs(void)
 				ENEMY_UI_FRAME_SCALE);
 			enemyHp->BindRate([wpEnemy](void)
 				{
-					if (auto e = wpEnemy.lock())return e->GetHpRate();
+					if (auto e = wpEnemy.lock())
+					{
+						return e->GetHpRate();
+					}
 					return 0.0f;
 				});
 			uiManager_->Add(std::move(enemyHp));
@@ -443,6 +462,22 @@ void GameScene::RegisterGameUIs(void)
 		RESULT_UI_SIZE);
 	resultUI->SetActive(false);
 	uiManager_->Add(UI_ID_RESULT, std::move(resultUI));
+}
+
+void GameScene::RegisterPlayerBarUI(
+	int barImg,
+	int frameImg,
+	const Vector2F& pos,
+	std::function<float(void)> rateGetter)
+{
+	auto barUI = std::make_unique<BarUI>(
+		barImg,
+		frameImg,
+		pos,
+		PLAYER_UI_BAR_SCALE,
+		PLAYER_UI_FRAME_SCALE);
+	barUI->BindRate(std::move(rateGetter));
+	uiManager_->Add(std::move(barUI));
 }
 
 void GameScene::RegisterActorColliders(const ActorBase& actor)

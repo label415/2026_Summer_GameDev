@@ -50,4 +50,3 @@ private:
 	static constexpr VECTOR DEFAULT_SCALE = { 100.0f, 100.0f, 100.0f };
 
 };
-

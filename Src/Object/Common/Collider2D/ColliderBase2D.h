@@ -41,7 +41,7 @@ public:
 	bool GetIsValid(void) const { return isValid_; }
 
 	// 指定座標が当たり判定内に含まれるか
-	virtual bool Contains(const Vector2F& pos) const { return false; }
+	virtual bool Contains(const Vector2F& /*pos*/) const { return false; }
 
 protected:
 

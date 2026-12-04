@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "../../../Utility/AsoUtility.h"
 #include "../../Common/Transform.h"
 #include "ColliderCapsule.h"
@@ -18,7 +18,7 @@ ColliderCapsule::ColliderCapsule(
 
 VECTOR& ColliderCapsule::GetCenter(void)
 {
-	// ã‰º‚ÌÀ•W‚©‚ç’†SÀ•W‚ğŒvZ
+	// ä¸Šä¸‹ã®åº§æ¨™ã‹ã‚‰ä¸­å¿ƒåº§æ¨™ã‚’è¨ˆç®—
 	VECTOR top = GetPosTop();
 	VECTOR down = GetPosDown();
 	VECTOR diff = VSub(top, down);
@@ -28,42 +28,33 @@ VECTOR& ColliderCapsule::GetCenter(void)
 
 void ColliderCapsule::DrawDebug(int color)
 {
-	// ã‚Ì‹…‘Ì
+	// ä¸Šã®çƒä½“
 	VECTOR pos1 = GetPosTop();
 	DrawSphere3D(pos1, radius_, DEBUG_SPHERE_DIV_NUM, color, color, false);
 
-	// ‰º‚Ì‹…‘Ì
+	// ä¸‹ã®çƒä½“
 	VECTOR pos2 = GetPosDown();
 	DrawSphere3D(pos2, radius_, DEBUG_SPHERE_DIV_NUM, color, color, false);
 
-	// ‹…‘Ì‚ğŒq‚®ü
-	VECTOR dir;
-	VECTOR s;
-	VECTOR e;
-	// ‹…‘Ì‚ğŒq‚®ü(X+)
-	dir = follow_->GetRight();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
+	if (!follow_)
+	{
+		return;
+	}
 
-	// ‹…‘Ì‚ğŒq‚®ü(X-)
-	dir = follow_->GetLeft();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
+	// çƒä½“ã‚’ç¹‹ãç·šï¼ˆX+, X-, Z+, Z-ï¼‰
+	const VECTOR dirs[] = {
+		follow_->GetRight(),
+		follow_->GetLeft(),
+		follow_->GetForward(),
+		follow_->GetBack()
+	};
+	for (const auto& dir : dirs)
+	{
+		VECTOR s = VAdd(pos1, VScale(dir, radius_));
+		VECTOR e = VAdd(pos2, VScale(dir, radius_));
+		DrawLine3D(s, e, color);
+	}
 
-	// ‹…‘Ì‚ğŒq‚®ü(Z+)
-	dir = follow_->GetForward();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
-
-	// ‹…‘Ì‚ğŒq‚®ü(Z-)
-	dir = follow_->GetBack();
-	s = VAdd(pos1, VScale(dir, radius_));
-	e = VAdd(pos2, VScale(dir, radius_));
-	DrawLine3D(s, e, color);
-
-	// ƒJƒvƒZƒ‹‚Ì’†S
+	// ã‚«ãƒ—ã‚»ãƒ«ã®ä¸­å¿ƒ
 	DrawSphere3D(GetCenter(), DEBUG_CENTER_SPHERE_RADIUS, DEBUG_CENTER_SPHERE_DIV_NUM, color, color, true);
 }

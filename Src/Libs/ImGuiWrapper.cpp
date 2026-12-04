@@ -12,11 +12,11 @@ void ImGuiWrapper::Init(void)
 	// ウインドウへのメッセージ(イベント)を
 	// フックするウインドウプロージャを登録する
 	DxLib::SetHookWinProc(WndProc);
-	
+
 	// ImGuiの初期化
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-	
+
 	// Win32 および Direct3D11 バックエンドを初期化
 	ImGui_ImplWin32_Init(DxLib::GetMainWindowHandle());
 	ImGui_ImplDX11_Init(
@@ -97,4 +97,3 @@ void ImGuiWrapper::UpdateNewFrame(void)
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 }
-

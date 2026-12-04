@@ -49,4 +49,3 @@ private:
 	Vector2F boxSize_;
 
 };
-

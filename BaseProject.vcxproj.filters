@@ -252,6 +252,9 @@
     <ClCompile Include="Src\UI\BarUI.cpp">
       <Filter>ソース ファイル\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Src\UI\MenuSelector.cpp">
+      <Filter>ソース ファイル\UI</Filter>
+    </ClCompile>
     <ClCompile Include="Src\UI\BillboardUI.cpp">
       <Filter>ソース ファイル\UI</Filter>
     </ClCompile>
@@ -447,6 +450,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\UI\BarUI.h">
+      <Filter>ヘッダー ファイル\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\UI\MenuSelector.h">
       <Filter>ヘッダー ファイル\UI</Filter>
     </ClInclude>
     <ClInclude Include="Src\UI\BillboardUI.h">

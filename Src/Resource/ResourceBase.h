@@ -1,11 +1,11 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 
 class ResourceBase
 {
 public:
 
-	// ƒŠƒ\[ƒXƒ^ƒCƒv
+	// ãƒªã‚½ãƒ¼ã‚¹ã‚¿ã‚¤ãƒ—
 	enum class TYPE
 	{
 		NONE,
@@ -17,33 +17,33 @@ public:
 		SOUND,
 	};
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	ResourceBase(TYPE type, const std::wstring& path);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	virtual ~ResourceBase(void) = default;
 
-	// “Ç‚İ‚İ
+	// èª­ã¿è¾¼ã¿
 	virtual void Load(void) = 0;
 
-	// ‰ğ•ú
+	// è§£æ”¾
 	virtual void Release(void) = 0;
 
-	// ƒŠƒ\[ƒXƒ^ƒCƒv‚Ìæ“¾
+	// ãƒªã‚½ãƒ¼ã‚¹ã‚¿ã‚¤ãƒ—ã®å–å¾—
 	TYPE GetType(void) const { return type_; }
 
-	// ƒŠƒ\[ƒX‚Ì“Ç‚İ‚İæƒpƒX
+	// ãƒªã‚½ãƒ¼ã‚¹ã®èª­ã¿è¾¼ã¿å…ˆãƒ‘ã‚¹
 	const std::wstring& GetPath(void) const { return path_; }
 
-	// Šeíƒnƒ“ƒhƒ‹‚Ìæ“¾—p
+	// å„ç¨®ãƒãƒ³ãƒ‰ãƒ«ã®å–å¾—ç”¨
 	int handleId_;
 
 protected:
 
-	// ƒŠƒ\[ƒXƒ^ƒCƒv
+	// ãƒªã‚½ãƒ¼ã‚¹ã‚¿ã‚¤ãƒ—
 	TYPE type_;
 
-	// ƒŠƒ\[ƒX‚Ì“Ç‚İ‚İæ
+	// ãƒªã‚½ãƒ¼ã‚¹ã®èª­ã¿è¾¼ã¿å…ˆ
 	std::wstring path_;
 
 };

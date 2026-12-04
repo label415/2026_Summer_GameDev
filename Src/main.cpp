@@ -1,39 +1,39 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "Application.h"
 
-// WinMainŠÖ”
+// WinMainé–¢æ•°
 //---------------------------------
 int WINAPI WinMain(
-	_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
-	_In_ LPSTR lpCmdLine, _In_ int nCmdShow)
+	_In_ HINSTANCE, _In_opt_ HINSTANCE,
+	_In_ LPSTR, _In_ int)
 {
-	// ƒƒ‚ƒŠƒŠ[ƒN‚ğŒŸo
+	// ãƒ¡ãƒ¢ãƒªãƒªãƒ¼ã‚¯ã‚’æ¤œå‡º
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
 
-	// ƒCƒ“ƒXƒ^ƒ“ƒX‚Ì¶¬
+	// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã®ç”Ÿæˆ
 	Application::CreateInstance();
 
-	// ƒCƒ“ƒXƒ^ƒ“ƒX‚Ìæ“¾
+	// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã®å–å¾—
 	Application& instance = Application::GetInstance();
 
-	// ‰Šú‰»
+	// åˆæœŸåŒ–
 	if (!instance.Init())
 	{
-		// ‰Šú‰»¸”s
+		// åˆæœŸåŒ–å¤±æ•—
 		return -1;
 	}
 
-	// Às
+	// å®Ÿè¡Œ
 	instance.Run();
 
-	// ƒŠƒ\[ƒX‚Ì”jŠü
+	// ãƒªã‚½ãƒ¼ã‚¹ã®ç ´æ£„
 	if (!instance.Release())
 	{
-		// ƒŠƒ\[ƒX‚Ì”jŠü¸”s
+		// ãƒªã‚½ãƒ¼ã‚¹ã®ç ´æ£„å¤±æ•—
 		return -1;
 	}
 
-	// ƒCƒ“ƒXƒ^ƒ“ƒX‚Ì”jŠü
+	// ã‚¤ãƒ³ã‚¹ã‚¿ãƒ³ã‚¹ã®ç ´æ£„
 	instance.Destroy();
 
 	return 0;

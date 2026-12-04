@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "../../Application.h"
 #include "../../Resource/ResourceImage.h"
 #include "../../Resource/ResourceImages.h"
@@ -15,21 +15,21 @@ ResourceManager::ResourceManager(void)
 
 void ResourceManager::Init(void)
 {
-	// Œ^‚ÌƒGƒCƒŠƒAƒX
+	// å‹ã®ã‚¨ã‚¤ãƒªã‚¢ã‚¹
 	using TYPE = ResourceBase::TYPE;
 
-	// ƒpƒX‚ÌƒGƒCƒŠƒAƒX
+	// ãƒ‘ã‚¹ã®ã‚¨ã‚¤ãƒªã‚¢ã‚¹
 	static const std::wstring PATH_IMG = Application::PATH_IMAGE;
 	static const std::wstring PATH_MDL = Application::PATH_MODEL;
 	static const std::wstring PATH_EFF = Application::PATH_EFFECT;
 	static const std::wstring PATH_FONT = Application::PATH_FONT;
 	static const std::wstring PATH_SND = Application::PATH_SOUND;
 
-	// ƒvƒŒƒCƒ„[ƒ‚ƒfƒ‹
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãƒ¢ãƒ‡ãƒ«
 	Add(SRC::MODEL_PLAYER, TYPE::MODEL, PATH_MDL + L"Player/Player.mv1");
-	// ƒvƒŒƒCƒ„[•Ší
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼æ­¦å™¨
 	Add(SRC::MODEL_WEAPON_BLADE, TYPE::MODEL, PATH_MDL + L"Wepon/Wepon.mv1");
-	// ƒvƒŒƒCƒ„[ƒAƒjƒ[ƒVƒ‡ƒ“
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³
 	Add(SRC::ANIM_PLAYER_IDLE, TYPE::MODEL, PATH_MDL + L"Player/Player_Idle.mv1");
 	Add(SRC::ANIM_PLAYER_RUN, TYPE::MODEL, PATH_MDL + L"Player/Player_Run.mv1");
 	Add(SRC::ANIM_PLAYER_ATTACK_1, TYPE::MODEL, PATH_MDL + L"Player/Player_Attack_1.mv1");
@@ -40,40 +40,40 @@ void ResourceManager::Init(void)
 	Add(SRC::ANIM_PLAYER_UP, TYPE::MODEL, PATH_MDL + L"Player/Player_Up.mv1");
 	Add(SRC::ANIM_PLAYER_RECOVERY, TYPE::MODEL, PATH_MDL + L"Player/Player_Drinking.mv1");
 
-	// ƒXƒe[ƒWƒ‚ƒfƒ‹
+	// ã‚¹ãƒ†ãƒ¼ã‚¸ãƒ¢ãƒ‡ãƒ«
 	Add(SRC::MODEL_MAIN_STAGE, TYPE::MODEL, PATH_MDL + L"Stage/Stage.mv1");
-	// ƒXƒJƒCƒh[ƒ€
+	// ã‚¹ã‚«ã‚¤ãƒ‰ãƒ¼ãƒ 
 	Add(SRC::MODEL_SKY_DOME, TYPE::MODEL, PATH_MDL + L"SkyDome/Skydome.mv1");
 
-	// ƒGƒlƒ~[ƒhƒ‰ƒSƒ“ƒ‚ƒfƒ‹
+	// ã‚¨ãƒãƒŸãƒ¼ãƒ‰ãƒ©ã‚´ãƒ³ãƒ¢ãƒ‡ãƒ«
 	Add(SRC::MODEL_ENEMY_DRAGON, TYPE::MODEL, PATH_MDL + L"Enemy/Dragon/Dragon.mv1");
 
-	// ƒ^ƒCƒgƒ‹‰æ‘œ
+	// ã‚¿ã‚¤ãƒˆãƒ«ç”»åƒ
 	Add(SRC::IMG_TITLE, TYPE::IMG, PATH_IMG + L"TitleImg.png");
-	// ƒQ[ƒ€ƒNƒŠƒA‰æ‘œ
+	// ã‚²ãƒ¼ãƒ ã‚¯ãƒªã‚¢ç”»åƒ
 	Add(SRC::IMG_GAMECLEAR, TYPE::IMG, PATH_IMG + L"GameClearImg.png");
-	// ƒQ[ƒ€ƒI[ƒo[‰æ‘œ
+	// ã‚²ãƒ¼ãƒ ã‚ªãƒ¼ãƒãƒ¼ç”»åƒ
 	Add(SRC::IMG_GAMEOVER, TYPE::IMG, PATH_IMG + L"GameOverImg.png");
 
-	// ƒƒbƒNƒIƒ“UI
+	// ãƒ­ãƒƒã‚¯ã‚ªãƒ³UI
 	Add(SRC::UI_LOCKON, TYPE::IMG, PATH_IMG + L"LockOnImg.png");
-	// ‘I‘ğƒJ[ƒ\ƒ‹UI
+	// é¸æŠã‚«ãƒ¼ã‚½ãƒ«UI
 	Add(SRC::UI_SELECTION_CURSOR, TYPE::IMG, PATH_IMG + L"SelectionCursor.png");
-	// ƒo[‚Ì˜gUI
+	// ãƒãƒ¼ã®æ UI
 	Add(SRC::UI_BAR_FRAME, TYPE::IMG, PATH_IMG + L"BarFrame.png");
-	// HPƒo[UI
+	// HPãƒãƒ¼UI
 	Add(SRC::UI_HP_BAR, TYPE::IMG, PATH_IMG + L"HPBar.png");
-	// STƒo[UI
+	// STãƒãƒ¼UI
 	Add(SRC::UI_ST_BAR, TYPE::IMG, PATH_IMG + L"STBar.png");
-	// ƒAƒCƒeƒ€ƒ{ƒbƒNƒXUI
+	// ã‚¢ã‚¤ãƒ†ãƒ ãƒœãƒƒã‚¯ã‚¹UI
 	Add(SRC::UI_ITEMBOX, TYPE::IMG, PATH_IMG + L"ItemBox.png");
-	// ‰ñ•œ•rUI
+	// å›å¾©ç“¶UI
 	Add(SRC::UI_RECOVERY_BOTTLE, TYPE::IMG, PATH_IMG + L"RecoveryBottle.png");
 
-	// ƒtƒHƒ“ƒg
+	// ãƒ•ã‚©ãƒ³ãƒˆ
 	Add(SRC::FONT, TYPE::FONT, PATH_FONT + L"KazukiReiwa.ttf");
 
-	// ƒGƒtƒFƒNƒg
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆ
 	Add(SRC::EFF_BLOOD, TYPE::EFFEKSEER, PATH_EFF + L"Blood.efkefc");
 	Add(SRC::EFF_HP_ABSOLUTE, TYPE::EFFEKSEER, PATH_EFF + L"Absolute.efkefc");
 	Add(SRC::EFF_FALLING_ATTACK, TYPE::EFFEKSEER, PATH_EFF + L"Fall.efkefc");
@@ -87,7 +87,7 @@ void ResourceManager::Init(void)
 	Add(SRC::BGM_TITLE, TYPE::SOUND, PATH_SND + L"BGM/TitleBgm.mp3");
 	Add(SRC::BGM_GAME, TYPE::SOUND, PATH_SND + L"BGM/GameBgm.mp3");
 
-	// ƒvƒŒƒCƒ„[SE
+	// ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼SE
 	Add(SRC::SE_PLAYER_WEAPON_1, TYPE::SOUND, PATH_SND + L"PlayerSE/PlayerWeaponHitSE1.mp3");
 	Add(SRC::SE_PLAYER_DAMAGE, TYPE::SOUND, PATH_SND + L"PlayerSE/PlayerDamageSE.mp3");
 	Add(SRC::SE_PLAYER_RECOVERY, TYPE::SOUND, PATH_SND + L"PlayerSE/PlayerRecoverySE.mp3");
@@ -95,7 +95,7 @@ void ResourceManager::Init(void)
 	Add(SRC::SE_PLAYER_WALK, TYPE::SOUND, PATH_SND + L"PlayerSE/PlayerWakeSE.mp3");
 	Add(SRC::SE_PLAYER_RUN, TYPE::SOUND, PATH_SND + L"PlayerSE/PlayerRunSE.mp3");
 
-	// ƒGƒlƒ~[SE
+	// ã‚¨ãƒãƒŸãƒ¼SE
 	Add(SRC::SE_ENEMY_ROAR, TYPE::SOUND, PATH_SND + L"EnemySE/DragonRoarSE.mp3");
 	Add(SRC::SE_ENEMY_BREATH_1, TYPE::SOUND, PATH_SND + L"EnemySE/DragonBreathSE1.mp3");
 	Add(SRC::SE_ENEMY_BREATH_2, TYPE::SOUND, PATH_SND + L"EnemySE/DragonBreathSE2.mp3");
@@ -110,7 +110,7 @@ void ResourceManager::Init(void)
 
 void ResourceManager::Add(SRC src, ResourceBase::TYPE type, const std::wstring& path)
 {
-	// ‚·‚Å‚É“o˜^Ï‚İ‚È‚ç‰½‚à‚µ‚È‚¢
+	// ã™ã§ã«ç™»éŒ²æ¸ˆã¿ãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (resourcesMap_.count(src) > 0)return;
 
 	std::unique_ptr<ResourceBase> res;
@@ -135,22 +135,22 @@ void ResourceManager::Add(SRC src, ResourceBase::TYPE type, const std::wstring& 
 		break;
 	}
 
-	// ƒŠƒ\[ƒX‚ğ“o˜^
+	// ãƒªã‚½ãƒ¼ã‚¹ã‚’ç™»éŒ²
 	resourcesMap_.emplace(src, std::move(res));
 }
 
 void ResourceManager::Add(SRC src, const std::wstring& path, const Vector2& num, const Vector2& size)
 {
-	// ‚·‚Å‚É“o˜^Ï‚İ‚È‚ç‰½‚à‚µ‚È‚¢
+	// ã™ã§ã«ç™»éŒ²æ¸ˆã¿ãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (resourcesMap_.count(src) > 0)return;
 
-	// •¡”‰æ‘œƒŠƒ\[ƒX‚ğ“o˜^
+	// è¤‡æ•°ç”»åƒãƒªã‚½ãƒ¼ã‚¹ã‚’ç™»éŒ²
 	resourcesMap_.emplace(src, std::make_unique<ResourceImages>(path, num, size));
 }
 
 void ResourceManager::Reset(void)
 {
-	// í’“ƒŠƒ\[ƒXˆÈŠO‚Ì“Ç‚İ‚İÏ‚İƒnƒ“ƒhƒ‹‚ğíœ
+	// å¸¸é§ãƒªã‚½ãƒ¼ã‚¹ä»¥å¤–ã®èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒãƒ³ãƒ‰ãƒ«ã‚’å‰Šé™¤
 	for (auto it = loadedMap_.begin(); it != loadedMap_.end();)
 	{
 		if (it->second
@@ -169,7 +169,7 @@ void ResourceManager::Reset(void)
 
 void ResourceManager::Release(void)
 {
-	// ‘S“Ç‚İ‚İÏ‚İƒnƒ“ƒhƒ‹‚ğíœ‚µ‚½ã‚Å“o˜^”z—ñ‚ğ‰ğ•ú
+	// å…¨èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒãƒ³ãƒ‰ãƒ«ã‚’å‰Šé™¤ã—ãŸä¸Šã§ç™»éŒ²é…åˆ—ã‚’è§£æ”¾
 	for (auto& p : loadedMap_)
 	{
 		if (p.second)
@@ -178,15 +178,15 @@ void ResourceManager::Release(void)
 		}
 	}
 
-	// “Ç‚İ‚İÏ‚İƒ}ƒbƒv‚Æ“o˜^ƒ}ƒbƒv‚ğ‰ğ•ú
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒãƒƒãƒ—ã¨ç™»éŒ²ãƒãƒƒãƒ—ã‚’è§£æ”¾
 	loadedMap_.clear();
 	resourcesMap_.clear();
 }
 
 const ResourceBase& ResourceManager::Load(SRC src)
 {
-	// ƒŠƒ\[ƒX‚ğƒ[ƒh	
-	const ResourceBase& res = _Load(src);
+	// ãƒªã‚½ãƒ¼ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰
+	const ResourceBase& res = LoadResource(src);
 	if (res.GetType() == ResourceBase::TYPE::NONE)
 	{
 		return *dummy_;
@@ -196,53 +196,53 @@ const ResourceBase& ResourceManager::Load(SRC src)
 
 int ResourceManager::LoadModelDuplicate(SRC src)
 {
-	// ƒŠƒ\[ƒX‚ğƒ[ƒh
-	ResourceBase& res = _Load(src);
+	// ãƒªã‚½ãƒ¼ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰
+	ResourceBase& res = LoadResource(src);
 	auto* model = dynamic_cast<ResourceModel*>(&res);
 	if (!model)
 	{
 		return -1;
 	}
 
-	// ƒ‚ƒfƒ‹‚Ì•¡»‚ğ¶¬
+	// ãƒ¢ãƒ‡ãƒ«ã®è¤‡è£½ã‚’ç”Ÿæˆ
 	return model->Duplicate();
 }
 
 int ResourceManager::LoadFont(SRC src, int size, int thickness)
 {
-	// ƒŠƒ\[ƒX‚ğƒ[ƒh
-	ResourceBase& res = _Load(src);
+	// ãƒªã‚½ãƒ¼ã‚¹ã‚’ãƒ­ãƒ¼ãƒ‰
+	ResourceBase& res = LoadResource(src);
 	auto* font = dynamic_cast<ResourceFont*>(&res);
 	if (!font)
 	{
 		return -1;
 	}
 
-	// ƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹‚ğ¶¬
+	// ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«ã‚’ç”Ÿæˆ
 	return font->Load(size, thickness);
 }
 
-ResourceBase& ResourceManager::_Load(SRC src)
+ResourceBase& ResourceManager::LoadResource(SRC src)
 {
-	// ƒ[ƒhÏ‚İƒ`ƒFƒbƒN
+	// ãƒ­ãƒ¼ãƒ‰æ¸ˆã¿ãƒã‚§ãƒƒã‚¯
 	const auto& lPair = loadedMap_.find(src);
 	if (lPair != loadedMap_.end())
 	{
 		return *lPair->second;
 	}
 
-	// ƒŠƒ\[ƒX“o˜^ƒ`ƒFƒbƒN
+	// ãƒªã‚½ãƒ¼ã‚¹ç™»éŒ²ãƒã‚§ãƒƒã‚¯
 	const auto& rPair = resourcesMap_.find(src);
 	if (rPair == resourcesMap_.end())
 	{
-		// “o˜^‚³‚ê‚Ä‚¢‚È‚¢
+		// ç™»éŒ²ã•ã‚Œã¦ã„ãªã„
 		return *dummy_;
 	}
 
-	// ƒ[ƒhˆ—
+	// ãƒ­ãƒ¼ãƒ‰å‡¦ç†
 	rPair->second->Load();
 
-	// “Ç‚İ‚İÏ‚İƒ}ƒbƒv‚É“o˜^
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ãƒãƒƒãƒ—ã«ç™»éŒ²
 	loadedMap_.emplace(src, rPair->second.get());
 
 	return *rPair->second;

@@ -1,4 +1,4 @@
-#include "../../../Utility/AsoUtility.h"
+ï»¿#include "../../../Utility/AsoUtility.h"
 #include "ColliderBox2D.h"
 
 ColliderBox2D::ColliderBox2D(TAG tag, const Vector2F& pos, const Vector2F& size)
@@ -10,7 +10,7 @@ ColliderBox2D::ColliderBox2D(TAG tag, const Vector2F& pos, const Vector2F& size)
 
 void ColliderBox2D::DrawDebug(int color)
 {
-	// ƒfƒoƒbƒO—p‚Ìƒ{ƒbƒNƒX•`‰æ
+	// ãƒ‡ãƒãƒƒã‚°ç”¨ã®ãƒœãƒƒã‚¯ã‚¹æç”»
 	DrawBoxAA(
 		boxPos_.x,
 		boxPos_.y,

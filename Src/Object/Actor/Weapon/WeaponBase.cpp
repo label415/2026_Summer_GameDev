@@ -1,4 +1,4 @@
-#include "../../../Utility/AsoUtility.h"
+ï»¿#include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
 #include "../../Common/Transform.h"
 #include "WeaponBase.h"
@@ -11,25 +11,25 @@ WeaponBase::WeaponBase(WEAPON_TYPE weaponType, const Transform& followTransform,
 	localPos_(AsoUtility::VECTOR_ZERO),
 	localRot_(AsoUtility::VECTOR_ZERO)
 {
-	// •Šíí•Ê‚Æ’Ç]æƒtƒŒ[ƒ€î•ñ‚ğ‰Šú‰»
+	// æ­¦å™¨ç¨®åˆ¥ã¨è¿½å¾“å…ˆãƒ•ãƒ¬ãƒ¼ãƒ æƒ…å ±ã‚’åˆæœŸåŒ–
 }
 
 void WeaponBase::Update(void)
 {
-	// ‘ÎÛƒtƒŒ[ƒ€‚ÌˆÊ’u‚Étarget‚ğ”z’u‚µA
-	// ‘ÎÛƒtƒŒ[ƒ€‚Ì‰ñ“]‚É‰Á‚¦Aw’è‚µ‚½‘Š‘ÎÀ•WE‰ñ“]‚ğ‰Á‚¦‚é
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®ä½ç½®ã«targetã‚’é…ç½®ã—ã€
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®å›è»¢ã«åŠ ãˆã€æŒ‡å®šã—ãŸç›¸å¯¾åº§æ¨™ãƒ»å›è»¢ã‚’åŠ ãˆã‚‹
 	ModelFrameUtility::SetFrameWorldMatrix(
 		followTransform_, followFrameId_, transform_,
-		localPos_, localRot_ 
+		localPos_, localRot_
 	);
-	// ã‹LŠÖ”“à‚ÅXV‚³‚ê‚½s—ñî•ñ‚©‚çƒNƒH[ƒ^ƒjƒIƒ“‚É•ÏŠ·
+	// ä¸Šè¨˜é–¢æ•°å†…ã§æ›´æ–°ã•ã‚ŒãŸè¡Œåˆ—æƒ…å ±ã‹ã‚‰ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³ã«å¤‰æ›
 	transform_.quaRot = Quaternion::GetRotation(transform_.matRot);
-	// ‘å‚«‚³A‰ñ“](ƒNƒH[ƒ^ƒjƒIƒ“)AÀ•W‚ğŒ³‚Éƒ‚ƒfƒ‹‚ğXV
+	// å¤§ãã•ã€å›è»¢(ã‚¯ã‚©ãƒ¼ã‚¿ãƒ‹ã‚ªãƒ³)ã€åº§æ¨™ã‚’å…ƒã«ãƒ¢ãƒ‡ãƒ«ã‚’æ›´æ–°
 	transform_.Update();
 }
 
 void WeaponBase::Collision(void)
 {
-	// Õ“Ë‚µ‚½ƒRƒ‰ƒCƒ_[‚ÌŒ‹‰Ê‚ğXV
+	// è¡çªã—ãŸã‚³ãƒ©ã‚¤ãƒ€ãƒ¼ã®çµæœã‚’æ›´æ–°
 	UpdateHitCollider();
 }

@@ -7,26 +7,27 @@
 #include "../../../Manager/Common/SceneManager.h"
 #include "../../../Manager/Common/EffectManager.h"
 #include "../../../Application.h"
-#include "../../../Libs/ImGui/imgui.h"
 #include "WeaponFireball.h"
 
 WeaponFireball::WeaponFireball(
 	const Transform& followTransform,
 	const VECTOR moveDir, int followFrameId)
-	: WeaponBase(WeaponBase::WEAPON_TYPE::FIREBALL,followTransform,followFrameId)
+	: WeaponBase(WeaponBase::WEAPON_TYPE::FIREBALL, followTransform, followFrameId)
 	, moveDir_(moveDir)
 	, prePos_(AsoUtility::VECTOR_ZERO)
 	, radius_(MIN_RADIUS)
 	, effectType_(EFFECT_TYPE::NONE)
 	, effHandle_(-1)
-	, exState_(EXPLOSION_START_TIME)
-	, moveSpeed_(SPEED)
-{}
+{
+}
 
 void WeaponFireball::Update(void)
 {
 	// 生存フラグが立っていなければ処理しない
-	if (!isAlive_)return;
+	if (!isAlive_)
+	{
+		return;
+	}
 
 	// 前フレームの座標を保存
 	prePos_ = transform_.pos;

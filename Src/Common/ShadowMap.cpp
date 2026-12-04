@@ -1,17 +1,17 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "../Application.h"
 #include "ShadowMap.h"
 
 ShadowMap::ShadowMap(const Vector2& size)
 	: shadowId_(-1)
 {
-	// w’è‰ğ‘œ“x‚ÅƒVƒƒƒhƒEƒ}ƒbƒv‚ğ¶¬
+	// æŒ‡å®šè§£åƒåº¦ã§ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã‚’ç”Ÿæˆ
 	shadowId_ = MakeShadowMap(size.x, size.y);
 }
 
 void ShadowMap::TestDraw(void)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚ÌƒeƒXƒg•`‰æ
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®ãƒ†ã‚¹ãƒˆæç”»
 	TestDrawShadowMap(shadowId_, 0,
 		Application::HALF_SCREEN_SIZE.y,
 		(Application::HALF_SCREEN_SIZE.x) / TEST_DRAW_WIDTH_DIV,
@@ -20,30 +20,30 @@ void ShadowMap::TestDraw(void)
 
 void ShadowMap::DrawSetup(void)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ö‚Ì[“x‘‚«‚İ•`‰æ‚ğŠJn
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã¸ã®æ·±åº¦æ›¸ãè¾¼ã¿æç”»ã‚’é–‹å§‹
 	ShadowMap_DrawSetup(shadowId_);
 }
 
 void ShadowMap::DrawEnd(void)
 {
-	// ƒVƒƒƒhƒEƒ}ƒbƒv‚Ö‚Ì[“x‘‚«‚İ•`‰æ‚ğI—¹
+	// ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã¸ã®æ·±åº¦æ›¸ãè¾¼ã¿æç”»ã‚’çµ‚äº†
 	ShadowMap_DrawEnd();
 }
 
 void ShadowMap::SetShadow(void)
 {
-	// ’Êí•`‰æ‚É‘Î‚µ‚ÄƒVƒƒƒhƒEƒ}ƒbƒv‚Ì“K—p‚ğ—LŒø‰»
+	// é€šå¸¸æç”»ã«å¯¾ã—ã¦ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®é©ç”¨ã‚’æœ‰åŠ¹åŒ–
 	SetUseShadowMap(0, shadowId_);
 }
 
 void ShadowMap::EndShadow(void)
 {
-	// ’Êí•`‰æ‚É‘Î‚·‚éƒVƒƒƒhƒEƒ}ƒbƒv‚Ì“K—p‚ğ‰ğœ
+	// é€šå¸¸æç”»ã«å¯¾ã™ã‚‹ã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã®é©ç”¨ã‚’è§£é™¤
 	SetUseShadowMap(0, -1);
 }
 
 void ShadowMap::Release(void)
 {
-	// ¶¬‚µ‚½ƒVƒƒƒhƒEƒ}ƒbƒv‚ğ‰ğ•ú
+	// ç”Ÿæˆã—ãŸã‚·ãƒ£ãƒ‰ã‚¦ãƒãƒƒãƒ—ã‚’è§£æ”¾
 	DeleteShadowMap(shadowId_);
 }

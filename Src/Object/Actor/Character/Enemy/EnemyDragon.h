@@ -22,11 +22,11 @@ public:
 		FLYING,			// 飛行中
 		FALLING_ATTACK, // 落下攻撃
 		FLYING_ATTACK,	// 空中火球攻撃
-		BREATH_ATTACK,//地上ブレス
+		BREATH_ATTACK,	// 地上ブレス
 		MELEE_ATTACK,	// 噛みつき攻撃
 		HOVER,			// 空中停止
 		TAKEOFF,		// 上昇
-		LANDING,			// 降下
+		LANDING,		// 降下
 		DEAD,			// 死亡
 		END				// 終了
 	};
@@ -58,7 +58,8 @@ public:
 	};
 
 	// 各部位のタグ
-	enum class PART_TAG {
+	enum class PART_TAG
+	{
 		HEAD,
 		TAIL,
 		BODY,
@@ -68,7 +69,8 @@ public:
 	};
 
 	// 部位のカプセルフレーム
-	struct FramePair {
+	struct FramePair
+	{
 		// 部位タグ
 		PART_TAG partTag;
 		// 上部フレーム番号
@@ -97,7 +99,6 @@ public:
 	// エフェクト定数
 	static constexpr VECTOR EFFECT_ROAR_SCALE = { 250.0f, 250.0f, 250.0f };
 	static constexpr VECTOR EFFECT_CHARGE_SCALE = { 150.0f, 150.0f, 150.0f };
-	static constexpr VECTOR EFFECT_FALLING_SCALE = { 150.0f, 150.0f, 150.0f };
 	static constexpr VECTOR EFFECT_BLOOD_SCALE = { 7.5f, 7.5f, 7.5f };
 
 	// AI行動判定閾値
@@ -116,11 +117,6 @@ public:
 	static constexpr float CHARGE_SE_START_STEP = 107.0f;
 	static constexpr float CHARGE_SE_END_STEP = 109.0f;
 	static constexpr float CHARGE_TRANS_STEP = 109.0f;
-
-	// 落下攻撃時のジャンプ加算速度
-	static constexpr float FALLING_JUMP_SPEED = 5.0f;
-	static constexpr float FALLING_ANIM_LOOP_START = 15.0f;
-	static constexpr float FALLING_ANIM_LOOP_END = 20.0f;
 
 	// 空中ブレス
 	static constexpr float FLYING_ATTACK_ANIM_STATE_TIME = 90.0f;
@@ -164,7 +160,8 @@ public:
 	// 行動乱数
 	static constexpr int STATE_RAND = 100;
 
-	// 行動終了までの乱数
+	// 行動終了までの基準待機秒数・乱数幅
+	static constexpr float STATE_WAIT_BASE_SEC = 1.0f;
 	static constexpr int STATE_END_RAND = 2;
 
 	// コンストラクタ
@@ -204,7 +201,7 @@ protected:
 
 	// 毎フレームの後更新処理
 	void UpdateProcessPost(void)override;
-	
+
 	// 地面とのカプセル衝突判定と押し出し処理
 	void CollisionCapsule(void)override;
 
@@ -272,7 +269,7 @@ private:
 	};
 
 	// ボスの選択距離
-	static constexpr float ATTACK_RANGE_DISTANCES[] = { 500.0f,1000.0f, 1500.0f };
+	static constexpr float ATTACK_RANGE_DISTANCES[] = { 500.0f, 1000.0f, 1500.0f };
 
 	// 状態
 	STATE state_;
@@ -292,7 +289,7 @@ private:
 	// 行動遷移
 	void ChangeState(STATE state);
 
-    // 各ステート初期化ハンドラ
+	// 各ステート初期化ハンドラ
 	void ChangeStateNone(void);
 	void ChangeStateThink(void);
 	void ChangeStateIdle(void);
@@ -310,7 +307,6 @@ private:
 	void ChangeStateDead(void);
 	void ChangeStateEnd(void);
 
-	
 	// 各ステート更新ハンドラ
 	void UpdateNone(void) {}
 	void UpdateThink(void);
@@ -332,9 +328,6 @@ private:
 	// コライダートランスフォーム
 	Transform colTransform_;
 
-	// ImGuiデバッグ表示の更新
-	void UpdateDebugImGui(void) {}
-
 	// 前回の移動方向
 	VECTOR preMoveDir_;
 
@@ -349,5 +342,19 @@ private:
 
 	// 被ダメージ適用処理
 	void ApplyDamage(const VECTOR& hitPos, float damageAmount);
+
+	// 毎フレーム更新の細分化ヘルパー
+	void UpdateInvincibleTimer(void);
+	void UpdateAttackActionFlag(void);
+	void UpdateBoneColliders(void);
+	void UpdateWeapons(void);
+
+	// 火球発射・距離遷移判定ヘルパー
+	void FireFireball(void);
+	bool ShouldEndMoveByAttackRange(void) const;
+
+	// AI思考時の次行動決定ヘルパー
+	void SelectGroundNextState(float diff);
+	void SelectAirNextState(float diff);
 
 };

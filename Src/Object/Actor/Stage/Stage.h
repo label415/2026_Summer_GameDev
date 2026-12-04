@@ -5,7 +5,7 @@
 
 class ColliderModel;
 
-class Stage :public ActorBase
+class Stage : public ActorBase
 {
 public:
 
@@ -17,9 +17,6 @@ public:
 
 	// 更新
 	void Update(void)override;
-
-	// 描画処理
-	void Draw(void)override;
 
 protected:
 
@@ -36,13 +33,13 @@ protected:
 	void InitCollider(void)override;
 
 	// アニメーションの初期化
-	void InitAnimation(void)override{}
+	void InitAnimation(void)override {}
 
 	// 初期化後の個別処理
-	void InitPost(void)override{}
+	void InitPost(void)override {}
 
 	// 当たり判定衝突時の更新処理
-	void UpdateHitCollider(void)override{}
+	void UpdateHitCollider(void)override {}
 
 private:
 
@@ -52,19 +49,9 @@ private:
 	static constexpr VECTOR STAGE_SCALE = { 1.0f, 1.0f, 1.0f };
 
 	// 除外フレーム名称
-	static inline const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"Ground", };
+	static inline const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"Ground" };
 
 	// 対象フレーム
 	static inline const std::vector<std::wstring> TARGET_FRAME_NAMES = { L"Ground", L"Rocka" };
 
-	// 対象フレームの不透明度率
-	std::vector<int> frameOpacityRate_;
-
-	// 対象フレームの不透明度率を設定
-	void AddOpacityFrameIds(const std::wstring& name);
-
-	// 対象フレームかどうかを判定
-	bool IsOpacityFrame(int frameIdx) const;
-
 };
-

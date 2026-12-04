@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <chrono>
 #include <vector>
 #include <memory>
 #include <DxLib.h>
@@ -7,7 +6,6 @@
 #include "../../Template/Vector2Template.h"
 
 class SceneBase;
-class Fader;
 class Camera;
 class Loading;
 
@@ -101,12 +99,6 @@ private:
 	// ロード画面
 	std::unique_ptr<Loading> load_;
 
-	// デルタタイム
-	std::chrono::system_clock::time_point preTime_;
-
-	// フレーム間の経過時間
-	float deltaTime_;
-
 	// デフォルトコンストラクタをprivateにして、外部から生成できない様にする
 	SceneManager(void);
 
@@ -128,4 +120,4 @@ private:
 	// リソース解放
 	void ResetSceneResources(void);
 
-};
+};

@@ -3,7 +3,7 @@
 
 class Transform;
 
-class WeaponFireball :public WeaponBase
+class WeaponFireball : public WeaponBase
 {
 public:
 
@@ -47,9 +47,6 @@ protected:
 	// 最大衝突判定用カプセル球体半径
 	static constexpr float MAX_RADIUS = 1100.0f;
 
-	// 爆破開始時間
-	static constexpr float EXPLOSION_START_TIME = 1.0f;
-
 	// リソースロード
 	void InitLoad(void)override {}
 
@@ -70,7 +67,7 @@ private:
 	// 移動スピード
 	static constexpr float SPEED = 30.0f;
 
-	//　球体半径増加量
+	// 球体半径増加量
 	static constexpr float RADIUS_INCREASE = 50.0f;
 
 	// エフェクトタイプ
@@ -85,14 +82,8 @@ private:
 	// 前フレームの座標
 	VECTOR prePos_;
 
-	// 移動スピード
-	float moveSpeed_;
-
 	// 衝突判定用カプセル球体半径
 	float radius_;
-
-	// 爆発開始時間
-	float exState_;
 
 	// 移動処理
 	void Move(void);
@@ -101,4 +92,3 @@ private:
 	void ChangeEffect(EFFECT_TYPE effectType);
 
 };
-

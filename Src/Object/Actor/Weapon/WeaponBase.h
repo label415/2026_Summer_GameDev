@@ -33,10 +33,10 @@ public:
 	virtual void ClearCollider(void) = 0;
 
 	// 攻撃フラグの設定
-	virtual void SetIsAttack(bool isAttack) {};
+	virtual void SetIsAttack(bool /*isAttack*/) {}
 
 	// 終了フラグの設定
-	virtual void SetIsEnd(bool isEnd) {};
+	virtual void SetIsEnd(bool /*isEnd*/) {}
 
 	// 武器種
 	WEAPON_TYPE GetWeaponType(void) const { return weaponType_; }

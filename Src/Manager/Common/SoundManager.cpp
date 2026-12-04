@@ -124,8 +124,8 @@ void SoundManager::SetSpeed(SOUND_ID id, float speed)
 	// 有効なサウンドハンドルと基準周波数があれば再生速度を変更
 	auto it = sounds_.find(id);
 
-	if (it == sounds_.end() 
-		|| it->second.handle == -1 
+	if (it == sounds_.end()
+		|| it->second.handle == -1
 		|| it->second.baseFreq <= 0)
 	{
 		return;

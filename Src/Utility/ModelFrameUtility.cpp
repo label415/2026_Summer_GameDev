@@ -1,4 +1,4 @@
-#include "../Object/Common/Transform.h"
+ï»¿#include "../Object/Common/Transform.h"
 #include "AsoUtility.h"
 #include "MatrixUtility.h"
 #include "ModelFrameUtility.h"
@@ -6,17 +6,17 @@
 void ModelFrameUtility::GetFrameWorldMatrix(
 	int modelId, int frameIdx, VECTOR& scl, MATRIX& matRot, VECTOR& pos)
 {
-	// ‘ÎÛƒtƒŒ[ƒ€‚Ìƒ[ƒJƒ‹À•W‚©‚çƒ[ƒ‹ƒhÀ•W‚É•ÏŠ·‚·‚és—ñ‚ğ“¾‚é
-	// ( ‘å‚«‚³A‰ñ“]AˆÊ’u )
+	// å¯¾è±¡ãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã‹ã‚‰ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã«å¤‰æ›ã™ã‚‹è¡Œåˆ—ã‚’å¾—ã‚‹
+	// ( å¤§ãã•ã€å›è»¢ã€ä½ç½® )
 	auto mat = MV1GetFrameLocalWorldMatrix(modelId, frameIdx);
-	// Šg‘åk¬¬•ª
+	// æ‹¡å¤§ç¸®å°æˆåˆ†
 	scl = MGetSize(mat);
-	// ‰ñ“]¬•ª{Šg‘åk¬¬•ª
+	// å›è»¢æˆåˆ†ï¼‹æ‹¡å¤§ç¸®å°æˆåˆ†
 	matRot = MGetRotElem(mat);
-	// ‰ñ“]¬•ª‚Ì‚İ‚É‚·‚é
+	// å›è»¢æˆåˆ†ã®ã¿ã«ã™ã‚‹
 	auto revScl = VGet(1.0f / scl.x, 1.0f / scl.y, 1.0f / scl.z);
 	matRot = MMult(matRot, MGetScale(revScl));
-	// ˆÚ“®¬•ª
+	// ç§»å‹•æˆåˆ†
 	pos = MGetTranslateElem(mat);
 }
 
@@ -24,13 +24,13 @@ void ModelFrameUtility::SetFrameWorldMatrix(
 	const Transform& follow, int followFrameIdx,
 	Transform& target, VECTOR localPos, VECTOR localRot)
 {
-	// eƒtƒŒ[ƒ€‚Ìƒ[ƒ‹ƒh‡¬s—ñ‚ğæ“¾
+	// è¦ªãƒ•ãƒ¬ãƒ¼ãƒ ã®ãƒ¯ãƒ¼ãƒ«ãƒ‰åˆæˆè¡Œåˆ—ã‚’å–å¾—
 	MATRIX parentWorldMat = MV1GetFrameLocalWorldMatrix(follow.modelId, followFrameIdx);
 
-	// e‚Ìs—ñ‚©‚çuƒ[ƒ‹ƒhÀ•Wv‚¾‚¯‚ğæ“¾
+	// è¦ªã®è¡Œåˆ—ã‹ã‚‰ã€Œãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã€ã ã‘ã‚’å–å¾—
 	VECTOR parentWorldPos = MGetTranslateElem(parentWorldMat);
 
-	// e‚Ìs—ñ‚©‚çu‰ñ“]¬•ªv‚Ì‚İ‚ğæ“¾
+	// è¦ªã®è¡Œåˆ—ã‹ã‚‰ã€Œå›è»¢æˆåˆ†ã€ã®ã¿ã‚’å–å¾—
 	VECTOR parentScl = MGetSize(parentWorldMat);
 	if (parentScl.x == 0.0f || parentScl.y == 0.0f || parentScl.z == 0.0f)
 	{
@@ -41,26 +41,26 @@ void ModelFrameUtility::SetFrameWorldMatrix(
 	auto revParentScl = VGet(1.0f / parentScl.x, 1.0f / parentScl.y, 1.0f / parentScl.z);
 	parentRotMat = MMult(parentRotMat, MGetScale(revParentScl));
 
-	// w’è‚³‚ê‚½‰ñ“]‚Ìs—ñ‚ğì¬
+	// æŒ‡å®šã•ã‚ŒãŸå›è»¢ã®è¡Œåˆ—ã‚’ä½œæˆ
 	MATRIX matRotLocal = MatrixUtility::GetMatrixRotateXYZ(localRot);
 
-	// ƒ[ƒ‹ƒhÀ•W‚©‚çƒ[ƒJƒ‹À•W‚É•ÏŠ·‚·‚és—ñ‚ğ“¾‚é
+	// ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã‹ã‚‰ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ã«å¤‰æ›ã™ã‚‹è¡Œåˆ—ã‚’å¾—ã‚‹
 	MATRIX finalRotMat = MMult(matRotLocal, parentRotMat);
 
-	// ÅI“I‚Èƒ[ƒ‹ƒhs—ñ‚ğ‘g‚İ—§‚Ä‚é
+	// æœ€çµ‚çš„ãªãƒ¯ãƒ¼ãƒ«ãƒ‰è¡Œåˆ—ã‚’çµ„ã¿ç«‹ã¦ã‚‹
 	MATRIX worldMat = MGetIdent();
 	worldMat = MMult(worldMat, MGetScale(target.scl));
 	worldMat = MMult(worldMat, finalRotMat);
 	worldMat = MMult(worldMat, MGetTranslate(parentWorldPos));
 
-	// ƒ[ƒJƒ‹À•W‚ª‚ ‚éê‡‚ÍAe‚Ì‰ñ“]‚ğl—¶‚µ‚Äƒ[ƒ‹ƒhÀ•W‚É•ÏŠ·‚·‚é
+	// ãƒ­ãƒ¼ã‚«ãƒ«åº§æ¨™ãŒã‚ã‚‹å ´åˆã¯ã€è¦ªã®å›è»¢ã‚’è€ƒæ…®ã—ã¦ãƒ¯ãƒ¼ãƒ«ãƒ‰åº§æ¨™ã«å¤‰æ›ã™ã‚‹
 	if (VSize(localPos) > 0.0f)
 	{
 		VECTOR offsetPos = VTransform(localPos, parentRotMat);
 		worldMat = MMult(worldMat, MGetTranslate(offsetPos));
 	}
 
-	// ƒf[ƒ^‚ğŠi”[
+	// ãƒ‡ãƒ¼ã‚¿ã‚’æ ¼ç´
 	target.scl = target.scl;
 	target.matRot = finalRotMat;
 	target.pos = MGetTranslateElem(worldMat);

@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "ResourceImages.h"
 
 ResourceImages::ResourceImages(const std::wstring& path, const Vector2& num, const Vector2& size)
@@ -11,7 +11,7 @@ ResourceImages::ResourceImages(const std::wstring& path, const Vector2& num, con
 
 void ResourceImages::Load(void)
 {
-	// •ªŠ„”•ª‚Ìƒnƒ“ƒhƒ‹”z—ñ‚ğŠm•Û‚µ‚Ä•ªŠ„“Ç‚İ‚İ‚ğÀs
+	// åˆ†å‰²æ•°åˆ†ã®ãƒãƒ³ãƒ‰ãƒ«é…åˆ—ã‚’ç¢ºä¿ã—ã¦åˆ†å‰²èª­ã¿è¾¼ã¿ã‚’å®Ÿè¡Œ
 	handleIds_ = new int[num_.x * num_.y];
 	LoadDivGraph(
 		path_.c_str(),
@@ -23,13 +23,13 @@ void ResourceImages::Load(void)
 
 void ResourceImages::Release(void)
 {
-	// –¢Šm•Û‚Ìê‡‚Íˆ—‚µ‚È‚¢
+	// æœªç¢ºä¿ã®å ´åˆã¯å‡¦ç†ã—ãªã„
 	if (handleIds_ == nullptr)
 	{
 		return;
 	}
 
-	// ‘S•ªŠ„‰æ‘œƒnƒ“ƒhƒ‹‚ğ‰ğ•ú‚µ‚Ä”z—ñ‚ğ”jŠü
+	// å…¨åˆ†å‰²ç”»åƒãƒãƒ³ãƒ‰ãƒ«ã‚’è§£æ”¾ã—ã¦é…åˆ—ã‚’ç ´æ£„
 	int num = num_.x * num_.y;
 	for (int i = 0; i < num; i++)
 	{
@@ -42,13 +42,13 @@ void ResourceImages::Release(void)
 
 void ResourceImages::CopyHandle(int* imgs) const
 {
-	// –¢“Ç‚İ‚İ‚Ìê‡‚ÍƒRƒs[‚µ‚È‚¢
+	// æœªèª­ã¿è¾¼ã¿ã®å ´åˆã¯ã‚³ãƒ”ãƒ¼ã—ãªã„
 	if (handleIds_ == nullptr)
 	{
 		return;
 	}
 
-	// •Û‚µ‚Ä‚¢‚é‘S‰æ‘œƒnƒ“ƒhƒ‹‚ğŒÄ‚Ño‚µæ”z—ñ‚ÖƒRƒs[
+	// ä¿æŒã—ã¦ã„ã‚‹å…¨ç”»åƒãƒãƒ³ãƒ‰ãƒ«ã‚’å‘¼ã³å‡ºã—å…ˆé…åˆ—ã¸ã‚³ãƒ”ãƒ¼
 	int num = num_.x * num_.y;
 	for (int i = 0; i < num; i++)
 	{

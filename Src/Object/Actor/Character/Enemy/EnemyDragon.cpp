@@ -10,7 +10,6 @@
 #include "../../../Common/Collider/ColliderModel.h"
 #include "../../../Common/Collider/ColliderSphere.h"
 #include "../../../Common/Collider/ColliderBase.h"
-#include "../../../../Libs/ImGui/imgui.h"
 #include "../../../../Utility/ModelFrameUtility.h"
 #include "../../../../Common/Quaternion.h"
 #include "../../Weapon/WeaponBreath.h"
@@ -64,7 +63,7 @@ void EnemyDragon::InitModel(void)
 
 void EnemyDragon::InitTransform(void)
 {
-	// ロボット自身
+	// ドラゴン自身
 	transform_.scl = VScale(AsoUtility::VECTOR_ONE, SCALE);
 	transform_.quaRot = Quaternion::Identity();
 	transform_.quaRotLocal = Quaternion::Euler(DEFAULT_LOCAL_ROT);
@@ -119,44 +118,35 @@ void EnemyDragon::InitCollider(void)
 void EnemyDragon::InitAnimation(void)
 {
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
+
+	struct AnimSpeedEntry
+	{
+		ANIM_TYPE type;
+		float speed;
+	};
+
+	static constexpr AnimSpeedEntry ANIM_TABLE[] =
+	{
+		{ ANIM_TYPE::IDLE,          ANIM_SPEED_IDLE },
+		{ ANIM_TYPE::WALK,          ANIM_SPEED_WALK },
+		{ ANIM_TYPE::CHARGE,        ANIM_SPEED_CHARGE },
+		{ ANIM_TYPE::FLYING,        ANIM_SPEED_FLYING },
+		{ ANIM_TYPE::BREATH_ATTACK, ANIM_SPEED_BREATH_ATTACK },
+		{ ANIM_TYPE::HOVER,         ANIM_SPEED_HOVER },
+		{ ANIM_TYPE::TAKEOFF,       ANIM_SPEED_TAKEOFF },
+		{ ANIM_TYPE::LANDING,       ANIM_SPEED_LANDING },
+		{ ANIM_TYPE::DIE,           ANIM_SPEED_DIE },
+		{ ANIM_TYPE::FLYING_ATTACK, ANIM_SPEED_FLYING_ATTACK },
+		{ ANIM_TYPE::ROAR,          ANIM_SPEED_ROAR },
+		{ ANIM_TYPE::MELEE_ATTACK,  ANIM_SPEED_MELEE_ATTACK },
+	};
+
 	// FBX内のアニメーション設定
-	int type = -1;
-
-	type = static_cast<int>(ANIM_TYPE::IDLE);
-	animationController_->AddInFbx(type, ANIM_SPEED_IDLE, type);
-
-	type = static_cast<int>(ANIM_TYPE::WALK);
-	animationController_->AddInFbx(type, ANIM_SPEED_WALK, type);
-
-	type = static_cast<int>(ANIM_TYPE::CHARGE);
-	animationController_->AddInFbx(type, ANIM_SPEED_CHARGE, type);
-
-	type = static_cast<int>(ANIM_TYPE::FLYING);
-	animationController_->AddInFbx(type, ANIM_SPEED_FLYING, type);
-
-	type = static_cast<int>(ANIM_TYPE::BREATH_ATTACK);
-	animationController_->AddInFbx(type, ANIM_SPEED_BREATH_ATTACK, type);
-
-	type = static_cast<int>(ANIM_TYPE::HOVER);
-	animationController_->AddInFbx(type, ANIM_SPEED_HOVER, type);
-
-	type = static_cast<int>(ANIM_TYPE::TAKEOFF);
-	animationController_->AddInFbx(type, ANIM_SPEED_TAKEOFF, type);
-
-	type = static_cast<int>(ANIM_TYPE::LANDING);
-	animationController_->AddInFbx(type, ANIM_SPEED_LANDING, type);
-
-	type = static_cast<int>(ANIM_TYPE::DIE);
-	animationController_->AddInFbx(type, ANIM_SPEED_DIE, type);
-
-	type = static_cast<int>(ANIM_TYPE::FLYING_ATTACK);
-	animationController_->AddInFbx(type, ANIM_SPEED_FLYING_ATTACK, type);
-
-	type = static_cast<int>(ANIM_TYPE::ROAR);
-	animationController_->AddInFbx(type, ANIM_SPEED_ROAR, type);
-
-	type = static_cast<int>(ANIM_TYPE::MELEE_ATTACK);
-	animationController_->AddInFbx(type, ANIM_SPEED_MELEE_ATTACK, type);
+	for (const auto& entry : ANIM_TABLE)
+	{
+		int type = static_cast<int>(entry.type);
+		animationController_->AddInFbx(type, entry.speed, type);
+	}
 
 	// 初期アニメーション再生
 	animationController_->Play(static_cast<int>(ANIM_TYPE::IDLE), true);
@@ -216,126 +206,29 @@ void EnemyDragon::UpdateProcess(void)
 	// ターゲットの方向更新
 	moveDir_ = GetTargetDir();
 
-	// 無敵タイマー更新
-	if (isInvincible_) {
-		invincibleTimer_ -= scnMng_.GetDeltaTime();
-		if (invincibleTimer_ <= 0.0f) {
-			isInvincible_ = false;
-			invincibleTimer_ = 0.0f;
-		}
+	// 死亡判定（死亡・終了ステート以外でHPが尽きていれば死亡へ遷移）
+	if (state_ != STATE::DEAD && state_ != STATE::END && GetIsDead())
+	{
+		ChangeState(STATE::DEAD);
+		return;
 	}
 
-	bool isAction = false;
-	if(state_ == STATE::CHARGE
-		|| state_ == STATE::MELEE_ATTACK)
-	{
-		isAction = true;
-	}
-
-	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) > 0)
-	{
-		for (const auto& col : ownColliders_.at(capsuleType))
-		{
-			auto colliderCapsule = std::dynamic_pointer_cast<ColliderCapsule>(col);
-			if (colliderCapsule)
-			{
-				colliderCapsule->SetIsAction(isAction);
-			}
-		}
-	}
+	// 無敵タイマーと攻撃判定フラグを更新
+	UpdateInvincibleTimer();
+	UpdateAttackActionFlag();
 
 	// 状態別更新
 	stateUpdate_();
 
-	/*UpdateDebugImGui();*/
-
-	// ボーン追従と攻撃判定の有効／無効制御
-	if (ownColliders_.count(capsuleType) > 0)
-	{
-		const auto& cols = ownColliders_.at(capsuleType);
-		int cnt = 0;
-		for (const auto& col : cols) {
-			if (col->GetTag() != ColliderBase::TAG::ENEMY)continue;
-
-			auto colliderCapsule = std::dynamic_pointer_cast<ColliderCapsule>(col);
-			if (colliderCapsule && cnt < std::size(ENEMY_CAPSULE_FRAMES))
-			{
-				int topFrame = ENEMY_CAPSULE_FRAMES[cnt].top;
-				int downFrame = ENEMY_CAPSULE_FRAMES[cnt].down;
-
-				VECTOR tFramePos = MV1GetFramePosition(transform_.modelId, topFrame);
-				VECTOR dFramePos = MV1GetFramePosition(transform_.modelId, downFrame);
-
-				if (colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::BODY)) {
-					colliderCapsule->SetRadius(BODY_RADIUS);
-					tFramePos.y += BODY_COL_OFFSET_Y;
-					dFramePos.y += BODY_COL_OFFSET_Y;
-				}
-				else if (colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::NECK)
-					|| colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::TAIL)) {
-					colliderCapsule->SetRadius(NECK_TAIL_RADIUS);
-					tFramePos.y += NECK_TAIL_COL_OFFSET_Y;
-					dFramePos.y += NECK_TAIL_COL_OFFSET_Y;
-				}
-
-				colliderCapsule->SetLocalPosTop(tFramePos);
-				colliderCapsule->SetLocalPosDown(dFramePos);
-
-				// 攻撃中でない場合、頭や手などの攻撃判定を不用意に発動させない制御例
-				if (colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::HEAD)) {
-					// 噛みつき・突進中のみ頭部判定を有効化
-					colliderCapsule->SetIsCollider(!isInvincible_);
-				}
-				cnt++;
-			}
-		}
-	}
-
+	// ボーン追従コライダー位置とモーション固定位置・武器を更新
+	UpdateBoneColliders();
 	SetFrameUserLocalPos(LOCK_POS, LOCK_FRAME_NO);
-
-	// 2つの武器を毎フレーム更新
-		// 武器
-	for (const auto& weapon : weapons_) {
-		weapon->Update();
-	}
+	UpdateWeapons();
 }
 
 void EnemyDragon::CollisionCapsule(void)
 {
-	// 地面判定用カプセルコライダーがなければ終了
-	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) == 0)return;
-
-	// GROUND タグのカプセルに対してステージモデルとの押し戻しを実施
-	for (const auto& col : ownColliders_.at(capsuleType))
-	{
-		if (!col->GetIsCollider())continue;
-
-		if (col->GetTag() != ColliderBase::TAG::GROUND)continue;
-
-		// カプセルコライダ情報  
-		std::shared_ptr<ColliderCapsule> colliderCapsule =
-			std::dynamic_pointer_cast<ColliderCapsule>(col);
-		if (colliderCapsule == nullptr)return;
-
-		// 接触中のモデルコライダーから順番に押し戻し量を算出
-		for (const auto& hit : col->GetHitColliders())
-		{
-			// モデル以外は処理を飛ばす  
-			if (hit.lock()->GetShape() != ColliderBase::SHAPE::MODEL)continue;
-
-			std::shared_ptr<ColliderModel> colliderModel =
-				std::dynamic_pointer_cast<ColliderModel>(hit.lock());
-			if (colliderModel == nullptr)continue;
-
-			transform_.pos =
-				CollisionUtility::CalcPushCapsuleModel(
-					*colliderCapsule, *colliderModel, transform_.pos,
-					CNT_TRY_COLLISION, COLLISION_BACK_DIS,
-					true, false);
-		}
-	}
+	PushCapsuleOutOfStage(ColliderBase::TAG::GROUND, true);
 }
 
 void EnemyDragon::UpdateHitCollider(void)
@@ -416,82 +309,32 @@ void EnemyDragon::ChangeStateThink(void)
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::IDLE), true);
 
+	if (!targetPos_)
+	{
+		ChangeState(STATE::IDLE);
+		return;
+	}
+
 	const VECTOR& targetPos = *targetPos_;
 	float diff = VSize(VSub(targetPos, transform_.pos));
-	// 地上状態時の行動分岐
+
 	if (attribute_ == ATTRIBUTE::ABOVE_GROUND)
 	{
-		// 思考
-		int rand = GetRand(STATE_RAND);
-		if (rand < AI_PROB_TAKEOFF) {
-			ChangeState(STATE::TAKEOFF);
-			return;
-		}
-
-		if (diff < AI_DIST_NEAR) {
-			rand = GetRand(STATE_RAND);
-			if (rand < AI_PROB_MELEE_IN_NEAR)
-			{
-				ChangeState(STATE::MELEE_ATTACK);
-				return;
-			}
-			else {
-				ChangeState(STATE::CHARGE);
-				return;
-			}
-		}
-		else if (diff >= AI_DIST_NEAR && diff <= AI_DIST_FAR) {
-			// 思考
-			rand = GetRand(STATE_RAND);
-			if (rand < AI_PROB_PATROL_IN_MID)
-			{
-				ChangeState(STATE::PATROL);
-				return;
-			}
-			else if (rand >= AI_PROB_PATROL_IN_MID
-				&& rand < AI_PROB_CHARGE_IN_MID) {
-				ChangeState(STATE::CHARGE);
-				return;
-			}
-			else {
-				ChangeState(STATE::BREATH_ATTACK);
-				return;
-			}
-		}
-		else {
-			ChangeState(STATE::PATROL);
-			return;
-		}
+		SelectGroundNextState(diff);
+		return;
 	}
+
 	if (attribute_ == ATTRIBUTE::AIR)
 	{
-		// 思考
-		int rand = GetRand(STATE_RAND);
-		if (rand < AI_PROB_LANDING) {
-			ChangeState(STATE::LANDING);
-		}
-		else {
-			if (diff < AI_DIST_MID) {
-				ChangeState(STATE::FALLING_ATTACK);
-				return;
-			}
-			else if (diff >= AI_DIST_MID && diff <= AI_DIST_FAR) {
-				ChangeState(STATE::FLYING_ATTACK);
-				return;
-			}
-			else {
-				ChangeState(STATE::FLYING);
-				return;
-			}
-		}
+		SelectAirNextState(diff);
 	}
 }
 
 void EnemyDragon::ChangeStateIdle(void)
 {
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateIdle, this);
-	// ランダムな待機時間 (1.0f ? 3.0f)
-	step_ = 1.0f + static_cast<float>(GetRand(STATE_END_RAND));
+	// ランダムな待機時間 (1.0f ～ 3.0f)
+	step_ = STATE_WAIT_BASE_SEC + static_cast<float>(GetRand(STATE_END_RAND));
 	// 移動量ゼロ
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
@@ -516,7 +359,7 @@ void EnemyDragon::ChangeStateRoar(void)
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_ROAR);
 
-	// 待機アニメーション再生
+	// 咆哮アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::ROAR), false);
 }
@@ -528,12 +371,12 @@ void EnemyDragon::ChangeStateCharge(void)
 	// 移動量ゼロ
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
-	// ランダムな待機時間 (2.0f ? 4.0f)
-	step_ = 1.0f + static_cast<float>(GetRand(STATE_END_RAND));
+	// ランダムな待機時間 (1.0f ～ 3.0f)
+	step_ = STATE_WAIT_BASE_SEC + static_cast<float>(GetRand(STATE_END_RAND));
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_ROAR);
 
-	// 歩きアニメーション再生
+	// 咆哮アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::ROAR), false);
 }
@@ -547,7 +390,7 @@ void EnemyDragon::ChangeStatePatrol(void)
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_WALK, true);
 	SoundManager::GetInstance().SetSpeed(SoundManager::SOUND_ID::ENEMY_WALK, SE_SPEED_PATROL);
-	// 歩きアニメーション再生
+	// 歩行アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::WALK), true);
 }
@@ -559,7 +402,7 @@ void EnemyDragon::ChangeStateFlying(void)
 	// 移動量ゼロ
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
-	// 歩きアニメーション再生
+	// 飛行アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::FLYING), true);
 }
@@ -570,7 +413,7 @@ void EnemyDragon::ChangeStateFallingAttack(void)
 
 	attackCnt_ = 0.0f;
 
-	// アニメーション再生
+	// 落下攻撃アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::FLYING_ATTACK), false);
 
@@ -584,7 +427,7 @@ void EnemyDragon::ChangeStateFlyingAttack(void)
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_AIR_BREATH1);
 
-	// 歩きアニメーション再生
+	// 空中攻撃アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::FLYING_ATTACK), false);
 
@@ -596,18 +439,24 @@ void EnemyDragon::ChangeStateBreathAttack(void)
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateBreathAttack, this);
 	attackCnt_ = 0.0f;
 
-	const VECTOR& targetPos = *targetPos_;
-	VECTOR dir = VNorm(VSub(targetPos, transform_.pos));
-
-	for (const auto& weapon : weapons_)
+	if (targetPos_)
 	{
-		if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)continue;
+		const VECTOR& targetPos = *targetPos_;
+		VECTOR dir = VNorm(VSub(targetPos, transform_.pos));
 
-		WeaponBreath* weaponBreath = dynamic_cast<WeaponBreath*>(weapon.get());
-		if (weaponBreath)
+		for (const auto& weapon : weapons_)
 		{
-			weaponBreath->ClearCollider();
-			weaponBreath->SetMoveDir(dir);
+			if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)
+			{
+				continue;
+			}
+
+			WeaponBreath* weaponBreath = dynamic_cast<WeaponBreath*>(weapon.get());
+			if (weaponBreath)
+			{
+				weaponBreath->ClearCollider();
+				weaponBreath->SetMoveDir(dir);
+			}
 		}
 	}
 
@@ -620,7 +469,7 @@ void EnemyDragon::ChangeStateMeleeAttack(void)
 {
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateMeleeAttack, this);
 
-	// 歩きアニメーション再生
+	// 噛みつき攻撃アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::MELEE_ATTACK), false);
 }
@@ -629,13 +478,13 @@ void EnemyDragon::ChangeStateHover(void)
 {
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateHover, this);
 
-	// ランダムな待機時間 (1.0f ? 3.0f)
-	step_ = 1.0f + static_cast<float>(GetRand(STATE_END_RAND));
+	// ランダムな待機時間 (1.0f ～ 3.0f)
+	step_ = STATE_WAIT_BASE_SEC + static_cast<float>(GetRand(STATE_END_RAND));
 
 	// 移動量ゼロ
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
-	// 歩きアニメーション再生
+	// ホバリングアニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::HOVER), true);
 }
@@ -654,7 +503,7 @@ void EnemyDragon::ChangeStateLanding(void)
 {
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateLanding, this);
 
-	// 歩きアニメーション再生
+	// 着地アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::LANDING), false);
 }
@@ -663,24 +512,17 @@ void EnemyDragon::ChangeStateDead(void)
 {
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateDead, this);
 
-	// 歩きアニメーション再生
+	// 死亡アニメーション再生
 	animationController_->Play(
 		static_cast<int>(ANIM_TYPE::DIE), false);
 }
 
 void EnemyDragon::UpdateThink(void)
 {
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
 }
 
 void EnemyDragon::UpdateIdle(void)
 {
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	step_ -= scnMng_.GetDeltaTime();
 	if (step_ < 0.0f)
 	{
@@ -692,15 +534,12 @@ void EnemyDragon::UpdateIdle(void)
 
 void EnemyDragon::UpdateRoar(void)
 {
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	EffectManager::GetInstance().SetPos(
 		effHandle_,
 		MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH));
 
-	if (animationController_->GetIsEnd()) {
+	if (animationController_->GetIsEnd())
+	{
 		// 待機終了
 		attribute_ = ATTRIBUTE::ABOVE_GROUND;
 		ChangeState(STATE::THINK);
@@ -710,81 +549,28 @@ void EnemyDragon::UpdateRoar(void)
 
 void EnemyDragon::UpdateCharge(void)
 {
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	EffectManager::GetInstance().Stop(effHandle_);
 	effHandle_ = -1;
 	ChangeState(STATE::IDLE);
 	SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::ENEMY_WALK);
-	return;
-
-	if (animationController_->GetPlayAnim().step >= CHARGE_SE_START_STEP
-		&& animationController_->GetPlayAnim().step <= CHARGE_SE_END_STEP)
-	{
-		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_WALK, true);
-		SoundManager::GetInstance().SetSpeed(SoundManager::SOUND_ID::ENEMY_WALK, SE_SPEED_PATROL);
-	}
-
-	if (animationController_->GetPlayAnim().step >= CHARGE_TRANS_STEP
-		&& animationController_->GetPlayType() == static_cast<int>(ANIM_TYPE::ROAR))
-	{
-		animationController_->Play(
-			static_cast<int>(ANIM_TYPE::CHARGE), true);
-		float yaw = atan2f(moveDir_.x, moveDir_.z);
-		float pitch = -asinf(moveDir_.y);
-		VECTOR euler = { pitch, yaw, 0.0f };
-		euler = VAdd(euler, VGet(0.0f, AsoUtility::Deg2RadF(0.0f), 0.0f));
-		effHandle_ = EffectManager::GetInstance().PlayEffect(
-			EffectManager::EFFECT_ID::CHARGE,
-			MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH),
-			euler, EFFECT_CHARGE_SCALE, true);
-	}
-	else if (animationController_->GetPlayType() == static_cast<int>(ANIM_TYPE::CHARGE)) {
-		moveDir_ = preMoveDir_;
-		step_ -= scnMng_.GetDeltaTime();
-		moveSpeed_ = SPEED_DASH;
-		movePow_ = VScale(moveDir_, moveSpeed_);
-
-		EffectManager::GetInstance().SetPos(
-			effHandle_,
-			MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH));
-	}
 }
 
 void EnemyDragon::UpdatePatrol(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	// ターゲット方向へ向かって歩行移動
 	step_ -= scnMng_.GetDeltaTime();
 	moveSpeed_ = SPEED_MOVE;
 	movePow_ = VScale(moveDir_, moveSpeed_);
 
-	// 思考
-	int rand = GetRand(STATE_END_RAND);
-	const VECTOR& targetPos = *targetPos_;
-	float diff = VSize(VSub(targetPos, transform_.pos));
-	if (diff <= ATTACK_RANGE_DISTANCES[rand])
+	if (ShouldEndMoveByAttackRange())
 	{
 		ChangeState(STATE::IDLE);
 		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::ENEMY_WALK);
-		return;
 	}
 }
 
 void EnemyDragon::UpdateFallingAttack(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-		return;
-	}
-
 	// 空中高度を維持したまま落下攻撃モーションを進行
 	isJump_ = true;
 	transform_.pos.y = MAX_HEIGHT;
@@ -796,21 +582,7 @@ void EnemyDragon::UpdateFallingAttack(void)
 	if (currentStep >= FLYING_ATTACK_FIRE_STEP && attackCnt_ == 0.0f)
 	{
 		attackCnt_ = 1.0f;
-
-		VECTOR mouthPos = MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH);
-		const VECTOR& targetPos = *targetPos_;
-		VECTOR dir = VNorm(VSub(targetPos, mouthPos));
-
-		for (const auto& weapon : weapons_)
-		{
-			if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::FIREBALL)continue;
-
-			auto* weaponFireball = dynamic_cast<WeaponFireball*>(weapon.get());
-			if (weaponFireball)
-			{
-				weaponFireball->Shot(dir);
-			}
-		}
+		FireFireball();
 	}
 
 	// モーション終了で空中ホバリング状態へ復帰
@@ -823,11 +595,6 @@ void EnemyDragon::UpdateFallingAttack(void)
 
 void EnemyDragon::UpdateFlying(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	// 飛行高度を保ちつつターゲットへ接近
 	isJump_ = true;
 	transform_.pos.y = MAX_HEIGHT;
@@ -835,25 +602,14 @@ void EnemyDragon::UpdateFlying(void)
 	moveSpeed_ = SPEED_MOVE;
 	movePow_ = VScale(moveDir_, moveSpeed_);
 
-	// 思考
-	int rand = GetRand(STATE_END_RAND);
-	const VECTOR& targetPos = *targetPos_;
-	float diff = VSize(VSub(targetPos, transform_.pos));
-	if (diff <= ATTACK_RANGE_DISTANCES[rand])
+	if (ShouldEndMoveByAttackRange())
 	{
 		ChangeState(STATE::HOVER);
-		return;
 	}
 }
 
 void EnemyDragon::UpdateFlyingAttack(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-		return;
-	}
-
 	// 飛行高度を維持し、発射タイミングに合わせて火球を射出
 	isJump_ = true;
 	transform_.pos.y = MAX_HEIGHT;
@@ -864,21 +620,7 @@ void EnemyDragon::UpdateFlyingAttack(void)
 	if (currentStep >= FLYING_ATTACK_FIRE_STEP && attackCnt_ == 0.0f)
 	{
 		attackCnt_ = 1.0f; // 発射済み
-
-		VECTOR mouthPos = MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH);
-		const VECTOR& targetPos = *targetPos_;
-		VECTOR dir = VNorm(VSub(targetPos, mouthPos));
-
-		for (const auto& weapon : weapons_)
-		{
-			if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::FIREBALL)continue;
-
-			auto* weaponFireball = dynamic_cast<WeaponFireball*>(weapon.get());
-			if (weaponFireball)
-			{
-				weaponFireball->Shot(dir);
-			}
-		}
+		FireFireball();
 	}
 
 	// 発射後のモーション完了でホバリングへ遷移
@@ -892,11 +634,6 @@ void EnemyDragon::UpdateFlyingAttack(void)
 
 void EnemyDragon::UpdateBreathAttack(void)
 {
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-		return;
-	}
-
 	moveDir_ = preMoveDir_;
 	const float currentStep = animationController_->GetPlayAnim().step;
 
@@ -906,16 +643,20 @@ void EnemyDragon::UpdateBreathAttack(void)
 		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_BREATH2);
 	}
 
-	// ★修正：終了ステップ（40.0f）より前の時だけ攻撃ループを行うように条件を明確化
+	// 終了ステップより前の時だけ攻撃ループを行う
 	if (currentStep >= BREATH_ATTACK_START_STEP && currentStep < BREATH_WEAPON_END_STEP)
 	{
-		if (attackCnt_ <= BREATH_ATTACK_DURATION) {
+		if (attackCnt_ <= BREATH_ATTACK_DURATION)
+		{
 			animationController_->SetSpecificTime(BREATH_ANIM_LOOP_START, BREATH_ANIM_LOOP_END, true);
 			attackCnt_ += SceneManager::GetInstance().GetDeltaTime();
 
 			for (const auto& weapon : weapons_)
 			{
-				if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)continue;
+				if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)
+				{
+					continue;
+				}
 
 				auto* weaponBreath = dynamic_cast<WeaponBreath*>(weapon.get());
 				if (weaponBreath)
@@ -924,16 +665,20 @@ void EnemyDragon::UpdateBreathAttack(void)
 				}
 			}
 		}
-		else {
+		else
+		{
 			animationController_->SetSpecificTime(0.0f, 0.0f, false);
 		}
 	}
 	else if (currentStep >= BREATH_WEAPON_END_STEP)
 	{
-		// ステップ40以降になったらブレスの根元を縮め始める
+		// ブレス終了ステップ以降になったら根元を縮め始める
 		for (const auto& weapon : weapons_)
 		{
-			if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)continue;
+			if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)
+			{
+				continue;
+			}
 
 			auto* weaponBreath = dynamic_cast<WeaponBreath*>(weapon.get());
 			if (weaponBreath)
@@ -943,12 +688,15 @@ void EnemyDragon::UpdateBreathAttack(void)
 		}
 	}
 
-	// モーション終了で待機状態へ遷移（万が一判定が残っていても確実に消去する）
+	// モーション終了で待機状態へ遷移（判定が残っていても確実に消去する）
 	if (currentStep >= BREATH_ATTACK_END_STEP || animationController_->GetIsEnd())
 	{
 		for (const auto& weapon : weapons_)
 		{
-			if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)continue;
+			if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::BREATH)
+			{
+				continue;
+			}
 			weapon->ClearCollider();
 		}
 		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::ENEMY_BREATH2);
@@ -958,14 +706,10 @@ void EnemyDragon::UpdateBreathAttack(void)
 
 void EnemyDragon::UpdateMeleeAttack(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	// 噛みつきSE再生区間なら攻撃SEを鳴らす
 	if (animationController_->GetPlayAnim().step >= MELEE_ATTACK_SE_START_STEP
-		&& animationController_->GetPlayAnim().step <= MELEE_ATTACK_COLLIDER) {
+		&& animationController_->GetPlayAnim().step <= MELEE_ATTACK_COLLIDER)
+	{
 		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_ATTACK);
 	}
 
@@ -984,11 +728,6 @@ void EnemyDragon::UpdateMeleeAttack(void)
 
 void EnemyDragon::UpdateHover(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	// 空中高度を維持してホバリングタイマーを減算
 	transform_.pos.y = MAX_HEIGHT;
 
@@ -997,17 +736,11 @@ void EnemyDragon::UpdateHover(void)
 	{
 		// 待機終了
 		ChangeState(STATE::THINK);
-		return;
 	}
 }
 
 void EnemyDragon::UpdateTakeOff(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	// 規定高度に達するまで上昇を続け、到達後に空中状態へ移行
 	isJump_ = true;
 	if (transform_.pos.y <= MAX_HEIGHT)
@@ -1015,7 +748,8 @@ void EnemyDragon::UpdateTakeOff(void)
 		float jumpSpeed = TAKEOFF_SPEED * scnMng_.GetDeltaTime();
 		jumpPow_ = VAdd(jumpPow_, VScale(AsoUtility::DIR_U, jumpSpeed));
 	}
-	else {
+	else
+	{
 		attribute_ = ATTRIBUTE::AIR;
 		ChangeState(STATE::HOVER);
 	}
@@ -1023,11 +757,6 @@ void EnemyDragon::UpdateTakeOff(void)
 
 void EnemyDragon::UpdateLanding(void)
 {
-	// HPが尽きていれば死亡状態へ遷移
-	if (GetIsDead()) {
-		ChangeState(STATE::DEAD);
-	}
-
 	// 着地モーション完了で地上属性へ戻し、羽ばたきSEを停止
 	if (animationController_->GetIsEnd())
 	{
@@ -1045,7 +774,8 @@ void EnemyDragon::UpdateDead(void)
 	if (animationController_->GetIsEnd())
 	{
 		deathAnimationTime_ += DIE_FADE_SPEED * SceneManager::GetInstance().GetDeltaTime();
-		if (deathAnimationTime_ > DIE_END_THRESHOLD) {
+		if (deathAnimationTime_ > DIE_END_THRESHOLD)
+		{
 			deathAnimationTime_ = DIE_END_THRESHOLD;
 			ChangeState(STATE::END);
 		}
@@ -1088,4 +818,196 @@ void EnemyDragon::UpdateEnd(void)
 {
 	// 終了状態では直前の向きを維持して待機
 	moveDir_ = preMoveDir_;
+}
+
+void EnemyDragon::UpdateInvincibleTimer(void)
+{
+	if (!isInvincible_)
+	{
+		return;
+	}
+	invincibleTimer_ -= scnMng_.GetDeltaTime();
+	if (invincibleTimer_ <= 0.0f)
+	{
+		isInvincible_ = false;
+		invincibleTimer_ = 0.0f;
+	}
+}
+
+void EnemyDragon::UpdateAttackActionFlag(void)
+{
+	bool isAction = (state_ == STATE::CHARGE || state_ == STATE::MELEE_ATTACK);
+	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
+	if (ownColliders_.count(capsuleType) == 0)
+	{
+		return;
+	}
+
+	for (const auto& col : ownColliders_.at(capsuleType))
+	{
+		auto colliderCapsule = std::dynamic_pointer_cast<ColliderCapsule>(col);
+		if (colliderCapsule)
+		{
+			colliderCapsule->SetIsAction(isAction);
+		}
+	}
+}
+
+void EnemyDragon::UpdateBoneColliders(void)
+{
+	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
+	if (ownColliders_.count(capsuleType) == 0)
+	{
+		return;
+	}
+
+	const auto& cols = ownColliders_.at(capsuleType);
+	int cnt = 0;
+	for (const auto& col : cols)
+	{
+		if (col->GetTag() != ColliderBase::TAG::ENEMY)
+		{
+			continue;
+		}
+
+		auto colliderCapsule = std::dynamic_pointer_cast<ColliderCapsule>(col);
+		if (!colliderCapsule || cnt >= static_cast<int>(std::size(ENEMY_CAPSULE_FRAMES)))
+		{
+			continue;
+		}
+
+		int topFrame = ENEMY_CAPSULE_FRAMES[cnt].top;
+		int downFrame = ENEMY_CAPSULE_FRAMES[cnt].down;
+		VECTOR tFramePos = MV1GetFramePosition(transform_.modelId, topFrame);
+		VECTOR dFramePos = MV1GetFramePosition(transform_.modelId, downFrame);
+
+		if (colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::BODY))
+		{
+			colliderCapsule->SetRadius(BODY_RADIUS);
+			tFramePos.y += BODY_COL_OFFSET_Y;
+			dFramePos.y += BODY_COL_OFFSET_Y;
+		}
+		else if (colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::NECK)
+			|| colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::TAIL))
+		{
+			colliderCapsule->SetRadius(NECK_TAIL_RADIUS);
+			tFramePos.y += NECK_TAIL_COL_OFFSET_Y;
+			dFramePos.y += NECK_TAIL_COL_OFFSET_Y;
+		}
+
+		colliderCapsule->SetLocalPosTop(tFramePos);
+		colliderCapsule->SetLocalPosDown(dFramePos);
+
+		if (colliderCapsule->GetPartTag() == static_cast<int>(PART_TAG::HEAD))
+		{
+			colliderCapsule->SetIsCollider(!isInvincible_);
+		}
+		cnt++;
+	}
+}
+
+void EnemyDragon::UpdateWeapons(void)
+{
+	for (const auto& weapon : weapons_)
+	{
+		weapon->Update();
+	}
+}
+
+void EnemyDragon::FireFireball(void)
+{
+	if (!targetPos_)
+	{
+		return;
+	}
+
+	VECTOR mouthPos = MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH);
+	VECTOR dir = VNorm(VSub(*targetPos_, mouthPos));
+
+	for (const auto& weapon : weapons_)
+	{
+		if (weapon->GetWeaponType() != WeaponBase::WEAPON_TYPE::FIREBALL)
+		{
+			continue;
+		}
+
+		auto* weaponFireball = dynamic_cast<WeaponFireball*>(weapon.get());
+		if (weaponFireball)
+		{
+			weaponFireball->Shot(dir);
+		}
+	}
+}
+
+bool EnemyDragon::ShouldEndMoveByAttackRange(void) const
+{
+	if (!targetPos_)
+	{
+		return false;
+	}
+
+	int rand = GetRand(STATE_END_RAND);
+	float diff = VSize(VSub(*targetPos_, transform_.pos));
+	return diff <= ATTACK_RANGE_DISTANCES[rand];
+}
+
+void EnemyDragon::SelectGroundNextState(float diff)
+{
+	int rand = GetRand(STATE_RAND);
+	if (rand < AI_PROB_TAKEOFF)
+	{
+		ChangeState(STATE::TAKEOFF);
+		return;
+	}
+
+	if (diff < AI_DIST_NEAR)
+	{
+		rand = GetRand(STATE_RAND);
+		ChangeState((rand < AI_PROB_MELEE_IN_NEAR) ? STATE::MELEE_ATTACK : STATE::CHARGE);
+		return;
+	}
+
+	if (diff <= AI_DIST_FAR)
+	{
+		rand = GetRand(STATE_RAND);
+		if (rand < AI_PROB_PATROL_IN_MID)
+		{
+			ChangeState(STATE::PATROL);
+		}
+		else if (rand < AI_PROB_CHARGE_IN_MID)
+		{
+			ChangeState(STATE::CHARGE);
+		}
+		else
+		{
+			ChangeState(STATE::BREATH_ATTACK);
+		}
+		return;
+	}
+
+	ChangeState(STATE::PATROL);
+}
+
+void EnemyDragon::SelectAirNextState(float diff)
+{
+	int rand = GetRand(STATE_RAND);
+	if (rand < AI_PROB_LANDING)
+	{
+		ChangeState(STATE::LANDING);
+		return;
+	}
+
+	if (diff < AI_DIST_MID)
+	{
+		ChangeState(STATE::FALLING_ATTACK);
+		return;
+	}
+
+	if (diff <= AI_DIST_FAR)
+	{
+		ChangeState(STATE::FLYING_ATTACK);
+		return;
+	}
+
+	ChangeState(STATE::FLYING);
 }

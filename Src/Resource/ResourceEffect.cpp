@@ -1,4 +1,4 @@
-#include <EffekseerForDXLib.h>
+ï»¿#include <EffekseerForDXLib.h>
 #include "ResourceEffect.h"
 
 ResourceEffect::ResourceEffect(const std::wstring& path)
@@ -8,13 +8,13 @@ ResourceEffect::ResourceEffect(const std::wstring& path)
 
 void ResourceEffect::Load(void)
 {
-	// ƒGƒtƒFƒNƒgƒtƒ@ƒCƒ‹‚ğ“Ç‚İ‚İƒnƒ“ƒhƒ‹‚ğæ“¾
+	// ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒ•ã‚¡ã‚¤ãƒ«ã‚’èª­ã¿è¾¼ã¿ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
 	handleId_ = LoadEffekseerEffect(path_.c_str());
 }
 
 void ResourceEffect::Release(void)
 {
-	// “Ç‚İ‚İÏ‚İ‚ÌƒGƒtƒFƒNƒgƒnƒ“ƒhƒ‹‚ª‘¶İ‚·‚ê‚Î‰ğ•ú
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ã®ã‚¨ãƒ•ã‚§ã‚¯ãƒˆãƒãƒ³ãƒ‰ãƒ«ãŒå­˜åœ¨ã™ã‚Œã°è§£æ”¾
 	if (handleId_ != -1)
 	{
 		DeleteEffekseerEffect(handleId_);

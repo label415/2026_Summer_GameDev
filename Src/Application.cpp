@@ -129,4 +129,3 @@ void Application::SetIsEnd(void)
 	// ゲームループ終了フラグを立てる
 	isGameEnd_ = true;
 }
-

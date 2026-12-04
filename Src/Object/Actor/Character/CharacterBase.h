@@ -1,128 +1,134 @@
 ﻿#pragma once
 #include "../../Common/AnimationController.h"
+#include "../../Common/Collider/ColliderBase.h"
 #include "../Weapon/WeaponBase.h"
 #include "../ActorBase.h"
 
 class CharacterBase :
-    public ActorBase
+	public ActorBase
 {
 public:
 
-    // コンストラクタ
-    CharacterBase(void);
+	// コンストラクタ
+	CharacterBase(void);
 
-    // デストラクタ
-    ~CharacterBase(void)override = default;
+	// デストラクタ
+	~CharacterBase(void)override = default;
 
-    // 更新
-    void Update(void)override;
+	// 更新
+	void Update(void)override;
 
-    // 描画
-    void Draw(void)override;
+	// 描画
+	void Draw(void)override;
 
-    // 解放
-    void Release(void)override;
+	// 解放
+	void Release(void)override;
 
-    // 追尾対象の設定
-    void SetTargetPos(const VECTOR* targetTrans) { targetPos_ = targetTrans; }
+	// 追尾対象の設定
+	void SetTargetPos(const VECTOR* targetTrans) { targetPos_ = targetTrans; }
 
-    // 追尾対象の取得
-    const VECTOR* GetTargetPos(void) const { return targetPos_; }
+	// 追尾対象の取得
+	const VECTOR* GetTargetPos(void) const { return targetPos_; }
 
-    // 所有武器一覧取得
-    const std::vector<std::unique_ptr<WeaponBase>>& GetWeapons(void) const { return weapons_; }
+	// 所有武器一覧取得
+	const std::vector<std::unique_ptr<WeaponBase>>& GetWeapons(void) const { return weapons_; }
 
-    // HPモデル情報取得・操作
-    float GetHp(void) const { return hp_; }
-    float GetMaxHp(void) const { return maxHp_; }
-    float GetHpRate(void) const { return (maxHp_ > 0.0f && hp_ > 0.0f) ? (hp_ / maxHp_) : 0.0f; }
-    bool GetIsDead(void) const { return hp_ <= 0.0f; }
-    void TakeDamage(float amount);
-    void HealHp(float amount);
+	// HPモデル情報取得・操作
+	float GetHp(void) const { return hp_; }
+	float GetMaxHp(void) const { return maxHp_; }
+	float GetHpRate(void) const { return (maxHp_ > 0.0f && hp_ > 0.0f) ? (hp_ / maxHp_) : 0.0f; }
+	bool GetIsDead(void) const { return hp_ <= 0.0f; }
+	void TakeDamage(float amount);
+	void HealHp(float amount);
 
 protected:
 
-    // デフォルト最大HP
-    static constexpr float DEFAULT_MAX_HP = 100.0f;
+	// デフォルト最大HP
+	static constexpr float DEFAULT_MAX_HP = 100.0f;
 
-    // 最大落下速度
-    static constexpr float MAX_FALL_SPEED = -30.0f;
+	// 最大落下速度
+	static constexpr float MAX_FALL_SPEED = -30.0f;
 
-    // 衝突時の押し戻し試行回数
-    static constexpr int CNT_TRY_COLLISION = 20;
-    // 衝突時の押し戻し量
-    static constexpr float COLLISION_BACK_DIS = 1.0f;
+	// 衝突時の押し戻し試行回数
+	static constexpr int CNT_TRY_COLLISION = 20;
+	// 衝突時の押し戻し量
+	static constexpr float COLLISION_BACK_DIS = 1.0f;
 
-    // 回転の球面線形補間率
-    static constexpr float ROT_SLERP_RATE = 0.2f;
-    // 落下判定の内積しきい値
-    static constexpr float FALL_DOT_THRESHOLD = 0.9f;
-    // 地面押し上げオフセット量
-    static constexpr float GROUND_PUSH_UP_OFFSET = 2.0f;
+	// 回転の球面線形補間率
+	static constexpr float ROT_SLERP_RATE = 0.2f;
+	// 落下判定の内積しきい値
+	static constexpr float FALL_DOT_THRESHOLD = 0.9f;
+	// 地面押し上げオフセット量
+	static constexpr float GROUND_PUSH_UP_OFFSET = 2.0f;
 
-    // HPモデル値
-    float hp_;
-    float maxHp_;
+	// HPモデル値
+	float hp_;
+	float maxHp_;
 
-    // アニメーションコントローラ
-    std::unique_ptr<AnimationController> animationController_;
+	// アニメーションコントローラ
+	std::unique_ptr<AnimationController> animationController_;
 
-    // 武器
-    std::vector<std::unique_ptr<WeaponBase>> weapons_;
+	// 武器
+	std::vector<std::unique_ptr<WeaponBase>> weapons_;
 
-    // 追尾対象のTransform
-    const VECTOR* targetPos_;
+	// 追尾対象のTransform
+	const VECTOR* targetPos_;
 
-    // 移動方向
-    VECTOR moveDir_;
+	// 移動方向
+	VECTOR moveDir_;
 
-    // 移動量
-    VECTOR movePow_;
+	// 移動量
+	VECTOR movePow_;
 
-    // 移動前の座標
-    VECTOR prevPos_;
+	// 移動前の座標
+	VECTOR prevPos_;
 
-    // ジャンプ量
-    VECTOR jumpPow_;
+	// ジャンプ量
+	VECTOR jumpPow_;
 
-    // 移動スピード
-    float moveSpeed_;
+	// 移動スピード
+	float moveSpeed_;
 
-    // ジャンプの入力受付時間
-    float stepJump_;
+	// ジャンプの入力受付時間
+	float stepJump_;
 
-    // ジャンプ判定
-    bool isJump_;
+	// ジャンプ判定
+	bool isJump_;
 
-    // リソースロード
-    virtual void InitLoad(void)override{}
+	// リソースロード
+	void InitLoad(void)override {}
 
-    // 更新処理（派生クラス個別）
-    virtual void UpdateProcess(void) = 0;
+	// 更新処理（派生クラス個別）
+	virtual void UpdateProcess(void) = 0;
 
-    // 更新後処理（派生クラス個別）
-    virtual void UpdateProcessPost(void) = 0;
+	// 更新後処理（派生クラス個別）
+	virtual void UpdateProcessPost(void) = 0;
 
-    // 移動方向に応じた遅延回転
-    void DelayRotate(void);
+	// 移動方向に応じた遅延回転
+	void DelayRotate(void);
 
-    // 重力計算
-    void CalcGravityPow(void);
+	// 重力計算
+	void CalcGravityPow(void);
 
-    // ターゲット方向の取得
-    VECTOR GetTargetDir(void);
+	// 落下中かどうかを判定
+	bool IsFalling(void) const;
 
-    // 衝突判定
-    void Collision(void)override;
+	// ターゲット方向の取得
+	VECTOR GetTargetDir(void);
 
-    // 重力による地面衝突判定
-    void CollisionGravity(void);
+	// 衝突判定
+	void Collision(void)override;
 
-    // カプセル衝突判定
-    virtual void CollisionCapsule(void);
+	// 重力による地面衝突判定
+	void CollisionGravity(void);
 
-    // キャラクター移動量の無効
-    void SetFrameUserLocalPos(VECTOR localPos, int frameNo);
+	// カプセル衝突判定
+	virtual void CollisionCapsule(void);
+
+	// ステージモデルとのカプセル押し戻し処理（共通処理）
+	void PushCapsuleOutOfStage(ColliderBase::TAG requiredTag, bool filterByTag);
+
+	// キャラクター移動量の無効
+	void SetFrameUserLocalPos(VECTOR localPos, int frameNo);
 
 };
-

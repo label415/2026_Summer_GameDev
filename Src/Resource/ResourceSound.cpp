@@ -1,4 +1,4 @@
-#include <DxLib.h>
+ï»¿#include <DxLib.h>
 #include "ResourceSound.h"
 
 ResourceSound::ResourceSound(const std::wstring& path)
@@ -8,13 +8,13 @@ ResourceSound::ResourceSound(const std::wstring& path)
 
 void ResourceSound::Load(void)
 {
-	// ƒTƒEƒ“ƒhƒtƒ@ƒCƒ‹‚ğƒƒ‚ƒŠ‚Ö“Ç‚İ‚İƒnƒ“ƒhƒ‹‚ğæ“¾
+	// ã‚µã‚¦ãƒ³ãƒ‰ãƒ•ã‚¡ã‚¤ãƒ«ã‚’ãƒ¡ãƒ¢ãƒªã¸èª­ã¿è¾¼ã¿ãƒãƒ³ãƒ‰ãƒ«ã‚’å–å¾—
 	handleId_ = LoadSoundMem(path_.c_str());
 }
 
 void ResourceSound::Release(void)
 {
-	// “Ç‚İ‚İÏ‚İ‚ÌƒTƒEƒ“ƒhƒnƒ“ƒhƒ‹‚ª‘¶İ‚·‚ê‚Î‰ğ•ú
+	// èª­ã¿è¾¼ã¿æ¸ˆã¿ã®ã‚µã‚¦ãƒ³ãƒ‰ãƒãƒ³ãƒ‰ãƒ«ãŒå­˜åœ¨ã™ã‚Œã°è§£æ”¾
 	if (handleId_ != -1)
 	{
 		DeleteSoundMem(handleId_);

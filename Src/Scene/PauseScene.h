@@ -1,11 +1,12 @@
 ﻿#pragma once
 #include <string>
 #include "../Application.h"
+#include "../UI/MenuSelector.h"
 #include "SceneBase.h"
 
 class UIManager;
 
-class PauseScene :public SceneBase
+class PauseScene : public SceneBase
 {
 public:
 
@@ -100,14 +101,8 @@ private:
 	// UI管理
 	std::unique_ptr<UIManager> uiManager_;
 
-	// 選択されているかの判定
-	bool isHovered_;
-
-	// スティック入力の判定
-	bool isStickInput_;
-
-	// ポーズリストの選択  
-	int selectIndex_;
+	// メニュー選択コントローラ
+	MenuSelector menuSelector_;
 
 	// 選択リスト
 	std::wstring pauseList_[LIST_MAX] =
@@ -117,8 +112,4 @@ private:
 		L"ゲーム終了",
 	};
 
-	// メニュー項目インデックスからUI識別IDを取得する
-	int GetMenuUIId(int index) const { return UI_ID_MENU_BASE + index; }
-
 };
-

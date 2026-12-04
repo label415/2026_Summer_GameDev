@@ -1,4 +1,4 @@
-#include "ColliderBase2D.h"
+ï»¿#include "ColliderBase2D.h"
 
 ColliderBase2D::ColliderBase2D(SHAPE shape, TAG tag)
 	: shape_(shape)
@@ -9,13 +9,13 @@ ColliderBase2D::ColliderBase2D(SHAPE shape, TAG tag)
 
 void ColliderBase2D::Draw(void)
 {
-	// ƒfƒoƒbƒO—p‚ÌF‚ğŒˆ’è
+	// ãƒ‡ãƒãƒƒã‚°ç”¨ã®è‰²ã‚’æ±ºå®š
 	int color = COLOR_INVALID;
 	if (isValid_)
 	{
 		color = COLOR_VALID;
 	}
 
-	// ƒfƒoƒbƒO—p•`‰æ
+	// ãƒ‡ãƒãƒƒã‚°ç”¨æç”»
 	DrawDebug(color);
 }

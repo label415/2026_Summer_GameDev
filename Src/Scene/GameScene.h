@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include <functional>
 #include "../Application.h"
 #include "../Template/Vector2Template.h"
 #include "SceneBase.h"
@@ -120,11 +121,25 @@ private:
 	// UI一括登録
 	void RegisterGameUIs(void);
 
+	// プレイヤー用ゲージUI登録ヘルパー
+	void RegisterPlayerBarUI(
+		int barImg,
+		int frameImg,
+		const Vector2F& pos,
+		std::function<float(void)> rateGetter);
+
+	// シャドウマップのライト・描画範囲更新
+	void UpdateShadowMapArea(void);
+
 	// 追尾対象更新
 	void UpdateAutoLockOn(void);
 
-	// シーン変更
+	// シーン変更・リザルト更新
 	void UpdateResult(void);
+	void UpdateResultUI(void);
+	void ShowResultUI(int imgHandle, float deathTime);
+	bool ShouldReturnToTitle(void) const;
+	bool IsPauseTriggered(void) const;
 
 	// UI描画
 	void DrawUI(void);

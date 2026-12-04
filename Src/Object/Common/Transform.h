@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <DxLib.h>
 #include "../../Common/Quaternion.h"
 #include "../../Utility/AsoUtility.h"
@@ -7,66 +7,66 @@ class Transform
 {
 public:
 
-	// ƒ‚ƒfƒ‹‚Ìƒnƒ“ƒhƒ‹ID
+	// ãƒ¢ãƒ‡ãƒ«ã®ãƒãƒ³ãƒ‰ãƒ«ID
 	int modelId;
 
-	// ‘å‚«‚³
+	// å¤§ãã•
 	VECTOR scl;
 
-	// ‰ñ“]
+	// å›è»¢
 	VECTOR rot;
 
-	// ˆÊ’u
+	// ä½ç½®
 	VECTOR pos;
 
-	// ƒ[ƒJƒ‹‘å‚«‚³
+	// ãƒ­ãƒ¼ã‚«ãƒ«å¤§ãã•
 	VECTOR localPos;
 
-	// s—ñ
+	// è¡Œåˆ—
 	MATRIX matScl;
 	MATRIX matRot;
 	MATRIX matPos;
 
-	// ‰ñ“]
+	// å›è»¢
 	Quaternion quaRot;
 
-	// ƒ[ƒJƒ‹‰ñ“]
+	// ãƒ­ãƒ¼ã‚«ãƒ«å›è»¢
 	Quaternion quaRotLocal;
 
-	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
+	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	Transform(void);
 
-	// ƒfƒXƒgƒ‰ƒNƒ^
+	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
 	~Transform(void) = default;
 
-	// ƒ‚ƒfƒ‹§Œä‚ÌŠî–{î•ñXV
+	// ãƒ¢ãƒ‡ãƒ«åˆ¶å¾¡ã®åŸºæœ¬æƒ…å ±æ›´æ–°
 	void Update(void);
-	
-	// ‰ğ•ú
+
+	// è§£æ”¾
 	void Release(void) {}
 
-	// ƒ‚ƒfƒ‹‚Ìƒnƒ“ƒhƒ‹ID‚ğİ’è
+	// ãƒ¢ãƒ‡ãƒ«ã®ãƒãƒ³ãƒ‰ãƒ«IDã‚’è¨­å®š
 	void SetModel(int modelHId) { modelId = modelHId; }
 
-	// ‘O•û•ûŒü‚ğæ“¾
+	// å‰æ–¹æ–¹å‘ã‚’å–å¾—
 	VECTOR GetForward(void) const { return GetDir(AsoUtility::DIR_F); }
 
-	// Œã•û•ûŒü‚ğæ“¾
+	// å¾Œæ–¹æ–¹å‘ã‚’å–å¾—
 	VECTOR GetBack(void) const { return GetDir(AsoUtility::DIR_B); }
 
-	// ‰E•ûŒü‚ğæ“¾
+	// å³æ–¹å‘ã‚’å–å¾—
 	VECTOR GetRight(void) const { return GetDir(AsoUtility::DIR_R); }
 
-	// ¶•ûŒü‚ğæ“¾
+	// å·¦æ–¹å‘ã‚’å–å¾—
 	VECTOR GetLeft(void) const { return GetDir(AsoUtility::DIR_L); }
 
-	// ã•ûŒü‚ğæ“¾
+	// ä¸Šæ–¹å‘ã‚’å–å¾—
 	VECTOR GetUp(void) const { return GetDir(AsoUtility::DIR_U); }
 
-	// ‰º•ûŒü‚ğæ“¾
+	// ä¸‹æ–¹å‘ã‚’å–å¾—
 	VECTOR GetDown(void) const { return GetDir(AsoUtility::DIR_D); }
 
-	// ‘ÎÛ•ûŒü‚ğæ“¾
+	// å¯¾è±¡æ–¹å‘ã‚’å–å¾—
 	VECTOR GetDir(const VECTOR& dir) const { return quaRot.PosAxis(dir); }
 
 };

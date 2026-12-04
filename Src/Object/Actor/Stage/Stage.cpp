@@ -10,15 +10,6 @@ void Stage::Update(void)
 	Collision();
 }
 
-void Stage::Draw(void)
-{
-	// モデル描画
-	if (transform_.modelId != -1)
-	{
-		MV1DrawModel(transform_.modelId);
-	}
-}
-
 void Stage::InitLoad(void)
 {
 	// ステージモデルの非同期読み込みを要求
@@ -49,7 +40,7 @@ void Stage::InitCollider(void)
 	std::vector<ColliderBase::TAG> targetTags = { ColliderBase::TAG::NONE };
 
 	// モデルコライダーを生成
-	auto colModel_ = std::make_shared<ColliderModel>(
+	auto colModel = std::make_shared<ColliderModel>(
 		ColliderBase::TAG::STAGE,
 		targetTags,
 		&transform_
@@ -58,45 +49,15 @@ void Stage::InitCollider(void)
 	// 衝突判定から除外するフレーム名を登録
 	for (const std::wstring& name : EXCLUDE_FRAME_NAMES)
 	{
-		colModel_->AddExcludeFrameId(name);
+		colModel->AddExcludeFrameId(name);
 	}
 
 	// 衝突判定対象とするフレーム名を登録
 	for (const std::wstring& name : TARGET_FRAME_NAMES)
 	{
-		colModel_->AddTargetFrameId(name);
+		colModel->AddTargetFrameId(name);
 	}
 
 	// モデル形状として所有コライダーへ格納
-	ownColliders_[static_cast<int>(ColliderBase::SHAPE::MODEL)].push_back(colModel_);
-}
-
-void Stage::AddOpacityFrameIds(const std::wstring& name)
-{
-	// フレーム数を取得
-	int num = MV1GetFrameNum(transform_.modelId);
-	for (int i = 0; i < num; i++)
-	{
-		// フレーム名称を取得
-		std::wstring frameName = MV1GetFrameName(transform_.modelId, i);
-		if (frameName.find(name) != std::string::npos)
-		{
-			// 除外フレームに追加
-			frameOpacityRate_.emplace_back(i);
-		}
-	}
-}
-
-bool Stage::IsOpacityFrame(int frameIdx) const
-{
-	// 除外判定
-	if (std::find(
-		frameOpacityRate_.begin(),
-		frameOpacityRate_.end(),
-		frameIdx) != frameOpacityRate_.end())
-	{
-		// 除外に該当する
-		return true;
-	}
-	return false;
+	ownColliders_[static_cast<int>(ColliderBase::SHAPE::MODEL)].push_back(colModel);
 }

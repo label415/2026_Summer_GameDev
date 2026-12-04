@@ -1,4 +1,4 @@
-#include <cassert>
+ï»¿#include <cassert>
 #include <DxLib.h>
 #include "ResourceFont.h"
 
@@ -11,13 +11,13 @@ ResourceFont::ResourceFont(const std::wstring& path, const std::wstring& fontNam
 
 void ResourceFont::Load(void)
 {
-	// Šù‚ÉƒAƒvƒŠ“àƒtƒHƒ“ƒg‚Æ‚µ‚Ä“o˜^Ï‚İ‚È‚ç‰½‚à‚µ‚È‚¢
+	// æ—¢ã«ã‚¢ãƒ—ãƒªå†…ãƒ•ã‚©ãƒ³ãƒˆã¨ã—ã¦ç™»éŒ²æ¸ˆã¿ãªã‚‰ä½•ã‚‚ã—ãªã„
 	if (isLoaded_)
 	{
 		return;
 	}
 
-	// ƒvƒƒZƒXŒÀ’è‚Ìƒvƒ‰ƒCƒx[ƒgƒtƒHƒ“ƒg‚Æ‚µ‚Ä“o˜^
+	// ãƒ—ãƒ­ã‚»ã‚¹é™å®šã®ãƒ—ãƒ©ã‚¤ãƒ™ãƒ¼ãƒˆãƒ•ã‚©ãƒ³ãƒˆã¨ã—ã¦ç™»éŒ²
 	if (AddFontResourceEx(path_.c_str(), FR_PRIVATE, NULL) > 0)
 	{
 		isLoaded_ = true;
@@ -26,10 +26,10 @@ void ResourceFont::Load(void)
 
 int ResourceFont::Load(int size, int thickness)
 {
-	// æ‚ÉƒtƒHƒ“ƒgƒŠƒ\[ƒX©‘Ì‚Ì“o˜^‚ğŠ®—¹‚³‚¹‚Ä‚¨‚­
+	// å…ˆã«ãƒ•ã‚©ãƒ³ãƒˆãƒªã‚½ãƒ¼ã‚¹è‡ªä½“ã®ç™»éŒ²ã‚’å®Œäº†ã•ã›ã¦ãŠã
 	Load();
 
-	// “¯ˆêƒTƒCƒYE‘¾‚³‚Ì¶¬Ï‚İƒnƒ“ƒhƒ‹‚ª‚ ‚ê‚ÎÄ—˜—p
+	// åŒä¸€ã‚µã‚¤ã‚ºãƒ»å¤ªã•ã®ç”Ÿæˆæ¸ˆã¿ãƒãƒ³ãƒ‰ãƒ«ãŒã‚ã‚Œã°å†åˆ©ç”¨
 	const auto key = std::make_pair(size, thickness);
 	const auto it = fontHandles_.find(key);
 	if (it != fontHandles_.end())
@@ -37,13 +37,13 @@ int ResourceFont::Load(int size, int thickness)
 		return it->second;
 	}
 
-	// V‹K‚ÉƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹‚ğ¶¬‚µ‚ÄƒLƒƒƒbƒVƒ…‚Ö“o˜^
+	// æ–°è¦ã«ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«ã‚’ç”Ÿæˆã—ã¦ã‚­ãƒ£ãƒƒã‚·ãƒ¥ã¸ç™»éŒ²
 	int handle = CreateFontToHandle(
 		fontName_.c_str(),
 		size,
 		thickness);
 
-	assert(handle != -1 && L"ƒtƒHƒ“ƒg¶¬‚É¸”s‚µ‚Ü‚µ‚½");
+	assert(handle != -1 && L"ãƒ•ã‚©ãƒ³ãƒˆç”Ÿæˆã«å¤±æ•—ã—ã¾ã—ãŸ");
 
 	fontHandles_.emplace(key, handle);
 	return handle;
@@ -51,7 +51,7 @@ int ResourceFont::Load(int size, int thickness)
 
 void ResourceFont::Release(void)
 {
-	// ¶¬Ï‚İ‚Ì‘SƒtƒHƒ“ƒgƒnƒ“ƒhƒ‹‚ğíœ
+	// ç”Ÿæˆæ¸ˆã¿ã®å…¨ãƒ•ã‚©ãƒ³ãƒˆãƒãƒ³ãƒ‰ãƒ«ã‚’å‰Šé™¤
 	for (const auto& pair : fontHandles_)
 	{
 		if (pair.second != -1)
@@ -61,13 +61,13 @@ void ResourceFont::Release(void)
 	}
 	fontHandles_.clear();
 
-	// –¢“o˜^‚È‚çƒVƒXƒeƒ€ƒtƒHƒ“ƒg‰ğœ‚Ís‚í‚È‚¢
+	// æœªç™»éŒ²ãªã‚‰ã‚·ã‚¹ãƒ†ãƒ ãƒ•ã‚©ãƒ³ãƒˆè§£é™¤ã¯è¡Œã‚ãªã„
 	if (!isLoaded_)
 	{
 		return;
 	}
 
-	// “o˜^‚µ‚½ƒvƒ‰ƒCƒx[ƒgƒtƒHƒ“ƒg‚ğ‰ğœ‚µ‚Äó‘Ô‚ğƒŠƒZƒbƒg
+	// ç™»éŒ²ã—ãŸãƒ—ãƒ©ã‚¤ãƒ™ãƒ¼ãƒˆãƒ•ã‚©ãƒ³ãƒˆã‚’è§£é™¤ã—ã¦çŠ¶æ…‹ã‚’ãƒªã‚»ãƒƒãƒˆ
 	RemoveFontResourceEx(path_.c_str(), FR_PRIVATE, NULL);
 	isLoaded_ = false;
 	handleId_ = -1;

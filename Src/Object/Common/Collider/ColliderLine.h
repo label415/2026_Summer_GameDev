@@ -35,7 +35,7 @@ public:
 protected:
 
 	// デバッグ用描画
-    void DrawDebug(int color)override;
+	void DrawDebug(int color)override;
 
 private:
 
@@ -52,4 +52,3 @@ private:
 	VECTOR localPosEnd_;
 
 };
-

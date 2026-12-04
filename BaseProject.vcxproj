@@ -28,6 +28,7 @@
     <ClCompile Include="Src\UI\ImgUI.cpp">
       <ObjectFileName>$(IntDir)UI_ImgUI.obj</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="Src\UI\MenuSelector.cpp" />
     <ClCompile Include="Src\UI\UIBase.cpp" />
     <ClCompile Include="Src\UI\UIRecovery.cpp" />
     <ClCompile Include="Src\Object\Common\Collider2D\ColliderBase2D.cpp" />
@@ -95,6 +96,7 @@
     <ClInclude Include="Src\UI\BillboardUI.h" />
     <ClInclude Include="Src\UI\FontUI.h" />
     <ClInclude Include="Src\UI\ImgUI.h" />
+    <ClInclude Include="Src\UI\MenuSelector.h" />
     <ClInclude Include="Src\UI\UIBase.h" />
     <ClInclude Include="Src\UI\UIRecovery.h" />
     <ClInclude Include="Src\Object\Common\Collider2D\ColliderBase2D.h" />
