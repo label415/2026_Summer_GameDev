@@ -10,8 +10,7 @@ class AsoUtility
 {
 public:
 
-	// ラジアン(rad)・度(deg)変換用
-	static constexpr float RAD2DEG = (180.0f / DX_PI_F);
+	// 度(deg)からラジアン(rad)変換用
 	static constexpr float DEG2RAD = (DX_PI_F / 180.0f);
 
 	// ベクトルの定数
@@ -23,7 +22,6 @@ public:
 	// 回転軸
 	static constexpr VECTOR AXIS_X = { 1.0f, 0.0f, 0.0f };
 	static constexpr VECTOR AXIS_Y = { 0.0f, 1.0f, 0.0f };
-	static constexpr VECTOR AXIS_Z = { 0.0f, 0.0f, 1.0f };
 
 	// 方向
 	static constexpr VECTOR DIR_F = { 0.0f, 0.0f, 1.0f };
@@ -33,10 +31,9 @@ public:
 	static constexpr VECTOR DIR_U = { 0.0f, 1.0f, 0.0f };
 	static constexpr VECTOR DIR_D = { 0.0f, -1.0f, 0.0f };
 
-	// 360度・180度・90度
+	// 360度・180度
 	static constexpr float DEG_360 = 360.0f;
 	static constexpr float DEG_180 = DEG_360 / 2;
-	static constexpr float DEG_90 = 90.0f;
 
 	// 数学係数・指数
 	static constexpr float HALF = 0.5f;
@@ -51,7 +48,6 @@ public:
 	static constexpr float EPSILON_SMALL = 1e-4f;
 
 	// デバッグ描画色・デフォルト長
-	static constexpr int COLOR_BLACK = 0x000000;
 	static constexpr int COLOR_RED = 0xff0000;
 	static constexpr int COLOR_GREEN = 0x00ff00;
 	static constexpr int COLOR_BLUE = 0x0000ff;

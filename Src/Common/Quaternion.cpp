@@ -15,6 +15,7 @@ Quaternion::Quaternion(void)
 Quaternion::Quaternion(const VECTOR& rad)
 	: Quaternion(Euler(rad.x, rad.y, rad.z))
 {
+	// オイラー角(ラジアン)からクォータニオンへ変換して初期化
 }
 
 Quaternion::Quaternion(double ww, double wx, double wy, double wz)
@@ -23,6 +24,7 @@ Quaternion::Quaternion(double ww, double wx, double wy, double wz)
 	, y(wy)
 	, z(wz)
 {
+	// 各成分を直接設定
 }
 
 Quaternion Quaternion::Euler(double radX, double radY, double radZ)
@@ -342,7 +344,7 @@ Quaternion Quaternion::Normalize(const Quaternion& q)
 {
 	// 長さの逆数を掛けて正規化したクォータニオンを返す
 	float scale = 1.0f / static_cast<float>(q.Length());
-	VECTOR v = VScale(q.GetXYZ(), scale);
+	VECTOR v = VScale(q.GetXyz(), scale);
 	Quaternion ret = Quaternion(q.w * scale, v.x, v.y, v.z);
 	return ret;
 }
@@ -375,9 +377,15 @@ Quaternion Quaternion::Inverse(void) const
 
 Quaternion Quaternion::Slerp(const Quaternion& from, const Quaternion& to, double t)
 {
-	// 補間係数 t を 0.0～1.0 にクランプして球面線形補間を実行
-	if (t > 1) t = 1;
-	if (t < 0) t = 0;
+	// 補間係数 t を 0.0〜1.0 にクランプして球面線形補間を実行
+	if (t > 1)
+	{
+		t = 1;
+	}
+	if (t < 0)
+	{
+		t = 0;
+	}
 	return SlerpUnclamped(from, to, (float)t);
 }
 
@@ -402,6 +410,7 @@ Quaternion Quaternion::FromToRotation(const VECTOR& fromDir, const VECTOR& toDir
 	{
 		auto r = VCross(fromDir, AsoUtility::DIR_R);
 		axis = VCross(r, fromDir);
+		// if (axis.sqrMagnitude < 0.000001f)
 		float len = axis.x * axis.x + axis.y * axis.y + axis.z * axis.z;
 		if (len < AsoUtility::EPSILON)
 		{
@@ -449,7 +458,7 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 		return a;
 	}
 
-	float cosHalfAngle = (float)(a.w * b.w) + VDot(a.GetXYZ(), b.GetXYZ());
+	float cosHalfAngle = (float)(a.w * b.w) + VDot(a.GetXyz(), b.GetXyz());
 
 	if (cosHalfAngle >= 1.0f || cosHalfAngle <= -1.0f)
 	{
@@ -483,16 +492,13 @@ Quaternion Quaternion::SlerpUnclamped(Quaternion a, Quaternion b, float t)
 		blendB = t;
 	}
 
-	VECTOR v = VAdd(VScale(a.GetXYZ(), blendA), VScale(b.GetXYZ(), blendB));
+	VECTOR v = VAdd(VScale(a.GetXyz(), blendA), VScale(b.GetXyz(), blendB));
 	Quaternion result = Quaternion(blendA * a.w + blendB * b.w, v.x, v.y, v.z);
 	if (result.LengthSquared() > 0.0f)
 	{
 		return Normalize(result);
 	}
-	else
-	{
-		return Identity();
-	}
+	return Identity();
 }
 
 void Quaternion::ToAngleAxis(float* angle, VECTOR* axis)
@@ -514,7 +520,7 @@ void Quaternion::ToAngleAxis(float* angle, VECTOR* axis)
 	float den = sqrtf(1.0f - (float)(this->w * this->w));
 	if (den > AsoUtility::EPSILON_SMALL)
 	{
-		auto v = this->GetXYZ();
+		auto v = this->GetXyz();
 		axis->x = v.x / den;
 		axis->y = v.y / den;
 		axis->z = v.z / den;

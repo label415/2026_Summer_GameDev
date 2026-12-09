@@ -29,6 +29,28 @@ bool CollisionUtility::IsHit(
 		capsule.GetRadius());
 }
 
+namespace
+{
+	bool HasValidHitPoly(
+		const ColliderModel& model,
+		const MV1_COLL_RESULT_POLY_DIM& hits,
+		bool isExclude, bool isTarget)
+	{
+		bool isHit = false;
+		for (int i = 0; i < hits.HitNum; i++)
+		{
+			if (CollisionUtility::IsValidPoly(
+				model, hits.Dim[i].FrameIndex, isExclude, isTarget))
+			{
+				isHit = true;
+				break;
+			}
+		}
+		MV1CollResultPolyDimTerminate(hits);
+		return isHit;
+	}
+}
+
 bool CollisionUtility::IsHit(
 	const ColliderCapsule& capsule,
 	const ColliderModel& model,
@@ -47,12 +69,7 @@ bool CollisionUtility::IsHit(
 		capsule.GetPosTop(), capsule.GetPosDown(),
 		capsule.GetRadius());
 
-	bool isHit = HasValidHitPoly(model, hits, isExclude, isTarget);
-
-	// メモリ解放
-	MV1CollResultPolyDimTerminate(hits);
-
-	return isHit;
+	return HasValidHitPoly(model, hits, isExclude, isTarget);
 }
 
 bool CollisionUtility::IsHit(
@@ -72,12 +89,7 @@ bool CollisionUtility::IsHit(
 		modelFollow->modelId, -1,
 		sphere.GetPos(), sphere.GetRadius());
 
-	bool isHit = HasValidHitPoly(model, hits, isExclude, isTarget);
-
-	// メモリ解放
-	MV1CollResultPolyDimTerminate(hits);
-
-	return isHit;
+	return HasValidHitPoly(model, hits, isExclude, isTarget);
 }
 
 bool CollisionUtility::IsHit(
@@ -97,12 +109,7 @@ bool CollisionUtility::IsHit(
 		modelFollow->modelId, -1,
 		line.GetPosStart(), line.GetPosEnd());
 
-	bool isHit = HasValidHitPoly(model, hits, isExclude, isTarget);
-
-	// メモリ解放
-	MV1CollResultPolyDimTerminate(hits);
-
-	return isHit;
+	return HasValidHitPoly(model, hits, isExclude, isTarget);
 }
 
 bool CollisionUtility::IsValidPoly(
@@ -119,7 +126,7 @@ bool CollisionUtility::IsValidPoly(
 VECTOR CollisionUtility::CalcPushCapsuleCapsule(
 	const ColliderCapsule& a,
 	const ColliderCapsule& b,
-	float distance)
+	float distanceScale)
 {
 	// カプセルbの対象位置を取得
 	VECTOR targetPos =
@@ -135,27 +142,27 @@ VECTOR CollisionUtility::CalcPushCapsuleCapsule(
 
 	// p2からp1への方向ベクトルを計算
 	VECTOR vBA = VSub(p1, p2);
-	float dist = VSize(vBA);
+	float distance = VSize(vBA);
 
 	// 2つのカプセルの合計半径を計算
 	float totalRadius = a.GetRadius() + b.GetRadius();
 
 	// 接触していない場合
-	if (dist >= totalRadius)
+	if (distance >= totalRadius)
 	{
 		return AsoUtility::VECTOR_ZERO;
 	}
 
 	// 距離がほぼ0の場合
-	if (dist < AsoUtility::EPSILON)
+	if (distance < AsoUtility::EPSILON)
 	{
 		// デフォルト方向を右向きにして、距離を最小値に設定
 		vBA = AsoUtility::DIR_R;
-		dist = AsoUtility::EPSILON;
+		distance = AsoUtility::EPSILON;
 	}
 
 	// 押し出し量を計算
-	float overlap = (totalRadius - dist) * distance;
+	float overlap = (totalRadius - distance) * distanceScale;
 
 	// 方向ベクトルを正規化し、Y成分を0にして水平方向のみ処理
 	VECTOR pushDir = VNorm(vBA);
@@ -175,12 +182,8 @@ VECTOR CollisionUtility::CalcPushCapsuleTriangle(
 	VECTOR pushedPos = pos;
 
 	// カプセルの元の位置から現在位置への移動差分を計算
-	const Transform* follow = capsule.GetFollow();
-	if (!follow)
-	{
-		return pushedPos;
-	}
-	VECTOR diff = VSub(pos, follow->pos);
+	const Transform* capFollow = capsule.GetFollow();
+	VECTOR diff = (capFollow != nullptr) ? VSub(pos, capFollow->pos) : AsoUtility::VECTOR_ZERO;
 
 	// カプセルの上下端の座標を、移動差分に基づいて更新
 	VECTOR topPos = VAdd(capsule.GetPosTop(), diff);
@@ -254,7 +257,10 @@ bool CollisionUtility::TryGetNearestHitPolyLineModel(
 {
 	// 追従先が存在しない場合は処理を行わない
 	const Transform* modelFollow = model.GetFollow();
-	if (modelFollow == nullptr)return false;
+	if (modelFollow == nullptr)
+	{
+		return false;
+	}
 
 	// 線分がモデルと交差するポリゴンを取得
 	auto hits = MV1CollCheck_LineDim(
@@ -304,13 +310,13 @@ VECTOR CollisionUtility::CalcPushCapsuleModel(
 	int maxTryCnt, float pushDistance,
 	bool isExclude, bool isTarget)
 {
-	// 初期位置を設定
-	VECTOR pushedPos = pos;
 	const Transform* modelFollow = model.GetFollow();
-	if (!modelFollow)
+	if (modelFollow == nullptr)
 	{
-		return pushedPos;
+		return pos;
 	}
+
+	VECTOR pushedPos = pos;
 
 	// モデルとカプセルのすべての衝突を取得
 	auto hits = MV1CollCheck_Capsule(
@@ -322,19 +328,13 @@ VECTOR CollisionUtility::CalcPushCapsuleModel(
 	// 衝突処理
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// 衝突したポリゴン情報を取得
 		const auto& hitPoly = hits.Dim[i];
-
-		// ポリゴンが有効かどうかを判定
-		if (!IsValidPoly(
-			model, hitPoly.FrameIndex,
-			isExclude, isTarget))
+		if (!IsValidPoly(model, hitPoly.FrameIndex, isExclude, isTarget))
 		{
 			continue;
 		}
 
-		// 前のポリゴンで押し戻された座標を引き継いで渡す
-		// 複数のポリゴンから受ける押し出しを段階的に累積させる
+		// 前のポリゴンで押し戻された座標を引き継いで段階的に累積させる
 		pushedPos = CalcPushCapsuleTriangle(
 			capsule, hitPoly, pushedPos, maxTryCnt, pushDistance);
 	}
@@ -342,7 +342,6 @@ VECTOR CollisionUtility::CalcPushCapsuleModel(
 	// メモリ解放
 	MV1CollResultPolyDimTerminate(hits);
 
-	// 押し戻された位置を返す
 	return pushedPos;
 }
 
@@ -353,13 +352,13 @@ VECTOR CollisionUtility::CalcPushSphereModel(
 	int maxTryCnt, float pushDistance,
 	bool isExclude, bool isTarget)
 {
-	// 初期位置を設定
-	VECTOR pushedPos = pos;
 	const Transform* modelFollow = model.GetFollow();
-	if (!modelFollow)
+	if (modelFollow == nullptr)
 	{
-		return pushedPos;
+		return pos;
 	}
+
+	VECTOR pushedPos = pos;
 
 	// モデルと球体のすべての衝突を取得
 	auto hits = MV1CollCheck_Sphere(
@@ -370,19 +369,13 @@ VECTOR CollisionUtility::CalcPushSphereModel(
 	// 衝突処理
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// 衝突したポリゴン情報を取得
 		const auto& hitPoly = hits.Dim[i];
-
-		// ポリゴンが有効かどうかを判定
-		if (!IsValidPoly(
-			model, hitPoly.FrameIndex,
-			isExclude, isTarget))
+		if (!IsValidPoly(model, hitPoly.FrameIndex, isExclude, isTarget))
 		{
 			continue;
 		}
 
-		// 前のポリゴンで押し戻された座標を引き継いで渡す
-		// 複数のポリゴンから受ける押し出しを段階的に累積させる
+		// 前のポリゴンで押し戻された座標を引き継いで段階的に累積させる
 		pushedPos = CalcPushSphereTriangle(
 			sphere, hitPoly, pushedPos, maxTryCnt, pushDistance);
 	}
@@ -390,7 +383,6 @@ VECTOR CollisionUtility::CalcPushSphereModel(
 	// メモリ解放
 	MV1CollResultPolyDimTerminate(hits);
 
-	// 押し戻された位置を返す
 	return pushedPos;
 }
 
@@ -400,13 +392,14 @@ VECTOR CollisionUtility::CalcPushUpLineModel(
 	const float& currentPosY,
 	float pushDistance, bool isExclude, bool isTarget)
 {
+	const Transform* modelFollow = model.GetFollow();
+	if (modelFollow == nullptr)
+	{
+		return AsoUtility::VECTOR_ZERO;
+	}
+
 	// 押し上げ位置を初期化
 	VECTOR pushUpPos = AsoUtility::VECTOR_ZERO;
-	const Transform* modelFollow = model.GetFollow();
-	if (!modelFollow)
-	{
-		return pushUpPos;
-	}
 
 	// モデルとラインのすべての衝突を取得
 	auto hits = MV1CollCheck_LineDim(
@@ -416,22 +409,15 @@ VECTOR CollisionUtility::CalcPushUpLineModel(
 	// 衝突処理
 	for (int i = 0; i < hits.HitNum; i++)
 	{
-		// 衝突したポリゴン情報を取得
 		const auto& hit = hits.Dim[i];
-
-		// ポリゴンが有効かどうかを判定
-		if (!IsValidPoly(
-			model, hit.FrameIndex,
-			isExclude, isTarget))
+		if (!IsValidPoly(model, hit.FrameIndex, isExclude, isTarget))
 		{
 			continue;
 		}
 
-		// 衝突地点から、少し上に移動した位置を計算
 		// currentPosYがポリゴンより下側にいる場合のみ位置を修正する
 		if (currentPosY < hit.HitPosition.y)
 		{
-			// 衝突物より、下側にいる場合のみ、位置を修正する
 			pushUpPos =
 				VAdd(hit.HitPosition, VScale(AsoUtility::DIR_U, pushDistance));
 		}
@@ -440,7 +426,6 @@ VECTOR CollisionUtility::CalcPushUpLineModel(
 	// メモリ解放
 	MV1CollResultPolyDimTerminate(hits);
 
-	// 押し上げ位置を返す
 	return pushUpPos;
 }
 
@@ -453,7 +438,7 @@ VECTOR CollisionUtility::CalcCameraPushBack(
 	MV1_COLL_RESULT_POLY hitPoly{};
 
 	// プレイヤーとカメラを結ぶ線分が壁に遮蔽されているかを判定
-	bool isLineHit = TryGetNearestHitPolyLineModel(
+	const bool isLineHit = TryGetNearestHitPolyLineModel(
 		model, startPos, cameraPos, hitPoly, isExclude, isTarget);
 
 	if (isLineHit)
@@ -502,29 +487,18 @@ VECTOR CollisionUtility::GetNearestPointOnSegment(
 	float segmentRatio = VDot(toTargetVec, segmentVec) / lenSquare;
 
 	// 線分の範囲外の場合は、範囲内に制限する
-	// (0.0以下なら始点、1.0以上なら終点に設定)
-	if (segmentRatio < 0.0f) { segmentRatio = 0.0f; }
-	if (segmentRatio > 1.0f) { segmentRatio = 1.0f; }
+	if (segmentRatio < 0.0f)
+	{
+		segmentRatio = 0.0f;
+	}
+	if (segmentRatio > 1.0f)
+	{
+		segmentRatio = 1.0f;
+	}
 
 	// 線分上の最近接点を計算して返す
 	VECTOR nearestPos = VAdd(startPos, VScale(segmentVec, segmentRatio));
 
 	// 最近接点を返す
 	return nearestPos;
-}
-
-bool CollisionUtility::HasValidHitPoly(
-	const ColliderModel& model,
-	const MV1_COLL_RESULT_POLY_DIM& hits,
-	bool isExclude,
-	bool isTarget)
-{
-	for (int i = 0; i < hits.HitNum; i++)
-	{
-		if (IsValidPoly(model, hits.Dim[i].FrameIndex, isExclude, isTarget))
-		{
-			return true;
-		}
-	}
-	return false;
 }

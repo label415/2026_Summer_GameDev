@@ -1,4 +1,6 @@
-﻿#include "../../Common/Transform.h"
+﻿#include "../../../Utility/CollisionUtility.h"
+#include "../../Common/Transform.h"
+#include "ColliderCapsule.h"
 #include "ColliderModel.h"
 #include "ColliderSphere.h"
 
@@ -10,4 +12,19 @@ ColliderSphere::ColliderSphere(
 	, localPos_(localPos)
 	, radius_(radius)
 {
+}
+
+bool ColliderSphere::IsHit(const ColliderBase& other) const
+{
+	return other.IsHitWith(*this);
+}
+
+bool ColliderSphere::IsHitWith(const ColliderCapsule& other) const
+{
+	return CollisionUtility::IsHit(other, *this);
+}
+
+bool ColliderSphere::IsHitWith(const ColliderModel& other) const
+{
+	return CollisionUtility::IsHit(*this, other);
 }

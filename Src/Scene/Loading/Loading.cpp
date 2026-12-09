@@ -32,7 +32,10 @@ void Loading::Load(void)
 
 void Loading::Update(void)
 {
-	if (!isLoading_)return;
+	if (!isLoading_)
+	{
+		return;
+	}
 
 	loadTimer_++;
 
@@ -56,7 +59,10 @@ void Loading::Update(void)
 
 void Loading::Draw(void)
 {
-	if (!isLoading_)return;
+	if (!isLoading_)
+	{
+		return;
+	}
 
 	// ロード中の文字列を描画
 	if (fontUI_)

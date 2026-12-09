@@ -11,7 +11,10 @@ public:
 	static void CreateInstance(void)
 	{
 		// すでにインスタンスが存在する場合は何もしない
-		if (instance_)return;
+		if (instance_)
+		{
+			return;
+		}
 		instance_ = new T();
 	}
 

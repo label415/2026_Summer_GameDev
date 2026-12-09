@@ -46,77 +46,30 @@ double AsoUtility::RadIn2PI(double rad)
 
 int AsoUtility::DirNearAroundRad(float from, float to)
 {
-	float ret = 1.0f;
 	float diff = to - from;
 
 	if (diff >= 0.0f)
 	{
-		// 比較元よりも時計回りに位置する
-		if (diff > DX_PI_F)
-		{
-			// でも、180度以上離れているので、反時計回りの方が近い
-			ret = -1.0f;
-		}
-		else
-		{
-			// 時計回り
-			ret = 1.0f;
-		}
-
-	}
-	else
-	{
-		// 比較元よりも反時計回りに位置する
-		if (diff < -DX_PI_F)
-		{
-			// でも、180度以上離れているので、時計回りの方が近い
-			ret = 1.0f;
-		}
-		else
-		{
-			// 反時計回り
-			ret = -1.0f;
-		}
+		// 比較元よりも時計回りに位置するが、180度以上離れていれば反時計回りが近い
+		return (diff > DX_PI_F) ? -1 : 1;
 	}
 
-	return static_cast<int>(ret);
+	// 比較元よりも反時計回りに位置するが、180度以上離れていれば時計回りが近い
+	return (diff < -DX_PI_F) ? 1 : -1;
 }
 
 int AsoUtility::DirNearAroundDeg(float from, float to)
 {
-	float ret = 1.0f;
 	float diff = to - from;
 
 	if (diff >= 0.0f)
 	{
-		// 比較元よりも時計回りに位置する
-		if (diff > DEG_180)
-		{
-			// でも、180度以上離れているので、反時計回りの方が近い
-			ret = -1.0f;
-		}
-		else
-		{
-			// 時計回り
-			ret = 1.0f;
-		}
-	}
-	else
-	{
-		// 比較元よりも反時計回りに位置する
-		if (diff < -DEG_180)
-		{
-			// でも、180度以上離れているので、時計回りの方が近い
-			ret = 1.0f;
-		}
-		else
-		{
-			// 反時計回り
-			ret = -1.0f;
-		}
+		// 比較元よりも時計回りに位置するが、180度以上離れていれば反時計回りが近い
+		return (diff > DEG_180) ? -1 : 1;
 	}
 
-	return static_cast<int>(ret);
+	// 比較元よりも反時計回りに位置するが、180度以上離れていれば時計回りが近い
+	return (diff < -DEG_180) ? 1 : -1;
 }
 
 int AsoUtility::Lerp(int start, int end, float t)
@@ -263,22 +216,10 @@ VECTOR AsoUtility::RotXZPos(const VECTOR& centerPos, const VECTOR& radiusPos, fl
 bool AsoUtility::IsHitSpheres(const VECTOR& pos1, float radius1, const VECTOR& pos2, float radius2)
 {
 	// 球体同士の衝突判定
-	bool ret = false;
-
-	// お互いの半径の合計
 	float radius = radius1 + radius2;
-
-	// 座標の差からお互いの距離を取る
 	VECTOR diff = VSub(pos2, pos1);
-
-	// 三平方の定理で比較(SqrMagnitudeと同じ)
 	float dis = (diff.x * diff.x) + (diff.y * diff.y) + (diff.z * diff.z);
-	if (dis < (radius * radius))
-	{
-		ret = true;
-	}
-
-	return ret;
+	return dis < (radius * radius);
 }
 
 bool AsoUtility::IsHitSphereCapsule(
@@ -471,7 +412,8 @@ std::vector<std::string> AsoUtility::Split(std::string& line, char delimiter)
 	std::string field;
 	std::vector<std::string> result;
 
-	while (getline(stream, field, delimiter)) {
+	while (getline(stream, field, delimiter))
+	{
 		result.push_back(field);
 	}
 

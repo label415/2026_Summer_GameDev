@@ -12,10 +12,10 @@ class UIManager
 public:
 
 	// コンストラクタ
-	UIManager(void);
+	UIManager(void) = default;
 
 	// デストラクタ
-	~UIManager(void);
+	~UIManager(void) = default;
 
 	// UIを追加登録する
 	void Add(std::unique_ptr<UIBase> ui);

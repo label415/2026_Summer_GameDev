@@ -98,7 +98,7 @@ public:
 	double LengthSquared(void) const { return x * x + y * y + z * z + w * w; }
 
 	// 虚部ベクトル(x, y, z)を取得
-	VECTOR GetXYZ(void) const { return { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) }; }
+	VECTOR GetXyz(void) const { return { static_cast<float>(x), static_cast<float>(y), static_cast<float>(z) }; }
 
 	// 対象方向の回転
 	void ToAngleAxis(float* angle, VECTOR* axis);

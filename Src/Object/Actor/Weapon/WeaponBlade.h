@@ -3,6 +3,7 @@
 #include "WeaponBase.h"
 
 class Transform;
+class ColliderCapsule;
 
 class WeaponBlade : public WeaponBase
 {
@@ -13,6 +14,9 @@ public:
 
 	// デストラクタ
 	~WeaponBlade(void)override = default;
+
+	// リソースロード
+	void Load(void)override;
 
 	// 更新
 	void Update(void)override;
@@ -25,11 +29,8 @@ public:
 
 protected:
 
-	// リソースロード
-	void InitLoad(void)override;
-
 	// モデル設定
-	void InitModel(void)override;
+	void InitResource(void)override;
 
 	// 大きさ、回転、座標の初期化
 	void InitTransform(void)override;
@@ -56,5 +57,8 @@ private:
 	static constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 150.0f, 0.0f };
 	static constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 20.0f, 0.0f };
 	static constexpr float COL_CAPSULE_RADIUS = 20.0f;
+
+	// 武器コライダー
+	std::shared_ptr<ColliderCapsule> capsuleCollider_;
 
 };

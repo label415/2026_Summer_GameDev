@@ -32,6 +32,13 @@ public:
 	// ラインコライダーの長さの取得
 	float GetLineLength(void) const { return VSize(VSub(GetPosEnd(), GetPosStart())); }
 
+	// 衝突判定
+	bool IsHit(const ColliderBase& other) const override;
+	bool IsHitWith(const ColliderModel& other) const override;
+	bool CalcPushUpAgainst(
+		const ColliderBase& other, float currentPosY, VECTOR& outPos,
+		float pushDistance, bool isExclude, bool isTarget) const override;
+
 protected:
 
 	// デバッグ用描画

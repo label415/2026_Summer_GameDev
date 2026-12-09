@@ -40,7 +40,18 @@ public:
 	float GetHeight(void) const { return localPosTop_.y; }
 
 	// カプセルの中心座標
+	const VECTOR& GetCenterPos(void) const override;
 	VECTOR& GetCenter(void);
+
+	// 衝突判定
+	bool IsHit(const ColliderBase& other) const override;
+	bool IsHitWith(const ColliderCapsule& other) const override;
+	bool IsHitWith(const ColliderSphere& other) const override;
+	bool IsHitWith(const ColliderModel& other) const override;
+	bool CalcPushCapsuleAgainst(
+		const ColliderBase& other, const VECTOR& pos, VECTOR& outPos,
+		int maxTryCnt, float pushDistance, bool isExclude, bool isTarget) const override;
+	VECTOR CalcPushCapsuleFrom(const ColliderCapsule& other) const override;
 
 protected:
 
@@ -54,7 +65,7 @@ private:
 	VECTOR localPosDown_;
 
 	// カプセルの中心
-	VECTOR center_;
+	mutable VECTOR center_;
 
 	// 半径
 	float radius_;

@@ -90,7 +90,10 @@ void AnimationController::Play(int type, bool isLoop)
 
 void AnimationController::Update(void)
 {
-	if (isStop_)return;
+	if (isStop_)
+	{
+		return;
+	}
 	// 経過時間の取得
 	float deltaTime = SceneManager::GetInstance().GetDeltaTime();
 
@@ -118,8 +121,8 @@ void AnimationController::Update(void)
 			playAnim_.step += (deltaTime * playAnim_.speed);
 		}
 	}
-	else {
-
+	else
+	{
 		// 再生
 		playAnim_.step += (deltaTime * playAnim_.speed);
 
@@ -153,7 +156,8 @@ int AnimationController::GetPlayType(int type) const
 {
 	// 指定されたアニメーションが存在しない場合は処理しない
 	auto it = animations_.find(type);
-	if (it == animations_.end()) {
+	if (it == animations_.end())
+	{
 		return -1;
 	}
 
@@ -164,7 +168,8 @@ bool AnimationController::GetIsEnd(void) const
 {
 	if (isLoop_)
 	{
-		// ループ設定されているなら無条件で終了しない
+		// ループ設定されているなら、
+		// 無条件で終了しないを返す
 		return false;
 	}
 
@@ -180,14 +185,22 @@ bool AnimationController::GetIsEnd(int type) const
 		return false;
 	}
 
-	return GetIsEnd();
+	if (isLoop_)
+	{
+		// ループ設定されているなら、
+		// 無条件で終了しないを返す
+		return false;
+	}
+
+	return playAnim_.step >= playAnim_.totalTime;
 }
 
 const AnimationController::Animation& AnimationController::GetPlayAnim(int type) const
 {
 	// 指定されたアニメーションが存在しない場合は処理しない
 	auto it = animations_.find(type);
-	if (it == animations_.end()) {
+	if (it == animations_.end())
+	{
 		static const Animation emptyAnim;
 		return emptyAnim;
 	}

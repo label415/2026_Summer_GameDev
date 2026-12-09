@@ -31,6 +31,9 @@ public:
 	// 画像ハンドル設定
 	void SetImg(int img) { img_ = img; }
 
+	// 透過度設定（必要な派生クラスでオーバーライド）
+	virtual void SetAlpha(int) {}
+
 	// 画像ハンドル取得
 	int GetImg(void) const { return img_; }
 

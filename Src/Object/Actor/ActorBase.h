@@ -19,10 +19,10 @@ public:
 	virtual ~ActorBase(void) = default;
 
 	// 読み込み
-	void Load(void);
+	virtual void Load(void) = 0;
 
-	// 読み取り後
-	void LoadEnd(void);
+	// 初期化
+	void Init(void);
 
 	// 更新
 	virtual void Update(void) = 0;
@@ -60,11 +60,8 @@ protected:
 	// 生存フラグ
 	bool isAlive_;
 
-	// リソースロード
-	virtual void InitLoad(void) = 0;
-
 	// ロード完了後のモデル生成・複製
-	virtual void InitModel(void) {}
+	virtual void InitResource(void) = 0;
 
 	// 大きさ、回転、座標の初期化
 	virtual void InitTransform(void) = 0;
@@ -77,9 +74,6 @@ protected:
 
 	// 初期化後の個別処理
 	virtual void InitPost(void) = 0;
-
-	// 当たり判定衝突時の更新処理
-	virtual void Collision(void);
 
 	// 衝突したコライダーの更新
 	virtual void UpdateHitCollider(void){}

@@ -7,16 +7,16 @@
 void Stage::Update(void)
 {
 	// ステージの衝突応答処理を実行
-	Collision();
+	UpdateHitCollider();
 }
 
-void Stage::InitLoad(void)
+void Stage::Load(void)
 {
 	// ステージモデルの非同期読み込みを要求
 	resMng_.Load(ResourceManager::SRC::MODEL_MAIN_STAGE);
 }
 
-void Stage::InitModel(void)
+void Stage::InitResource(void)
 {
 	// 読み込み済みステージモデルを複製設定
 	transform_.SetModel(resMng_.LoadModelDuplicate(

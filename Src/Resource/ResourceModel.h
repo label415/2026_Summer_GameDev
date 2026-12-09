@@ -19,7 +19,7 @@ public:
 	void Release(void)override;
 
 	// モデルの複製
-	int Duplicate(void);
+	int Duplicate(void)override;
 
 private:
 

@@ -19,7 +19,7 @@ void SceneManager::Init(void)
 
 	// カメラ
 	camera_ = std::make_shared<Camera>();
-	camera_->LoadEnd();
+	camera_->Init();
 
 	// 3D用の設定
 	Init3D();
@@ -78,16 +78,13 @@ void SceneManager::PushScene(SCENE_ID sceneId)
 	// 読み込み
 	scenes_.back()->Load();
 	// 読み込み後の初期化
-	scenes_.back()->LoadEnd();
+	scenes_.back()->Init();
 }
 
 void SceneManager::PopScene(void)
 {
 	// 最後の1シーンは残す
-	if (scenes_.size() <= 1)
-	{
-		return;
-	}
+	if (scenes_.size() <= 1)return;
 
 	// 末尾のシーンを解放して削除する
 	scenes_.back()->Release();
@@ -101,15 +98,12 @@ void SceneManager::Update(void)
 	load_->Update();
 
 	// ロード中はシーンを更新しない
-	if (load_->GetIsLoading())
-	{
-		return;
-	}
+	if (load_->GetIsLoading())return;
 
-	// 非同期ロード完了後に1回だけLoadEnd()を実行する
+	// 非同期ロード完了後に1回だけInit()を実行する
 	if (wasLoading && !scenes_.empty() && scenes_.back())
 	{
-		scenes_.back()->LoadEnd();
+		scenes_.back()->Init();
 	}
 
 	if (!scenes_.empty())
@@ -132,10 +126,7 @@ void SceneManager::Draw(void)
 	load_->Draw();
 
 	// ロード中はシーンを更新しない
-	if (load_->GetIsLoading())
-	{
-		return;
-	}
+	if (load_->GetIsLoading())return;
 
 	// カメラの描画前設定を行う
 	camera_->SetBeforeDraw();

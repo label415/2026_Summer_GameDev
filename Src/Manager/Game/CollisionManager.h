@@ -38,17 +38,23 @@ private:
 	// コライダー配列
 	std::vector<std::weak_ptr<ColliderBase>> colliders_;
 
+	// フレーム更新中の有効コライダー作業用バッファ
+	std::vector<std::shared_ptr<ColliderBase>> activeColliders_;
+
+	// 壁遮蔽判定用のステージモデルコライダーキャッシュ
+	std::vector<const ColliderBase*> stageColliders_;
+
 	// 2者間の判定・押し戻し計算および HitInfo 生成
 	void ResolveCollision(
-		const std::shared_ptr<ColliderBase>& argA,
-		const std::shared_ptr<ColliderBase>& argB);
+		const std::shared_ptr<ColliderBase>& colA,
+		const std::shared_ptr<ColliderBase>& colB);
 
 	// どちらか一方でも相手を対象としているか判定
 	bool CanCollide(
 		const ColliderBase& a,
 		const ColliderBase& b) const;
 
-	// プレイヤーと敵武器の接触ペアかどうか判定
+	// プレイヤーと敵武器の組み合わせかどうか判定
 	bool IsPlayerVsEnemyWeapon(
 		const ColliderBase& a,
 		const ColliderBase& b) const;

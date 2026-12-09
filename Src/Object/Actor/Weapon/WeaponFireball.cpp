@@ -18,8 +18,8 @@ WeaponFireball::WeaponFireball(
 	, radius_(MIN_RADIUS)
 	, effectType_(EFFECT_TYPE::NONE)
 	, effHandle_(-1)
-{
-}
+	, moveSpeed_(SPEED)
+{}
 
 void WeaponFireball::Update(void)
 {
@@ -36,7 +36,10 @@ void WeaponFireball::Update(void)
 	Move();
 
 	// エフェクトタイプがNONEならエフェクト処理を行わない
-	if (effectType_ == EFFECT_TYPE::NONE)return;
+	if (effectType_ == EFFECT_TYPE::NONE)
+	{
+		return;
+	}
 
 	// エフェクト更新
 	EffectManager::GetInstance().SetPos(effHandle_, transform_.pos);
@@ -64,7 +67,7 @@ void WeaponFireball::InitCollider(void)
 	};
 
 	// 球体コライダーを作成
-	auto colliderSphere = std::make_shared<ColliderSphere>(
+	sphereCollider_ = std::make_shared<ColliderSphere>(
 		ColliderBase::TAG::ENEMY_WEAPON,
 		targetTags,
 		&transform_,
@@ -73,10 +76,10 @@ void WeaponFireball::InitCollider(void)
 	);
 
 	// 初期状態では当たり判定を無効化
-	colliderSphere->SetIsCollider(false);
+	sphereCollider_->SetIsCollider(false);
 
 	// コライダーを所有コライダーに追加
-	ownColliders_[static_cast<int>(ColliderBase::SHAPE::SPHERE)].push_back(colliderSphere);
+	ownColliders_[static_cast<int>(ColliderBase::SHAPE::SPHERE)].push_back(sphereCollider_);
 }
 
 void WeaponFireball::InitPost(void)
@@ -96,25 +99,18 @@ void WeaponFireball::Move(void)
 	bool isHitStage = false;
 
 	// 球体コライダーの衝突判定を確認
-	int colliderType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
-	if (ownColliders_.count(colliderType) > 0)
+	if (sphereCollider_)
 	{
-		for (const auto& col : ownColliders_.at(colliderType))
+		for (const auto& hit : sphereCollider_->GetHitColliders())
 		{
-			// 自身の球体コライダーを取得
-			auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
-			if (!sphere)continue;
-			for (const auto& hit : sphere->GetHitColliders())
+			// 衝突したコライダーを取得
+			auto hitCol = hit.lock();
+			if (hitCol && hitCol->GetIsCollider()
+				&& hitCol->GetTag() == ColliderBase::TAG::STAGE)
 			{
-				// 衝突したコライダーを取得
-				auto hitCol = hit.lock();
-				if (hitCol && hitCol->GetIsCollider()
-					&& hitCol->GetTag() == ColliderBase::TAG::STAGE)
-				{
-					// 衝突フラグを立てる
-					isHitStage = true;
-					break;
-				}
+				// 衝突フラグを立てる
+				isHitStage = true;
+				break;
 			}
 		}
 	}
@@ -137,15 +133,9 @@ void WeaponFireball::Move(void)
 		if (radius_ <= MAX_RADIUS)
 		{
 			radius_ += RADIUS_INCREASE;
-			if (ownColliders_.count(colliderType) > 0)
+			if (sphereCollider_)
 			{
-				for (const auto& col : ownColliders_.at(colliderType))
-				{
-					// 球体コライダーの半径を更新
-					auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
-					if (!sphere)continue;
-					sphere->SetRadius(radius_);
-				}
+				sphereCollider_->SetRadius(radius_);
 			}
 		}
 		else
@@ -157,14 +147,17 @@ void WeaponFireball::Move(void)
 	else
 	{
 		// 飛翔中
-		transform_.pos = VAdd(transform_.pos, VScale(moveDir_, SPEED));
+		transform_.pos = VAdd(transform_.pos, VScale(moveDir_, moveSpeed_));
 	}
 }
 
 void WeaponFireball::ChangeEffect(EFFECT_TYPE effectType)
 {
 	// すでに同じエフェクトが再生中なら何もしない
-	if (effectType_ == effectType)return;
+	if (effectType_ == effectType)
+	{
+		return;
+	}
 
 	// すでに再生中のエフェクトがあれば停止する
 	EffectManager::GetInstance().Stop(effHandle_);
@@ -191,30 +184,19 @@ void WeaponFireball::ChangeEffect(EFFECT_TYPE effectType)
 void WeaponFireball::SetCollider(void)
 {
 	// 球体コライダーの当たり判定を有効化
-	int colliderType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
-	if (ownColliders_.count(colliderType) == 0)return;
-	for (const auto& col : ownColliders_.at(colliderType))
+	if (sphereCollider_)
 	{
-		auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
-		if (!sphere)continue;
-		sphere->SetIsCollider(true);
+		sphereCollider_->SetIsCollider(true);
 	}
 }
 
 void WeaponFireball::ClearCollider(void)
 {
 	// 球体コライダーの当たり判定を無効化
-	int colliderType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
-	if (ownColliders_.count(colliderType) > 0)
+	if (sphereCollider_)
 	{
-		for (const auto& col : ownColliders_.at(colliderType))
-		{
-			auto* sphere = dynamic_cast<ColliderSphere*>(col.get());
-			if (!sphere)continue;
-			// 当たり判定をオフにする
-			sphere->SetIsCollider(false);
-			sphere->SetRadius(MIN_RADIUS);
-		}
+		sphereCollider_->SetIsCollider(false);
+		sphereCollider_->SetRadius(MIN_RADIUS);
 	}
 
 	// 大きさと位置を初期状態へリセット

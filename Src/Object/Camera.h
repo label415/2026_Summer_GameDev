@@ -6,7 +6,8 @@
 #include "../Template/Vector2Template.h"
 #include "Actor/ActorBase.h"
 
-class ColliderCapsule;
+class ColliderBase;
+class ColliderSphere;
 
 class Camera : public ActorBase
 {
@@ -27,6 +28,9 @@ public:
 
 	// デストラクタ
 	~Camera(void)override = default;
+
+	// リソースロード
+	void Load(void)override {}
 
 	// 更新
 	void Update(void)override {}
@@ -63,12 +67,12 @@ public:
 	void SetFollow(const std::weak_ptr<const ActorBase>& follow) { followActor_ = follow; }
 
 	// ロックオン候補のコライダーを格納する
-	void AddTargetCollider(const std::weak_ptr<ColliderCapsule>& target);
+	void AddTargetCollider(const std::weak_ptr<ColliderBase>& target);
 
 	// ロックオン候補リストをクリアする
 	void ClearTargetColliders(void);
 
-	// 現在ロックオンしている対象の座標ポインタを取得（非ロックオン時は nullptr）
+	// 現在ロックオンしている対象の座標ポインタを取得
 	const VECTOR* GetLockOnTargetPos(void) const;
 
 	// ロックオン対象の選別・切り替え更新
@@ -76,8 +80,8 @@ public:
 
 protected:
 
-	// リソースロード
-	void InitLoad(void)override {}
+	// モデル設定・生成
+	void InitResource(void)override {}
 
 	// 大きさ、回転、座標の初期化
 	void InitTransform(void)override {}
@@ -136,7 +140,8 @@ private:
 	static constexpr float LIMIT_X_DW_RAD = 40.0f * AsoUtility::DEG2RAD;
 
 	// ロックオン切り替え方向
-	enum class SWITCH_DIR {
+	enum class SWITCH_DIR 
+	{
 		NONE,
 		UP,
 		DOWN,
@@ -150,21 +155,23 @@ private:
 	// ロックオン時のカメラ補間率
 	static constexpr float CAMERA_LOCKON_RATE = 0.1f;
 
-	// ロックオン時の水平角度更新を行う最小距離の二乗
-	static constexpr float LOCKON_MIN_HORIZONTAL_SQ = 1.0f;
-
 	// 衝突時の押し戻し試行回数
 	static constexpr int CNT_TRY_COLLISION_CAMERA = 10;
 	// 衝突時の押し戻し量
 	static constexpr float COLLISION_BACK_DIS = 1.0f;
 	// 衝突判定用球体半径
 	static constexpr float COL_SPHERE_RADIUS = 50.0f;
+	// ロックオン時の水平向き更新を行う距離の2乗しきい値
+	static constexpr float LOCKON_HORIZONTAL_SQ_MIN = 1.0f;
 
-	// ロックオン候補のカプセルコライダーリスト
-	std::vector<std::weak_ptr<ColliderCapsule>> targetColliders_;
+	// カメラ用球体コライダー
+	std::shared_ptr<ColliderSphere> sphereCollider_;
 
-	// 現在ロックオンしている対象のカプセルコライダー
-	std::weak_ptr<ColliderCapsule> targetCollider_;
+	// ロックオン候補のコライダーリスト
+	std::vector<std::weak_ptr<ColliderBase>> targetColliders_;
+
+	// 現在ロックオンしている対象のコライダー
+	std::weak_ptr<ColliderBase> targetCollider_;
 
 	// カメラが追従対象とするアクター
 	std::weak_ptr<const ActorBase> followActor_;
@@ -175,7 +182,7 @@ private:
 	// カメラ角度(rad)
 	VECTOR angles_;
 
-	// カメラ角度(Y軸のみ)
+	// カメラ角度
 	Quaternion rotY_;
 
 	// 注視点
@@ -210,24 +217,24 @@ private:
 	void SetBeforeDrawTargetLockOn(void);
 
 	// 格納されたコライダーリストから条件に合う対象を検索する
-	std::weak_ptr<ColliderCapsule> FindLockOnTarget(SWITCH_DIR switchDir) const;
+	std::weak_ptr<ColliderBase> FindLockOnTarget(SWITCH_DIR switchDir) const;
 
 	// ターゲット切り替え入力
 	void HandleTargetSwitching(void);
 
-	// 期限切れのロックオン候補をリストから除外する
+	// 期限切れのロックオン候補を除外する
 	void PruneExpiredTargets(void);
 
-	// 角度(angles_)からクォータニオン姿勢を更新する
-	void UpdateRotationFromAngles(void);
+	// カメラのY軸および合成クォータニオンを更新する
+	void ApplyCameraRotation(void);
 
-	// X軸回転角度を上限・下限内に制限する
-	void ClampAngleX(bool isLimit);
+	// 上下角度制限を適用する
+	void ClampPitchAngle(bool isLimit);
 
-	// ロックオン状態を解除すべきか判定する
-	bool ShouldCancelLockOn(
-		const std::shared_ptr<ColliderCapsule>& target,
-		const ActorBase& follow,
+	// ロックオンを解除すべきか判定する
+	bool IsLockOnLost(
+		const std::shared_ptr<ColliderBase>& target,
+		const VECTOR& followPos,
 		bool isLockOnTrg) const;
 
 };

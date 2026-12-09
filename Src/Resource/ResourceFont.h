@@ -20,7 +20,7 @@ public:
 	void Load(void)override;
 
 	// フォントハンドル生成（サイズ・太さ指定）
-	int Load(int size, int thickness);
+	int Load(int size, int thickness)override;
 
 	// フォントリソース解放
 	void Release(void)override;

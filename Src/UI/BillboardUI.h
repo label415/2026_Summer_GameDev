@@ -67,7 +67,7 @@ public:
 	bool GetDisableZBuffer(void) const { return disableZBuffer_; }
 
 	// 透過度設定（0～255）
-	void SetAlpha(int alpha);
+	void SetAlpha(int alpha)override;
 
 	// 透過度取得
 	int GetAlpha(void) const { return alpha_; }

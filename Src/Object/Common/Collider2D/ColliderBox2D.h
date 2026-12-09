@@ -35,6 +35,12 @@ public:
 		return (pos.x >= boxPos_.x && pos.x <= Right() && pos.y >= boxPos_.y && pos.y <= Bottom());
 	}
 
+	// 当たり判定縦方向の指定比率Y座標を取得
+	float GetRatioY(float ratio) const override
+	{
+		return boxPos_.y + (boxSize_.y * ratio);
+	}
+
 protected:
 
 	// デバッグ用描画

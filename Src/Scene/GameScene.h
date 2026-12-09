@@ -8,9 +8,7 @@ class SkyDome;
 class Stage;
 class Player;
 class Camera;
-class EnemyManager;
-class EnemyBase;
-class ColliderCapsule;
+class EnemyDragon;
 class ShadowMap;
 class CollisionManager;
 class UIManager;
@@ -31,7 +29,7 @@ public:
 	void Load(void)override;
 
 	// 読み込み後の初期化
-	void LoadEnd(void)override;
+	void Init(void)override;
 
 	// 更新
 	void Update(void)override;
@@ -107,7 +105,7 @@ private:
 	std::shared_ptr<Player> player_;
 
 	// エネミー
-	std::shared_ptr<EnemyManager> enemies_;
+	std::shared_ptr<EnemyDragon> enemy_;
 
 	// カメラ
 	std::shared_ptr<Camera> camera_;
@@ -121,25 +119,26 @@ private:
 	// UI一括登録
 	void RegisterGameUIs(void);
 
-	// プレイヤー用ゲージUI登録ヘルパー
-	void RegisterPlayerBarUI(
+	// ゲージUI生成・登録補助
+	void RegisterGaugeBar(
 		int barImg,
 		int frameImg,
 		const Vector2F& pos,
+		const Vector2F& barScale,
+		float frameScale,
 		std::function<float(void)> rateGetter);
 
-	// シャドウマップのライト・描画範囲更新
-	void UpdateShadowMapArea(void);
+	// シャドウマップ更新
+	void UpdateShadowMap(void);
 
 	// 追尾対象更新
 	void UpdateAutoLockOn(void);
 
-	// シーン変更・リザルト更新
+	// リザルトUI表示更新
+	void UpdateResultUI(int imgHandle, float deathAnimTime);
+
+	// シーン変更
 	void UpdateResult(void);
-	void UpdateResultUI(void);
-	void ShowResultUI(int imgHandle, float deathTime);
-	bool ShouldReturnToTitle(void) const;
-	bool IsPauseTriggered(void) const;
 
 	// UI描画
 	void DrawUI(void);

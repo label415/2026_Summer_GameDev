@@ -1,4 +1,5 @@
-﻿#include <DxLib.h>
+﻿#include <algorithm>
+#include <DxLib.h>
 #include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SceneManager.h"
 #include "../../Camera.h"
@@ -15,48 +16,21 @@
 #include "../../Common/Collider/ColliderSphere.h"
 #include "../../Common/Collider/ColliderModel.h"
 #include "../Weapon/WeaponBlade.h"
-#include "Enemy/EnemyDragon.h"
 #include "Player.h"
 
 Player::Player(void)
-	: animLockPos_(AsoUtility::VECTOR_ZERO)
+	: CharacterBase()
+	, animLockPos_(AsoUtility::VECTOR_ZERO)
 	, stRecoverTime_(0.0f)
-	, effHandle_(-1)
-	, deathAnimationTime_(0.0f)
-	, invincibleTimer_(0.0f)
 	, st_(MAX_ST)
 	, recoveryBottleCount_(INITIAL_RECOVERY_BOTTLE_COUNT)
 	, isComboNext_(false)
-	, isInvincible_(false)
 	, stateAtkCombo_(STATE_ATTACK_COMBO::COMBO_1)
-	, state_(STATE::IDLE)
 {
 }
 
-void Player::Draw(void)
+void Player::Load(void)
 {
-	// 基底クラスの描画処理
-	CharacterBase::Draw();
-
-	// 武器描画
-	for (const auto& weapon : weapons_) {
-		weapon->Draw();
-	}
-}
-
-void Player::Release(void)
-{
-	// 再生中エフェクトを停止してから基底クラスの解放処理を実行
-	EffectManager::GetInstance().Stop(effHandle_);
-	effHandle_ = -1;
-	CharacterBase::Release();
-}
-
-void Player::InitLoad(void)
-{
-	// 基底クラスのリソースロード
-	CharacterBase::InitLoad();
-
 	// プレイヤーモデルおよび各アニメーションモデルの非同期読み込みを要求
 	resMng_.Load(ResourceManager::SRC::MODEL_PLAYER);
 	resMng_.Load(ResourceManager::SRC::ANIM_PLAYER_IDLE);
@@ -72,12 +46,10 @@ void Player::InitLoad(void)
 	// 武器
 	auto weaponBlade = std::make_unique<WeaponBlade>(transform_, WEAPON_ATTACH_FRAME_NO);
 	weapons_.push_back(std::move(weaponBlade));
-	for (const auto& weapon : weapons_) {
-		weapon->Load();
-	}
+	LoadWeapons();
 }
 
-void Player::InitModel(void)
+void Player::InitResource(void)
 {
 	// 読み込み済みプレイヤーモデルを複製設定し、アニメーターを生成
 	transform_.SetModel(resMng_.LoadModelDuplicate(
@@ -120,7 +92,7 @@ void Player::InitCollider(void)
 		ColliderBase::TAG::STAGE
 	};
 
-	auto colCapsule = std::make_shared<ColliderCapsule>(
+	capsuleCollider_ = std::make_shared<ColliderCapsule>(
 		ColliderBase::TAG::PLAYER,
 		capsuleTags,
 		&transform_,
@@ -129,20 +101,18 @@ void Player::InitCollider(void)
 		COL_CAPSULE_RADIUS);
 
 	// 所有コライダーへ登録
-	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(colCapsule);
+	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(capsuleCollider_);
 }
 
 void Player::InitAnimation(void)
 {
-	struct AnimTableEntry
+	struct AnimDef
 	{
 		ANIM_TYPE type;
 		float speed;
 		ResourceManager::SRC src;
 	};
-
-	static constexpr AnimTableEntry ANIM_TABLE[] =
-	{
+	const AnimDef animDefs[] = {
 		{ ANIM_TYPE::IDLE,     ANIM_SPEED_IDLE,     ResourceManager::SRC::ANIM_PLAYER_IDLE },
 		{ ANIM_TYPE::RUN,      ANIM_SPEED_RUN,      ResourceManager::SRC::ANIM_PLAYER_RUN },
 		{ ANIM_TYPE::FAST_RUN, ANIM_SPEED_FAST_RUN, ResourceManager::SRC::ANIM_PLAYER_RUN },
@@ -156,12 +126,12 @@ void Player::InitAnimation(void)
 	};
 
 	// 各行動用のアニメーションモデルを複製ロードして登録し、待機を再生
-	for (const auto& entry : ANIM_TABLE)
+	for (const auto& def : animDefs)
 	{
 		animationController_->Add(
-			static_cast<int>(entry.type),
-			entry.speed,
-			resMng_.LoadModelDuplicate(entry.src));
+			static_cast<int>(def.type),
+			def.speed,
+			resMng_.LoadModelDuplicate(def.src));
 	}
 	animationController_->Play(static_cast<int>(ANIM_TYPE::IDLE));
 }
@@ -175,26 +145,33 @@ void Player::InitPost(void)
 	// 移動量
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
-	// 状態
-	state_ = STATE::IDLE;
+	// 基底側の武器初期化・共通状態を初期化
+	CharacterBase::InitPost();
 
-	// 武器
-	for (const auto& weapon : weapons_) {
-		weapon->LoadEnd();
-	}
+	// 状態遷移初期処理テーブル登録
+	stateChanges_.emplace(static_cast<int>(STATE::IDLE),
+		std::bind(&Player::ChangeStateIdle, this));
+	stateChanges_.emplace(static_cast<int>(STATE::RUN),
+		std::bind(&Player::ChangeStateRun, this));
+	stateChanges_.emplace(static_cast<int>(STATE::FAST_RUN),
+		std::bind(&Player::ChangeStateFastRun, this));
+	stateChanges_.emplace(static_cast<int>(STATE::ATTACK),
+		std::bind(&Player::ChangeStateAttack, this));
+	stateChanges_.emplace(static_cast<int>(STATE::EVASION),
+		std::bind(&Player::ChangeStateEvasion, this));
+	stateChanges_.emplace(static_cast<int>(STATE::DOWN),
+		std::bind(&Player::ChangeStateDown, this));
+	stateChanges_.emplace(static_cast<int>(STATE::UP),
+		std::bind(&Player::ChangeStateUp, this));
+	stateChanges_.emplace(static_cast<int>(STATE::RECOVERY),
+		std::bind(&Player::ChangeStateRecovery, this));
+	stateChanges_.emplace(static_cast<int>(STATE::DIE),
+		std::bind(&Player::ChangeStateDie, this));
+	stateChanges_.emplace(static_cast<int>(STATE::END),
+		std::bind(&Player::ChangeStateEnd, this));
 
 	// クールタイム
 	stRecoverTime_ = 0.0f;
-
-	// 死亡アニメーション再生時間
-	deathAnimationTime_ = 0.0f;
-
-	// 無敵時間
-	invincibleTimer_ = 0.0f;
-	isInvincible_ = false;
-
-	// エフェクトハンドル初期化
-	effHandle_ = -1;
 
 	// 攻撃コンボデータの初期化
 	AttackCombo data;
@@ -256,214 +233,450 @@ void Player::InitPost(void)
 	stateAtkCombo_ = STATE_ATTACK_COMBO::COMBO_1;
 	// 攻撃コンボの次の攻撃を受け付けるかどうかのフラグを初期化
 	isComboNext_ = false;
+
+	// 初期状態に遷移
+	ChangeState(STATE::IDLE);
 }
 
-void Player::ProcessMove(void)
+void Player::ChangeState(STATE state)
 {
-	// 移動量の初期化
+	CharacterBase::ChangeState(static_cast<int>(state));
+}
+
+bool Player::IsGroundNormalState(void) const
+{
+	const STATE state = GetState();
+	return state == STATE::IDLE
+		|| state == STATE::RUN
+		|| state == STATE::FAST_RUN;
+}
+
+bool Player::CanRecoverSt(void) const
+{
+	const STATE state = GetState();
+	return IsGroundNormalState()
+		|| state == STATE::DOWN
+		|| state == STATE::UP
+		|| state == STATE::RECOVERY;
+}
+
+void Player::ClearWeaponColliders(void)
+{
+	for (const auto& weapon : weapons_)
+	{
+		weapon->ClearCollider();
+	}
+}
+
+void Player::StopMoveSounds(void) const
+{
+	SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
+	SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
+}
+
+bool Player::IsAttackInputTriggered(void) const
+{
+	if (st_ < 0.0f)
+	{
+		return false;
+	}
+	auto& ins = InputManager::GetInstance();
+	return ins.IsClickMouseLeft()
+		|| ins.IsPadBtnTrgDown(
+			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::R_TRIGGER);
+}
+
+bool Player::IsEvasionInputTriggered(void) const
+{
+	if (st_ < 0.0f)
+	{
+		return false;
+	}
+	auto& ins = InputManager::GetInstance();
+	return ins.IsTrgDown(KEY_INPUT_SPACE)
+		|| ins.IsPadBtnNew(
+			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::RIGHT);
+}
+
+bool Player::IsRecoveryInputTriggered(void) const
+{
+	auto& ins = InputManager::GetInstance();
+	return ins.IsTrgDown(KEY_INPUT_R)
+		|| ins.IsPadBtnNew(
+			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::LEFT);
+}
+
+bool Player::IsDashInputHeld(void) const
+{
+	auto& ins = InputManager::GetInstance();
+	return ins.IsNew(KEY_INPUT_LSHIFT)
+		|| ins.IsPadBtnNew(
+			InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN);
+}
+
+bool Player::TryTransitionFromGroundInput(void)
+{
+	// 回復入力を最優先で判定
+	if (IsRecoveryInputTriggered() && recoveryBottleCount_ > 0)
+	{
+		ChangeState(STATE::RECOVERY);
+		return true;
+	}
+
+	// 攻撃入力判定（地上時のみ）
+	if (!isJump_ && IsAttackInputTriggered())
+	{
+		ChangeState(STATE::ATTACK);
+		return true;
+	}
+
+	// 移動入力があれば進行方向を更新（同フレームの回避方向へ反映）
+	VECTOR inputDir = GetInputDirection();
+	const bool hasMoveInput = !AsoUtility::EqualsVZero(inputDir);
+	if (hasMoveInput)
+	{
+		moveDir_ = inputDir;
+	}
+
+	// 回避入力判定（地上時のみ）
+	if (!isJump_ && IsEvasionInputTriggered())
+	{
+		ChangeState(STATE::EVASION);
+		return true;
+	}
+
+	// 移動入力に応じた目標ステートへ遷移
+	STATE targetState = STATE::IDLE;
+	if (hasMoveInput)
+	{
+		targetState = (IsDashInputHeld() && stRecoverTime_ <= 0.0f)
+			? STATE::FAST_RUN
+			: STATE::RUN;
+	}
+
+	if (targetState != GetState())
+	{
+		ChangeState(targetState);
+		return true;
+	}
+	return false;
+}
+
+void Player::ChangeStateIdle(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateIdle, this);
 	moveSpeed_ = 0.0f;
 	movePow_ = AsoUtility::VECTOR_ZERO;
+	animLockPos_ = LOCK_POS1;
+	ClearWeaponColliders();
+	StopMoveSounds();
+	animationController_->Play(static_cast<int>(ANIM_TYPE::IDLE));
+}
 
-	// 移動状態以外ではSEを停止
-	if (!IsGroundNeutralState())
+void Player::ChangeStateRun(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateRun, this);
+	animLockPos_ = LOCK_POS1;
+	moveSpeed_ = SPEED_MOVE;
+	movePow_ = VScale(moveDir_, moveSpeed_);
+	SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
+	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_WALK, true);
+	animationController_->Play(static_cast<int>(ANIM_TYPE::RUN));
+}
+
+void Player::ChangeStateFastRun(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateFastRun, this);
+	animLockPos_ = LOCK_POS1;
+	moveSpeed_ = SPEED_DASH;
+	ConsumeSt(CONSUMPTION_ST_FAST_RUN * SceneManager::GetInstance().GetDeltaTime());
+	movePow_ = VScale(moveDir_, moveSpeed_);
+	SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
+	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_RUN, true);
+	animationController_->Play(static_cast<int>(ANIM_TYPE::FAST_RUN));
+}
+
+void Player::ChangeStateAttack(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateAttack, this);
+	StopMoveSounds();
+	moveSpeed_ = 0.0f;
+	movePow_ = AsoUtility::VECTOR_ZERO;
+	animLockPos_ = LOCK_POS1;
+
+	stateAtkCombo_ = STATE_ATTACK_COMBO::COMBO_1;
+	auto& comboData = atkComboData_.at(stateAtkCombo_);
+	comboData.isNextCombo = false;
+
+	ConsumeSt(CONSUMPTION_ST_ATTACK);
+
+	if (comboData.extraInit)
 	{
-		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
-		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
+		comboData.extraInit();
+	}
+
+	animationController_->Play(static_cast<int>(comboData.animType), false);
+}
+
+void Player::ChangeStateEvasion(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateEvasion, this);
+	StopMoveSounds();
+	animLockPos_ = LOCK_POS1;
+
+	lastQrot_ = transform_.quaRotLocal;
+	transform_.quaRotLocal =
+		Quaternion::Mult(transform_.quaRotLocal,
+			Quaternion::AngleAxis(
+				AsoUtility::Deg2RadF(AVOIDANCE_ANGLE_AXIS_Y), AsoUtility::AXIS_Y));
+
+	ConsumeSt(CONSUMPTION_ST_EVASION);
+	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_EVASION);
+
+	isInvincible_ = true;
+	moveSpeed_ = SPEED_EVASION;
+	movePow_ = VScale(moveDir_, moveSpeed_);
+	animationController_->Play(static_cast<int>(ANIM_TYPE::EVASION), false);
+}
+
+void Player::ChangeStateDown(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateDown, this);
+	StopMoveSounds();
+	ClearWeaponColliders();
+	moveSpeed_ = 0.0f;
+	movePow_ = AsoUtility::VECTOR_ZERO;
+	animLockPos_ = LOCK_POS2;
+	isInvincible_ = true;
+	animationController_->Play(static_cast<int>(ANIM_TYPE::DOWN), false);
+}
+
+void Player::ChangeStateUp(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateUp, this);
+	invincibleTimer_ = INVINCIBLE_TIME;
+	isInvincible_ = true;
+	animationController_->Play(static_cast<int>(ANIM_TYPE::UP), false);
+}
+
+void Player::ChangeStateRecovery(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateRecovery, this);
+	StopMoveSounds();
+	moveSpeed_ = 0.0f;
+	movePow_ = AsoUtility::VECTOR_ZERO;
+	animLockPos_ = LOCK_POS1;
+
+	EffectManager::GetInstance().PlayEffect(
+		EffectManager::EFFECT_ID::HP_ABSOLUTE,
+		VGet(transform_.pos.x, transform_.pos.y
+			+ EFFECT_RECOVERY_OFFSET_Y, transform_.pos.z),
+		AsoUtility::VECTOR_ZERO,
+		VScale(AsoUtility::VECTOR_ONE, EFFECT_RECOVERY_SCALE));
+
+	animationController_->Play(static_cast<int>(ANIM_TYPE::RECOVERY), false);
+}
+
+void Player::ChangeStateDie(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateDie, this);
+	StopMoveSounds();
+	ClearWeaponColliders();
+	moveSpeed_ = 0.0f;
+	movePow_ = AsoUtility::VECTOR_ZERO;
+	animLockPos_ = LOCK_POS4;
+}
+
+void Player::ChangeStateEnd(void)
+{
+	stateUpdate_ = std::bind(&Player::UpdateEnd, this);
+}
+
+void Player::UpdateIdle(void)
+{
+	moveSpeed_ = 0.0f;
+	movePow_ = AsoUtility::VECTOR_ZERO;
+	TryTransitionFromGroundInput();
+}
+
+void Player::UpdateRun(void)
+{
+	if (TryTransitionFromGroundInput())
+	{
+		return;
+	}
+	moveSpeed_ = SPEED_MOVE;
+	movePow_ = VScale(moveDir_, moveSpeed_);
+}
+
+void Player::UpdateFastRun(void)
+{
+	if (TryTransitionFromGroundInput())
+	{
+		return;
+	}
+	moveSpeed_ = SPEED_DASH;
+	ConsumeSt(CONSUMPTION_ST_FAST_RUN * SceneManager::GetInstance().GetDeltaTime());
+	movePow_ = VScale(moveDir_, moveSpeed_);
+}
+
+void Player::UpdateAttackStepMove(const AttackCombo& comboData, float currentStep)
+{
+	if (comboData.moveSpeed <= 0.0f || currentStep >= comboData.stepCollisionStart)
+	{
 		return;
 	}
 
-	// 共通化した関数から方向（カメラ/ターゲット変換済み）を取得
 	VECTOR inputDir = GetInputDirection();
-
-	if (!AsoUtility::EqualsVZero(inputDir))
+	if (AsoUtility::EqualsVZero(inputDir))
 	{
-		state_ = STATE::RUN;
-		moveDir_ = inputDir;
-
-		// ダッシュ入力判定
-		auto& ins = InputManager::GetInstance();
-		bool isDashInput = ins.IsNew(KEY_INPUT_LSHIFT)
-			|| ins.IsPadBtnNew(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::DOWN);
-
-		// スタミナ回復クールタイム中でなければダッシュ可能
-		if (isDashInput && stRecoverTime_ <= 0.0f)
-		{
-			moveSpeed_ = SPEED_DASH;
-			state_ = STATE::FAST_RUN;
-			ConsumeSt(CONSUMPTION_ST_FAST_RUN * SceneManager::GetInstance().GetDeltaTime());
-			animationController_->Play(static_cast<int>(ANIM_TYPE::FAST_RUN));
-			SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
-			SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_RUN, true);
-		}
-		else
-		{
-			moveSpeed_ = SPEED_MOVE;
-			animationController_->Play(static_cast<int>(ANIM_TYPE::RUN));
-			SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
-			SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_WALK, true);
-		}
-
-		movePow_ = VAdd(movePow_, VScale(moveDir_, moveSpeed_));
+		return;
 	}
-	else
+
+	// 入力方向へ回転
+	float targetAngleY = atan2f(inputDir.x, inputDir.z);
+	transform_.quaRot = Quaternion::AngleAxis(targetAngleY, AsoUtility::AXIS_Y);
+
+	// 向いた正面方向へ向かって踏み込み移動
+	VECTOR forward = transform_.GetForward();
+	VECTOR targetPos = VAdd(transform_.pos, VScale(forward, comboData.moveSpeed));
+	transform_.pos = AsoUtility::Lerp(transform_.pos, targetPos, ATTACK_STEP_LERP_RATE);
+}
+
+void Player::TryAdvanceAttackCombo(AttackCombo& comboData, bool isAnimEnd)
+{
+	if (comboData.isNextCombo && comboData.nextCombo != STATE_ATTACK_COMBO::MAX)
 	{
-		state_ = STATE::IDLE;
-		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
-		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
-		animationController_->Play(static_cast<int>(ANIM_TYPE::IDLE));
+		stateAtkCombo_ = comboData.nextCombo;
+		ClearWeaponColliders();
+
+		auto& nextData = atkComboData_.at(stateAtkCombo_);
+		nextData.isNextCombo = false;
+
+		ConsumeSt(CONSUMPTION_ST_ATTACK);
+
+		if (nextData.extraInit)
+		{
+			nextData.extraInit();
+		}
+
+		animationController_->Play(static_cast<int>(nextData.animType), false);
+		return;
+	}
+
+	if (isAnimEnd || (comboData.isExtraEnd && comboData.isExtraEnd()))
+	{
+		stateAtkCombo_ = STATE_ATTACK_COMBO::COMBO_1;
+		comboData.isNextCombo = false;
+		ChangeState(STATE::IDLE);
 	}
 }
 
-void Player::ProcessAttack(void)
+void Player::UpdateAttack(void)
 {
-	// 攻撃入力判定
-	auto& ins = InputManager::GetInstance();
-	bool isAttackInput = false;
-	if (st_ >= 0.0f)
-	{
-		isAttackInput = ins.IsClickMouseLeft()
-			|| ins.IsPadBtnTrgDown(
-				InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::R_TRIGGER);
-	}
-
-	// 通常状態からの新規攻撃開始
-	TryStartAttack(isAttackInput);
-
-	// 攻撃状態でなければ処理終了
-	if (state_ != STATE::ATTACK)
-	{
-		return;
-	}
-
 	// 現在のコンボデータを取得
 	auto& comboData = atkComboData_.at(stateAtkCombo_);
 	float currentStep = animationController_->GetPlayAnim().step;
 
 	UpdateAttackStepMove(comboData, currentStep);
-	UpdateAttackComboAndCollider(comboData, currentStep, isAttackInput);
-	TryTransitionNextCombo(comboData, currentStep);
+
+	if (comboData.extraUpdate)
+	{
+		comboData.extraUpdate();
+	}
+
+	// コンボ入力受付判定
+	if (comboData.IsValidCombo(currentStep))
+	{
+		bool isCustomAction = comboData.actionNextCombo ? comboData.actionNextCombo() : false;
+		if (IsAttackInputTriggered() || isCustomAction)
+		{
+			comboData.isNextCombo = true;
+		}
+	}
+
+	// 衝突判定の処理
+	if (comboData.IsValidCollision(currentStep))
+	{
+		for (const auto& weapon : weapons_)
+		{
+			weapon->SetCollider();
+		}
+	}
+	else
+	{
+		ClearWeaponColliders();
+	}
+
+	// SE再生処理
+	if (currentStep == ATTACK_SE_TRIGGER_STEP)
+	{
+		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_WEAPON_SE1);
+	}
+
+	// コンボ遷移チェック
+	bool canInterrupt = comboData.IsValidInterrupt(currentStep);
+	bool isAnimEnd = animationController_->GetIsEnd();
+	if (comboData.isExtraInterrupt && comboData.isExtraInterrupt(comboData))
+	{
+		canInterrupt = true;
+	}
+
+	if ((canInterrupt && comboData.isNextCombo) || isAnimEnd)
+	{
+		TryAdvanceAttackCombo(comboData, isAnimEnd);
+	}
 }
 
-void Player::ProcessEvasion(void)
+void Player::UpdateEvasion(void)
 {
-	// 回避入力判定とスタミナ残量確認
-	bool isEvasionInput = false;
-	auto& ins = InputManager::GetInstance();
-
-	if (st_ >= 0.0f)
-	{
-		isEvasionInput = ins.IsTrgDown(KEY_INPUT_SPACE)
-			|| ins.IsPadBtnNew(
-				InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::RIGHT);
-	}
-
-	// 地上通常状態から回避へ遷移し、無敵と回転演出・SEを設定
-	if (isEvasionInput && !isJump_ && IsGroundNeutralState())
-	{
-		state_ = STATE::EVASION;
-		lastQrot_ = transform_.quaRotLocal;
-		transform_.quaRotLocal =
-			Quaternion::Mult(transform_.quaRotLocal,
-				Quaternion::AngleAxis(
-					AsoUtility::Deg2RadF(AVOIDANCE_ANGLE_AXIS_Y), AsoUtility::AXIS_Y));
-
-		ConsumeSt(CONSUMPTION_ST_EVASION);
-		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_EVASION);
-
-		isInvincible_ = true;
-	}
-
-	// 回避状態でなければ以降の移動・終了判定を行わない
-	if (state_ != STATE::EVASION)
-	{
-		return;
-	}
-
-	// 回避アニメーションと回避速度を適用
-	animationController_->Play(static_cast<int>(ANIM_TYPE::EVASION), false);
 	moveSpeed_ = SPEED_EVASION;
 	movePow_ = VScale(moveDir_, moveSpeed_);
 
-	// アニメーション完了でローカル回転を戻して待機へ復帰（無敵解除はUpdateInvincibleで管理）
+	// アニメーション完了でローカル回転を戻して待機へ復帰
 	if (animationController_->GetIsEnd())
 	{
 		transform_.quaRotLocal = lastQrot_;
-		state_ = STATE::IDLE;
+		ChangeState(STATE::IDLE);
 	}
 }
 
-void Player::ProcessDownUp(void)
+void Player::UpdateDown(void)
 {
-	// ダウン状態の処理
-	if (state_ == STATE::DOWN)
+	isInvincible_ = true;
+
+	EffectManager::GetInstance().SetPos(
+		effHandle_,
+		MV1GetFramePosition(transform_.modelId, HIT_EFFECT_FRAME_NO));
+
+	if (animationController_->GetPlayType() == static_cast<int>(ANIM_TYPE::DOWN)
+		&& animationController_->GetIsEnd())
 	{
-		isInvincible_ = true;
-
-		EffectManager::GetInstance().SetPos(
-			effHandle_,
-			MV1GetFramePosition(transform_.modelId, HIT_EFFECT_FRAME_NO));
-
-		if (animationController_->GetPlayType() == static_cast<int>(ANIM_TYPE::DOWN)
-			&& animationController_->GetIsEnd())
+		if (GetIsDead())
 		{
-			if (GetIsDead())
-			{
-				state_ = STATE::DIE;
-			}
-			else
-			{
-				animationController_->Play(
-					static_cast<int>(ANIM_TYPE::UP), false);
-				invincibleTimer_ = INVINCIBLE_TIME;
-				state_ = STATE::UP;
-			}
+			ChangeState(STATE::DIE);
 		}
-	}
-
-	// アップ状態（ダメージ復帰中）の処理
-	if (state_ == STATE::UP)
-	{
-		isInvincible_ = true;
-		if (animationController_->GetIsEnd())
+		else
 		{
-			state_ = STATE::IDLE;
+			ChangeState(STATE::UP);
 		}
 	}
 }
 
-void Player::ProcessRecovery(void)
+void Player::UpdateUp(void)
 {
-	if (!IsGroundNeutralState() && state_ != STATE::RECOVERY)
+	isInvincible_ = true;
+	animLockPos_.y += UP_LOCK_POS_Y_ADD;
+
+	if (animationController_->GetIsEnd())
 	{
-		return;
+		ChangeState(STATE::IDLE);
 	}
+}
 
-	// 回復入力判定
-	auto& ins = InputManager::GetInstance();
-	bool isRecoveryInput = ins.IsTrgDown(KEY_INPUT_R)
-		|| ins.IsPadBtnNew(InputManager::JOYPAD_NO::PAD1, InputManager::JOYPAD_BTN::LEFT);
-
-	// 回復開始条件を満たしていれば回復状態へ遷移
-	if (CanStartRecovery(isRecoveryInput))
-	{
-		state_ = STATE::RECOVERY;
-		EffectManager::GetInstance().PlayEffect(
-			EffectManager::EFFECT_ID::HP_ABSOLUTE,
-			VGet(transform_.pos.x, transform_.pos.y + EFFECT_RECOVERY_OFFSET_Y, transform_.pos.z),
-			AsoUtility::VECTOR_ZERO,
-			VScale(AsoUtility::VECTOR_ONE, EFFECT_RECOVERY_SCALE));
-	}
-
-	// 回復状態でなければ処理終了
-	if (state_ != STATE::RECOVERY)
-	{
-		return;
-	}
-
-	// 回復アニメーション再生
-	animationController_->Play(static_cast<int>(ANIM_TYPE::RECOVERY), false);
-
-	// 回復アニメーションの特定のステップで回復処理を実行
+void Player::UpdateRecovery(void)
+{
+	// 回復アニメーションの特定ステップで回復処理を実行
 	if (animationController_->GetPlayAnim().step == RECOVERY_TRIGGER_STEP)
 	{
 		HealHp(HEAL_HP_AMOUNT);
@@ -474,31 +687,25 @@ void Player::ProcessRecovery(void)
 		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_HEAL);
 	}
 
-	// 回復アニメーションが終了したら通常状態に遷移
+	// 回復アニメーション終了で待機状態へ遷移
 	if (animationController_->GetIsEnd())
 	{
-		state_ = STATE::IDLE;
 		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_HEAL);
+		ChangeState(STATE::IDLE);
 	}
 }
 
-void Player::ProcessDie(void)
+void Player::UpdateDie(void)
 {
 	// 死亡アニメーション再生
-	deathAnimationTime_ += DIE_FADE_SPEED
-		* SceneManager::GetInstance().GetDeltaTime();
-	if (deathAnimationTime_ > DIE_END_THRESHOLD)
+	if (AdvanceDeathFade())
 	{
-		deathAnimationTime_ = DIE_END_THRESHOLD;
-		state_ = STATE::END;
+		ChangeState(STATE::END);
 	}
 }
 
 void Player::ApplyDamage(float damageAmount)
 {
-	animationController_->Play(static_cast<int>(ANIM_TYPE::DOWN), false);
-	state_ = STATE::DOWN;
-	isInvincible_ = true;
 	TakeDamage(damageAmount);
 
 	effHandle_ = EffectManager::GetInstance().PlayEffect(
@@ -508,105 +715,62 @@ void Player::ApplyDamage(float damageAmount)
 		EFFECT_BLOOD_SCALE);
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_DAMAGE);
+	ChangeState(STATE::DOWN);
 }
 
 void Player::UpdateInvincible(void)
 {
 	// 無敵タイマーの減算処理
-	if (invincibleTimer_ > 0.0f)
-	{
-		invincibleTimer_ -= SceneManager::GetInstance().GetDeltaTime();
-		if (invincibleTimer_ < 0.0f)
-		{
-			invincibleTimer_ = 0.0f;
-		}
-	}
+	UpdateInvincibleTimer();
 
 	// 回避中・ダウン中・起き上がり復帰中・無敵時間残存中は無敵状態にする
-	isInvincible_ = (state_ == STATE::EVASION
-		|| state_ == STATE::DOWN
-		|| state_ == STATE::UP
-		|| invincibleTimer_ > 0.0f);
+	const STATE state = GetState();
+	isInvincible_ = (isInvincible_
+		|| state == STATE::EVASION
+		|| state == STATE::DOWN
+		|| state == STATE::UP);
 }
 
 void Player::UpdateProcess(void)
 {
-	// 死亡状態の処理
-	if (state_ == STATE::DIE)
+	// 死亡・終了状態の処理
+	const STATE state = GetState();
+	if (state == STATE::DIE || state == STATE::END)
 	{
-		ProcessDie();
+		stateUpdate_();
 		return;
 	}
 
 	// エフェクトの位置をプレイヤーの位置に設定
-	EffectManager::GetInstance().SetPos(effHandle_, transform_.pos);
+	SyncEffectPos();
 
-	// スタミナ回復クールタイム設定
+	// スタミナ回復処理
 	if (st_ <= MIN_ST)
 	{
-		stRecoverTime_ = ST_EMPTY_COOL_TIME;
+		stRecoverTime_ = STAMINA_COOL_TIME;
 	}
 
-	// スタミナ自然回復処理
+	// スタミナ回復処理
 	if (CanRecoverSt())
 	{
 		RecoverSt(RECOVERY_ST_SPEED
 			* SceneManager::GetInstance().GetDeltaTime());
 	}
 
-	// スタミナ回復クールタイムの減算
+	// スタミナ回復クールタイムの処理
 	if (stRecoverTime_ > 0.0f)
 	{
 		stRecoverTime_ -= SceneManager::GetInstance().GetDeltaTime();
 	}
 
-	// 武器のコライダーを攻撃中以外では無効化
-	if (state_ != STATE::ATTACK)
-	{
-		SetWeaponsColliderActive(false);
-	}
+	// 状態別更新
+	stateUpdate_();
 
-	// 回復処理
-	ProcessRecovery();
-
-	// 攻撃処理
-	ProcessAttack();
-
-	// 移動操作
-	ProcessMove();
-
-	// 回避処理
-	ProcessEvasion();
-
-	// ダウン・アップ処理
-	ProcessDownUp();
-
-	// 無敵状態の更新処理
+	// 無敵状態更新
 	UpdateInvincible();
 
 	// 武器処理
-	for (const auto& weapon : weapons_)
-	{
-		weapon->Update();
-	}
-
-	// コライダーの位置をアニメーションに合わせて変更
-	if (STATE::DOWN == state_)
-	{
-		animLockPos_ = LOCK_POS2;
-	}
-	else if (STATE::DIE == state_)
-	{
-		animLockPos_ = LOCK_POS4;
-	}
-	else if (STATE::UP == state_)
-	{
-		animLockPos_.y += UP_LOCK_POS_Y_ADD;
-	}
-	else
-	{
-		animLockPos_ = LOCK_POS1;
-	}
+	UpdateWeapons();
 
 	// アニメーションの移動量を無効
 	SetFrameUserLocalPos(animLockPos_, LOCK_FRAME_NO);
@@ -631,14 +795,11 @@ void Player::UpdateProcessPost(void)
 
 void Player::UpdateHitCollider(void)
 {
+	// 移動・カプセル押し戻し・重力判定を実行
+	CharacterBase::UpdateHitCollider();
+
 	// 無敵時間中は当たり判定による被ダメージ処理を行わない
 	if (isInvincible_)
-	{
-		return;
-	}
-
-	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) == 0)
 	{
 		return;
 	}
@@ -646,64 +807,47 @@ void Player::UpdateHitCollider(void)
 	// 受けるダメージ量を保持する変数
 	float damage = 0.0f;
 
-	for (const auto& vec : ownColliders_.at(capsuleType))
+	for (const auto& hitCol : capsuleCollider_->GetHitColliders())
 	{
-		auto playerCapsule = std::dynamic_pointer_cast<ColliderCapsule>(vec);
-		if (!playerCapsule || !playerCapsule->GetIsCollider())
+		// 当たったコライダーの情報を取得
+		auto targetCol = hitCol.lock();
+		if (!targetCol || !targetCol->GetIsCollider())
 		{
 			continue;
 		}
 
-		const auto& hitList = playerCapsule->GetHitColliders();
+		// コライダーの形状とタグを取得
+		auto shape = targetCol->GetShape();
+		auto tag = targetCol->GetTag();
 
-		for (const auto& hitCol : hitList)
+		// 敵本体との当たり判定
+		if (tag == ColliderBase::TAG::ENEMY
+			&& shape == ColliderBase::SHAPE::CAPSULE)
 		{
-			auto targetCol = hitCol.lock();
-			if (!targetCol || !targetCol->GetIsCollider())
-			{
-				continue;
-			}
-
-			auto shape = targetCol->GetShape();
-			auto tag = targetCol->GetTag();
-
 			// 敵本体との当たり判定
-			if (tag == ColliderBase::TAG::ENEMY
-				&& shape == ColliderBase::SHAPE::CAPSULE)
+			transform_.pos = VAdd(
+				transform_.pos,
+				targetCol->CalcPushCapsuleFrom(*capsuleCollider_));
+
+			// 敵本体が攻撃中の場合はダメージを適用
+			if (targetCol->GetIsAction())
 			{
-				auto enemyCapsule = std::dynamic_pointer_cast<ColliderCapsule>(targetCol);
-				if (!enemyCapsule)
-				{
-					continue;
-				}
-
-				transform_.pos =
-					VAdd(transform_.pos,
-						CollisionUtility::CalcPushCapsuleCapsule(
-							*playerCapsule, *enemyCapsule));
-
-				if (!enemyCapsule->GetIsAction())
-				{
-					continue;
-				}
-
-				// 複数同時に当たった場合は大きい方のダメージを優先
 				damage = (std::max)(damage, DAMAGE_ENEMY_BODY);
-				continue;
 			}
+			continue;
+		}
 
-			// タグが敵武器でないときは処理しない
-			if (tag != ColliderBase::TAG::ENEMY_WEAPON)
-			{
-				continue;
-			}
+		// タグが敵武器でないときは処理しない
+		if (tag != ColliderBase::TAG::ENEMY_WEAPON)
+		{
+			continue;
+		}
 
-			// 敵武器との当たり判定
-			if (shape == ColliderBase::SHAPE::CAPSULE
-				|| shape == ColliderBase::SHAPE::SPHERE)
-			{
-				damage = (std::max)(damage, DAMAGE_ENEMY_WEAPON);
-			}
+		// 敵武器との当たり判定
+		if (shape == ColliderBase::SHAPE::CAPSULE
+			|| shape == ColliderBase::SHAPE::SPHERE)
+		{
+			damage = (std::max)(damage, DAMAGE_ENEMY_WEAPON);
 		}
 	}
 
@@ -716,6 +860,7 @@ void Player::UpdateHitCollider(void)
 
 VECTOR Player::GetInputDirection(void)
 {
+	// 入力方向の初期化
 	VECTOR dir = AsoUtility::VECTOR_ZERO;
 	auto& ins = InputManager::GetInstance();
 
@@ -727,38 +872,23 @@ VECTOR Player::GetInputDirection(void)
 	// 両対応：ゲームパッド優先、無ければキーボード
 	if (!AsoUtility::EqualsVZero(padDir))
 	{
+		// ゲームパッド入力を使用
 		dir = padDir;
 	}
 	else
 	{
-		// キーボード入力（WASD）
-		bool isUp = ins.IsNew(KEY_INPUT_W);
-		bool isDown = ins.IsNew(KEY_INPUT_S);
-		bool isLeft = ins.IsNew(KEY_INPUT_A);
-		bool isRight = ins.IsNew(KEY_INPUT_D);
-
-		if (isUp) { dir = AsoUtility::DIR_F; }
-		if (isLeft) { dir = AsoUtility::DIR_L; }
-		if (isDown) { dir = AsoUtility::DIR_B; }
-		if (isRight) { dir = AsoUtility::DIR_R; }
-
-		if (isUp && isLeft) { dir = VAdd(AsoUtility::DIR_F, AsoUtility::DIR_L); }
-		if (isUp && isRight) { dir = VAdd(AsoUtility::DIR_F, AsoUtility::DIR_R); }
-		if (isDown && isLeft) { dir = VAdd(AsoUtility::DIR_B, AsoUtility::DIR_L); }
-		if (isDown && isRight) { dir = VAdd(AsoUtility::DIR_B, AsoUtility::DIR_R); }
+		// キーボード入力（WASD）をベクトル合成
+		if (ins.IsNew(KEY_INPUT_W)) { dir = VAdd(dir, AsoUtility::DIR_F); }
+		if (ins.IsNew(KEY_INPUT_S)) { dir = VAdd(dir, AsoUtility::DIR_B); }
+		if (ins.IsNew(KEY_INPUT_A)) { dir = VAdd(dir, AsoUtility::DIR_L); }
+		if (ins.IsNew(KEY_INPUT_D)) { dir = VAdd(dir, AsoUtility::DIR_R); }
 
 		// 斜め入力の正規化
-		if (!AsoUtility::EqualsVZero(dir))
-		{
-			dir = VNorm(dir);
-		}
+		if (!AsoUtility::EqualsVZero(dir)) { dir = VNorm(dir); }
 	}
 
 	// 入力がない場合はゼロベクトルを返す
-	if (AsoUtility::EqualsVZero(dir))
-	{
-		return AsoUtility::VECTOR_ZERO;
-	}
+	if (AsoUtility::EqualsVZero(dir)) { return AsoUtility::VECTOR_ZERO; }
 
 	// ターゲットまたはカメラ基準のワールド方向に変換
 	VECTOR worldDir = AsoUtility::VECTOR_ZERO;
@@ -782,192 +912,29 @@ VECTOR Player::GetInputDirection(void)
 
 float Player::GetStRate(void) const
 {
-	// 現在のスタミナ割合を 0.0f〜1.0f で返す（負値は描画上0として扱う）
-	if (MAX_ST <= 0.0f || st_ <= 0.0f)
-	{
-		return 0.0f;
-	}
+	// 現在のスタミナ割合を 0.0f〜1.0f で返す
+	if (MAX_ST <= 0.0f || st_ <= 0.0f) { return 0.0f; }
 	return st_ / MAX_ST;
 }
 
 void Player::ConsumeSt(float delta)
 {
 	// スタミナを消費し、下限値でクランプする
-	st_ -= delta;
 	if (st_ < MIN_ST)
 	{
 		st_ = MIN_ST;
+		return;
 	}
+	st_ -= delta;
 }
 
 void Player::RecoverSt(float amount)
 {
 	// スタミナを回復し、上限値でクランプする
-	st_ += amount;
 	if (st_ > MAX_ST)
 	{
 		st_ = MAX_ST;
-	}
-}
-
-bool Player::IsGroundNeutralState(void) const
-{
-	return state_ == STATE::IDLE
-		|| state_ == STATE::RUN
-		|| state_ == STATE::FAST_RUN;
-}
-
-bool Player::CanRecoverSt(void) const
-{
-	return state_ == STATE::IDLE
-		|| state_ == STATE::RUN
-		|| state_ == STATE::DOWN
-		|| state_ == STATE::UP
-		|| state_ == STATE::RECOVERY;
-}
-
-bool Player::CanStartRecovery(bool isRecoveryInput) const
-{
-	return isRecoveryInput
-		&& recoveryBottleCount_ > 0
-		&& animationController_->GetPlayType() != static_cast<int>(ANIM_TYPE::RECOVERY)
-		&& state_ != STATE::RECOVERY;
-}
-
-void Player::TryStartAttack(bool isAttackInput)
-{
-	if (!isAttackInput || isJump_ || !IsGroundNeutralState())
-	{
 		return;
 	}
-
-	// 攻撃状態に遷移
-	state_ = STATE::ATTACK;
-	stateAtkCombo_ = STATE_ATTACK_COMBO::COMBO_1;
-
-	// データの参照と初期設定
-	auto& comboData = atkComboData_.at(stateAtkCombo_);
-	comboData.isNextCombo = false;
-
-	ConsumeSt(CONSUMPTION_ST_ATTACK);
-
-	// 追加の初期処理があれば実行
-	if (comboData.extraInit)
-	{
-		comboData.extraInit();
-	}
-
-	// 攻撃アニメーション再生
-	animationController_->Play(static_cast<int>(comboData.animType), false);
-}
-
-void Player::UpdateAttackStepMove(const AttackCombo& comboData, float currentStep)
-{
-	if (comboData.moveSpeed <= 0.0f || currentStep >= comboData.stepCollisionStart)
-	{
-		return;
-	}
-
-	// 入力方向がゼロベクトルでない場合のみ回転・踏み込み移動を行う
-	VECTOR inputDir = GetInputDirection();
-	if (AsoUtility::EqualsVZero(inputDir))
-	{
-		return;
-	}
-
-	float targetAngleY = atan2f(inputDir.x, inputDir.z);
-	Quaternion targetRot = Quaternion::AngleAxis(targetAngleY, AsoUtility::AXIS_Y);
-	transform_.quaRot = targetRot;
-
-	VECTOR forward = transform_.GetForward();
-	VECTOR targetPos = VAdd(transform_.pos, VScale(forward, comboData.moveSpeed));
-	transform_.pos = AsoUtility::Lerp(transform_.pos, targetPos, ATTACK_STEP_LERP_RATE);
-}
-
-void Player::UpdateAttackComboAndCollider(AttackCombo& comboData, float currentStep, bool isAttackInput)
-{
-	// 追加更新処理
-	if (comboData.extraUpdate)
-	{
-		comboData.extraUpdate();
-	}
-
-	// コンボ入力受付判定
-	if (comboData.IsValidCombo(currentStep))
-	{
-		bool isCustomAction = comboData.actionNextCombo ? comboData.actionNextCombo() : false;
-		if (isAttackInput || isCustomAction)
-		{
-			comboData.isNextCombo = true;
-		}
-	}
-
-	// 衝突判定の処理
-	SetWeaponsColliderActive(comboData.IsValidCollision(currentStep));
-
-	// SE再生処理
-	if (currentStep == ATTACK_SE_TRIGGER_STEP)
-	{
-		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_WEAPON_SE1);
-	}
-}
-
-void Player::TryTransitionNextCombo(AttackCombo& comboData, float currentStep)
-{
-	bool canInterrupt = comboData.IsValidInterrupt(currentStep);
-	bool isAnimEnd = animationController_->GetIsEnd();
-
-	if (comboData.isExtraInterrupt && comboData.isExtraInterrupt(comboData))
-	{
-		canInterrupt = true;
-	}
-
-	if (!(canInterrupt && comboData.isNextCombo) && !isAnimEnd)
-	{
-		return;
-	}
-
-	// 次のコンボへ繋ぐ場合
-	if (comboData.isNextCombo && comboData.nextCombo != STATE_ATTACK_COMBO::MAX)
-	{
-		stateAtkCombo_ = comboData.nextCombo;
-		SetWeaponsColliderActive(false);
-
-		auto& nextData = atkComboData_.at(stateAtkCombo_);
-		nextData.isNextCombo = false;
-
-		ConsumeSt(CONSUMPTION_ST_ATTACK);
-
-		if (nextData.extraInit)
-		{
-			nextData.extraInit();
-		}
-
-		animationController_->Play(static_cast<int>(nextData.animType), false);
-		return;
-	}
-
-	// アニメーション終了または追加終了条件を満たした場合
-	if (isAnimEnd || (comboData.isExtraEnd && comboData.isExtraEnd()))
-	{
-		state_ = STATE::IDLE;
-		stateAtkCombo_ = STATE_ATTACK_COMBO::COMBO_1;
-		comboData.isNextCombo = false;
-		SetWeaponsColliderActive(false);
-	}
-}
-
-void Player::SetWeaponsColliderActive(bool isActive)
-{
-	for (const auto& weapon : weapons_)
-	{
-		if (isActive)
-		{
-			weapon->SetCollider();
-		}
-		else
-		{
-			weapon->ClearCollider();
-		}
-	}
+	st_ += amount;
 }

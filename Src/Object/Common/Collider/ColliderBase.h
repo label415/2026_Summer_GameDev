@@ -5,6 +5,10 @@
 #include "../../../Utility/AsoUtility.h"
 
 class Transform;
+class ColliderCapsule;
+class ColliderSphere;
+class ColliderLine;
+class ColliderModel;
 
 class ColliderBase
 {
@@ -95,6 +99,34 @@ public:
 
 	// 衝突したコライダーの取得
 	const std::vector<std::weak_ptr<ColliderBase>>& GetHitColliders(void) const { return hitCollider_; }
+
+	// 中心座標を取得
+	virtual const VECTOR& GetCenterPos(void) const;
+
+	// ダブルディスパッチによる衝突判定
+	virtual bool IsHit(const ColliderBase& other) const = 0;
+	virtual bool IsHitWith(const ColliderCapsule&) const { return false; }
+	virtual bool IsHitWith(const ColliderSphere&) const { return false; }
+	virtual bool IsHitWith(const ColliderLine&) const { return false; }
+	virtual bool IsHitWith(const ColliderModel&) const { return false; }
+
+	// ポリモーフィックな押し戻し・押し上げ計算
+	virtual bool CalcPushUpAgainst(
+		const ColliderBase&, float, VECTOR&,
+		float, bool, bool) const { return false; }
+	virtual bool CalcPushCapsuleAgainst(
+		const ColliderBase&, const VECTOR&, VECTOR&,
+		int, float, bool, bool) const { return false; }
+	virtual bool TryCalcPushCapsule(
+		const ColliderCapsule&, const VECTOR&, VECTOR&,
+		int, float, bool, bool) const { return false; }
+	virtual bool TryCalcPushLine(
+		const ColliderLine&, float, VECTOR&,
+		float, bool, bool) const { return false; }
+	virtual bool TryCalcCameraPushBack(
+		const ColliderSphere&, const VECTOR&, const VECTOR&, VECTOR&,
+		int, float, bool, bool) const { return false; }
+	virtual VECTOR CalcPushCapsuleFrom(const ColliderCapsule&) const { return AsoUtility::VECTOR_ZERO; }
 
 protected:
 

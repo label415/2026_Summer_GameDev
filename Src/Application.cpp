@@ -13,7 +13,7 @@ const std::wstring Application::PATH_IMAGE = L"Data/Image/";
 const std::wstring Application::PATH_MODEL = L"Data/Model/";
 const std::wstring Application::PATH_EFFECT = L"Data/Effect/";
 const std::wstring Application::PATH_FONT = L"Data/Font/";
-const std::wstring Application::PATH_CSV = L"Data/Csv/";
+const std::wstring Application::PATH_JSON = L"Data/Json/";
 const std::wstring Application::PATH_SOUND = L"Data/Sound/";
 
 bool Application::Init(void)
@@ -23,7 +23,7 @@ bool Application::Init(void)
 
 	// ウィンドウサイズ
 	SetGraphMode(SCREEN_SIZE.x, SCREEN_SIZE.y, COLOR_BIT);
-	ChangeWindowMode(false);
+	ChangeWindowMode(true);
 	SetMultiThreadFlag(true);
 
 	// FPS制御初期化

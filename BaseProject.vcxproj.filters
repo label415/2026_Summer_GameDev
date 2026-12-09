@@ -123,6 +123,9 @@
     <ClCompile Include="Src\Scene\GameScene.cpp">
       <Filter>ソース ファイル\Scene</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Scene\MenuSceneBase.cpp">
+      <Filter>ソース ファイル\Scene</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Scene\SceneBase.cpp">
       <Filter>ソース ファイル\Scene</Filter>
     </ClCompile>
@@ -180,12 +183,6 @@
     <ClCompile Include="Src\Object\Common\Collider\ColliderSphere.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Actor\Character\Enemy\EnemyBase.cpp">
-      <Filter>ソース ファイル</Filter>
-    </ClCompile>
-    <ClCompile Include="Src\Manager\Game\EnemyManager.cpp">
-      <Filter>ソース ファイル\Manager\Game</Filter>
-    </ClCompile>
     <ClCompile Include="Src\Object\Actor\Weapon\WeaponBase.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -198,7 +195,7 @@
     <ClCompile Include="Src\Scene\Loading\Loading.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\Actor\Character\Enemy\EnemyDragon.cpp">
+    <ClCompile Include="Src\Object\Actor\Character\EnemyDragon.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Src\Libs\ImGuiWrapper.cpp">
@@ -252,9 +249,6 @@
     <ClCompile Include="Src\UI\BarUI.cpp">
       <Filter>ソース ファイル\UI</Filter>
     </ClCompile>
-    <ClCompile Include="Src\UI\MenuSelector.cpp">
-      <Filter>ソース ファイル\UI</Filter>
-    </ClCompile>
     <ClCompile Include="Src\UI\BillboardUI.cpp">
       <Filter>ソース ファイル\UI</Filter>
     </ClCompile>
@@ -277,6 +271,9 @@
       <Filter>ソース ファイル\Manager\Game</Filter>
     </ClCompile>
     <ClCompile Include="Src\Utility\CollisionUtility.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
+    <ClCompile Include="Src\Resource\ResourceJson.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
   </ItemGroup>
@@ -315,6 +312,9 @@
       <Filter>ヘッダー ファイル\Manager\Common</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\GameScene.h">
+      <Filter>ヘッダー ファイル\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Scene\MenuSceneBase.h">
       <Filter>ヘッダー ファイル\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Src\Scene\SceneBase.h">
@@ -377,12 +377,6 @@
     <ClInclude Include="Src\Object\Common\Collider\ColliderSphere.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Actor\Character\Enemy\EnemyBase.h">
-      <Filter>ヘッダー ファイル</Filter>
-    </ClInclude>
-    <ClInclude Include="Src\Manager\Game\EnemyManager.h">
-      <Filter>ヘッダー ファイル\Manager\Game</Filter>
-    </ClInclude>
     <ClInclude Include="Src\Object\Actor\Weapon\WeaponBase.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -395,7 +389,7 @@
     <ClInclude Include="Src\Scene\Loading\Loading.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\Actor\Character\Enemy\EnemyDragon.h">
+    <ClInclude Include="Src\Object\Actor\Character\EnemyDragon.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Libs\ImGuiWrapper.h">
@@ -452,9 +446,6 @@
     <ClInclude Include="Src\UI\BarUI.h">
       <Filter>ヘッダー ファイル\UI</Filter>
     </ClInclude>
-    <ClInclude Include="Src\UI\MenuSelector.h">
-      <Filter>ヘッダー ファイル\UI</Filter>
-    </ClInclude>
     <ClInclude Include="Src\UI\BillboardUI.h">
       <Filter>ヘッダー ファイル\UI</Filter>
     </ClInclude>
@@ -483,6 +474,9 @@
       <Filter>ヘッダー ファイル\Manager\Game</Filter>
     </ClInclude>
     <ClInclude Include="Src\Utility\CollisionUtility.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Resource\ResourceJson.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
   </ItemGroup>

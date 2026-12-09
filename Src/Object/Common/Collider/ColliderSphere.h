@@ -35,6 +35,11 @@ public:
 	// 半径の設定
 	void SetRadius(float radius) { radius_ = radius; }
 
+	// 衝突判定
+	bool IsHit(const ColliderBase& other) const override;
+	bool IsHitWith(const ColliderCapsule& other) const override;
+	bool IsHitWith(const ColliderModel& other) const override;
+
 protected:
 
 	// デバッグ用描画

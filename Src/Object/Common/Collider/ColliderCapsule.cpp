@@ -1,8 +1,10 @@
 ﻿#include <DxLib.h>
 #include "../../../Utility/AsoUtility.h"
+#include "../../../Utility/CollisionUtility.h"
 #include "../../Common/Transform.h"
-#include "ColliderCapsule.h"
+#include "ColliderSphere.h"
 #include "ColliderModel.h"
+#include "ColliderCapsule.h"
 
 ColliderCapsule::ColliderCapsule(
 	TAG tag, const std::vector<TAG>& targetTags, const Transform* follow,
@@ -16,7 +18,7 @@ ColliderCapsule::ColliderCapsule(
 {
 }
 
-VECTOR& ColliderCapsule::GetCenter(void)
+const VECTOR& ColliderCapsule::GetCenterPos(void) const
 {
 	// 上下の座標から中心座標を計算
 	VECTOR top = GetPosTop();
@@ -24,6 +26,44 @@ VECTOR& ColliderCapsule::GetCenter(void)
 	VECTOR diff = VSub(top, down);
 	center_ = VAdd(down, VScale(diff, AsoUtility::HALF));
 	return center_;
+}
+
+VECTOR& ColliderCapsule::GetCenter(void)
+{
+	GetCenterPos();
+	return center_;
+}
+
+bool ColliderCapsule::IsHit(const ColliderBase& other) const
+{
+	return other.IsHitWith(*this);
+}
+
+bool ColliderCapsule::IsHitWith(const ColliderCapsule& other) const
+{
+	return CollisionUtility::IsHit(other, *this);
+}
+
+bool ColliderCapsule::IsHitWith(const ColliderSphere& other) const
+{
+	return CollisionUtility::IsHit(*this, other);
+}
+
+bool ColliderCapsule::IsHitWith(const ColliderModel& other) const
+{
+	return CollisionUtility::IsHit(*this, other);
+}
+
+bool ColliderCapsule::CalcPushCapsuleAgainst(
+	const ColliderBase& other, const VECTOR& pos, VECTOR& outPos,
+	int maxTryCnt, float pushDistance, bool isExclude, bool isTarget) const
+{
+	return other.TryCalcPushCapsule(*this, pos, outPos, maxTryCnt, pushDistance, isExclude, isTarget);
+}
+
+VECTOR ColliderCapsule::CalcPushCapsuleFrom(const ColliderCapsule& other) const
+{
+	return CollisionUtility::CalcPushCapsuleCapsule(other, *this);
 }
 
 void ColliderCapsule::DrawDebug(int color)
@@ -36,25 +76,23 @@ void ColliderCapsule::DrawDebug(int color)
 	VECTOR pos2 = GetPosDown();
 	DrawSphere3D(pos2, radius_, DEBUG_SPHERE_DIV_NUM, color, color, false);
 
-	if (!follow_)
+	if (follow_ != nullptr)
 	{
-		return;
-	}
-
-	// 球体を繋ぐ線（X+, X-, Z+, Z-）
-	const VECTOR dirs[] = {
-		follow_->GetRight(),
-		follow_->GetLeft(),
-		follow_->GetForward(),
-		follow_->GetBack()
-	};
-	for (const auto& dir : dirs)
-	{
-		VECTOR s = VAdd(pos1, VScale(dir, radius_));
-		VECTOR e = VAdd(pos2, VScale(dir, radius_));
-		DrawLine3D(s, e, color);
+		// 球体を繋ぐ4方向の線を描画
+		const VECTOR dirs[] = {
+			follow_->GetRight(),
+			follow_->GetLeft(),
+			follow_->GetForward(),
+			follow_->GetBack()
+		};
+		for (const auto& dir : dirs)
+		{
+			VECTOR s = VAdd(pos1, VScale(dir, radius_));
+			VECTOR e = VAdd(pos2, VScale(dir, radius_));
+			DrawLine3D(s, e, color);
+		}
 	}
 
 	// カプセルの中心
-	DrawSphere3D(GetCenter(), DEBUG_CENTER_SPHERE_RADIUS, DEBUG_CENTER_SPHERE_DIV_NUM, color, color, true);
+	DrawSphere3D(GetCenterPos(), DEBUG_CENTER_SPHERE_RADIUS, DEBUG_CENTER_SPHERE_DIV_NUM, color, color, true);
 }

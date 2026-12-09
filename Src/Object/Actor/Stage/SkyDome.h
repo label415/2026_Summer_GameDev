@@ -12,6 +12,9 @@ public:
 	// デストラクタ
 	~SkyDome(void)override = default;
 
+	// リソースロード
+	void Load(void)override;
+
 	// 更新
 	void Update(void)override;
 
@@ -20,11 +23,8 @@ public:
 
 protected:
 
-	// リソースロード
-	void InitLoad(void)override;
-
 	// モデル設定・複製
-	void InitModel(void)override;
+	void InitResource(void)override;
 
 	// 大きさ、回転、座標の初期化
 	void InitTransform(void)override;

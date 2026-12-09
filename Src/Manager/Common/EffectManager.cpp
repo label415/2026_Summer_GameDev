@@ -12,7 +12,10 @@ EffectManager::EffectManager(void)
 void EffectManager::InitEffekseer(void)
 {
 	// すでに初期化済みなら何もしない
-	if (isSystemInitialized_)return;
+	if (isSystemInitialized_)
+	{
+		return;
+	}
 
 	// Effekseer の初期化
 	if (Effekseer_Init(EFFEKSEER_MAX_PARTICLES) == -1)
@@ -30,7 +33,10 @@ void EffectManager::InitEffekseer(void)
 void EffectManager::EndEffekseer(void)
 {
 	// 初期化されていなければ何もしない
-	if (!isSystemInitialized_)return;
+	if (!isSystemInitialized_)
+	{
+		return;
+	}
 
 	// Effekseer を終了
 	Effkseer_End();
@@ -59,7 +65,10 @@ void EffectManager::Init(void)
 void EffectManager::Add(EFFECT_ID effectId, int resHandle)
 {
 	// 無効ハンドルは登録しない
-	if (resHandle == -1)return;
+	if (resHandle == -1)
+	{
+		return;
+	}
 
 	// エフェクトIDに対応するリソースハンドルを登録・更新
 	effectResIds_[effectId] = resHandle;
@@ -74,11 +83,17 @@ int EffectManager::PlayEffect(
 {
 	// 登録済みのエフェクトリソースを検索
 	auto it = effectResIds_.find(effectId);
-	if (it == effectResIds_.end() || it->second == -1)return -1;
+	if (it == effectResIds_.end() || it->second == -1)
+	{
+		return -1;
+	}
 
 	// Effekseer3D 再生を開始
 	int playId = PlayEffekseer3DEffect(it->second);
-	if (playId == -1)return -1;
+	if (playId == -1)
+	{
+		return -1;
+	}
 
 	// 再生インスタンス情報を作成して座標・回転・スケールを反映
 	PlayInstance inst;
@@ -213,7 +228,10 @@ bool EffectManager::GetIsEnd(int playHandle) const
 {
 	// 管理対象外、または Effekseer 側が再生中でなければ終了とみなす
 	auto it = playInstances_.find(playHandle);
-	if (it == playInstances_.end())return true;
+	if (it == playInstances_.end())
+	{
+		return true;
+	}
 
 	// Effekseer 側の再生状態を確認（0: 再生中 / -1: 終了または未再生）
 	return IsEffekseer3DEffectPlaying(it->second.playId) != 0;
@@ -222,7 +240,10 @@ bool EffectManager::GetIsEnd(int playHandle) const
 void EffectManager::ApplyTransform(const PlayInstance& inst) const
 {
 	// 無効ハンドルには適用しない
-	if (inst.playId == -1)return;
+	if (inst.playId == -1)
+	{
+		return;
+	}
 
 	// 座標・回転・スケールを Effekseer 再生ハンドルへ反映
 	SetPosPlayingEffekseer3DEffect(inst.playId, inst.pos.x, inst.pos.y, inst.pos.z);

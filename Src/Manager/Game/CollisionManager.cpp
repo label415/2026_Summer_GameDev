@@ -1,60 +1,56 @@
 ﻿#include <algorithm>
-#include "../../Object/Common/Collider/ColliderCapsule.h"
-#include "../../Object/Common/Collider/ColliderModel.h"
+#include "../../Object/Common/Collider/ColliderBase.h"
 #include "../../Object/Common/Collider/ColliderLine.h"
-#include "../../Object/Common/Collider/ColliderSphere.h"
 #include "../../Object/Common/Transform.h"
 #include "CollisionManager.h"
 
 CollisionManager::CollisionManager(void)
 {
-	// デフォルト状態で初期化
 }
 
 void CollisionManager::Update(void)
 {
-	// 有効期限切れコライダーを配列から除外する
-	colliders_.erase(
-		std::remove_if(colliders_.begin(), colliders_.end(),
-			[](const std::weak_ptr<ColliderBase>& wp) {
-				return wp.expired();
-			}),
-		colliders_.end()
-	);
+	activeColliders_.clear();
+	stageColliders_.clear();
 
-	// コライダーが存在しない場合は処理しない
-	if (colliders_.empty())
+	// 有効期限切れを除外しつつ、有効なコライダーを1回だけlockし、結果クリアとステージキャッシュを行う
+	size_t writeIdx = 0;
+	for (size_t i = 0; i < colliders_.size(); ++i)
+	{
+		auto locked = colliders_[i].lock();
+		if (!locked)
+		{
+			continue;
+		}
+		colliders_[writeIdx++] = colliders_[i];
+		locked->ClearHitCollider();
+		if (!locked->GetIsCollider())
+		{
+			continue;
+		}
+		activeColliders_.push_back(locked);
+		if (locked->GetShape() == ColliderBase::SHAPE::MODEL
+			&& locked->GetTag() == ColliderBase::TAG::STAGE)
+		{
+			stageColliders_.push_back(locked.get());
+		}
+	}
+	colliders_.resize(writeIdx);
+
+	// 有効コライダーが2未満なら衝突しない
+	if (activeColliders_.size() < 2)
 	{
 		return;
 	}
 
-	// 前回の衝突結果を全コライダークリア
-	for (auto& col : colliders_)
+	// 総当たり判定（外側ループはlock済みshared_ptrを再利用）
+	const size_t count = activeColliders_.size();
+	for (size_t i = 0; i < count; ++i)
 	{
-		if (auto locked = col.lock())
+		const auto& colA = activeColliders_[i];
+		for (size_t j = i + 1; j < count; ++j)
 		{
-			locked->ClearHitCollider();
-		}
-	}
-
-	// 総当たり判定
-	for (size_t i = 0; i < colliders_.size(); ++i)
-	{
-		auto colA = colliders_[i].lock();
-		if (!colA || !colA->GetIsCollider())
-		{
-			continue;
-		}
-
-		for (size_t j = i + 1; j < colliders_.size(); ++j)
-		{
-			auto colB = colliders_[j].lock();
-
-			// コライダーが無効化されている場合はスキップ
-			if (!colB || !colB->GetIsCollider())
-			{
-				continue;
-			}
+			const auto& colB = activeColliders_[j];
 
 			// お互いが対象タグに含まれているか確認
 			if (!CanCollide(*colA, *colB))
@@ -92,104 +88,6 @@ bool CollisionManager::CanCollide(
 		|| b.IsTargetTag(a.GetTag());
 }
 
-void CollisionManager::ResolveCollision(
-	const std::shared_ptr<ColliderBase>& argA,
-	const std::shared_ptr<ColliderBase>& argB)
-{
-	auto colA = argA;
-	auto colB = argB;
-
-	// 形状によるソート（スワップ）
-	if (colA->GetShape() > colB->GetShape())
-	{
-		std::swap(colA, colB);
-	}
-
-	auto shape1 = colA->GetShape();
-	auto shape2 = colB->GetShape();
-	bool isHit = false;
-
-	// カプセル vs カプセル
-	if (shape1 == ColliderBase::SHAPE::CAPSULE
-		&& shape2 == ColliderBase::SHAPE::CAPSULE)
-	{
-		auto cap1 = std::dynamic_pointer_cast<ColliderCapsule>(colA);
-		auto cap2 = std::dynamic_pointer_cast<ColliderCapsule>(colB);
-		if (cap1 && cap2)
-		{
-			isHit = CollisionUtility::IsHit(*cap1, *cap2);
-		}
-	}
-	// スフィア vs カプセル
-	else if (shape1 == ColliderBase::SHAPE::SPHERE
-		&& shape2 == ColliderBase::SHAPE::CAPSULE)
-	{
-		auto sphere = std::dynamic_pointer_cast<ColliderSphere>(colA);
-		auto cap = std::dynamic_pointer_cast<ColliderCapsule>(colB);
-		if (sphere && cap)
-		{
-			isHit = CollisionUtility::IsHit(*cap, *sphere);
-		}
-	}
-	// カプセル vs モデル
-	else if (shape1 == ColliderBase::SHAPE::CAPSULE
-		&& shape2 == ColliderBase::SHAPE::MODEL)
-	{
-		auto cap = std::dynamic_pointer_cast<ColliderCapsule>(colA);
-		auto model = std::dynamic_pointer_cast<ColliderModel>(colB);
-		if (cap && model)
-		{
-			isHit = CollisionUtility::IsHit(*cap, *model);
-		}
-	}
-	// スフィア vs モデル
-	else if (shape1 == ColliderBase::SHAPE::SPHERE
-		&& shape2 == ColliderBase::SHAPE::MODEL)
-	{
-		auto sphere = std::dynamic_pointer_cast<ColliderSphere>(colA);
-		auto model = std::dynamic_pointer_cast<ColliderModel>(colB);
-		if (sphere && model)
-		{
-			isHit = CollisionUtility::IsHit(*sphere, *model);
-		}
-	}
-	// ライン vs モデル
-	else if (shape1 == ColliderBase::SHAPE::LINE
-		&& shape2 == ColliderBase::SHAPE::MODEL)
-	{
-		auto line = std::dynamic_pointer_cast<ColliderLine>(colA);
-		auto model = std::dynamic_pointer_cast<ColliderModel>(colB);
-		if (line && model)
-		{
-			isHit = CollisionUtility::IsHit(*line, *model);
-		}
-	}
-
-	if (isHit)
-	{
-		// プレイヤーと敵武器の接触時は壁による遮蔽チェックを行う
-		if (IsPlayerVsEnemyWeapon(*colA, *colB)
-			&& colA->GetFollow() != nullptr
-			&& colB->GetFollow() != nullptr
-			&& CheckWallOcclusion(colA->GetFollow()->pos, colB->GetFollow()->pos))
-		{
-			return;
-		}
-
-		// 対象タグに含まれていたら格納
-		if (colA->IsTargetTag(colB->GetTag()))
-		{
-			colA->SetHitCollider(colB);
-		}
-
-		// 対象タグに含まれていたら格納
-		if (colB->IsTargetTag(colA->GetTag()))
-		{
-			colB->SetHitCollider(colA);
-		}
-	}
-}
-
 bool CollisionManager::IsPlayerVsEnemyWeapon(
 	const ColliderBase& a,
 	const ColliderBase& b) const
@@ -200,34 +98,55 @@ bool CollisionManager::IsPlayerVsEnemyWeapon(
 			&& a.GetTag() == ColliderBase::TAG::ENEMY_WEAPON);
 }
 
+void CollisionManager::ResolveCollision(
+	const std::shared_ptr<ColliderBase>& colA,
+	const std::shared_ptr<ColliderBase>& colB)
+{
+	// 抽象基底経由のダブルディスパッチで衝突判定
+	if (!colA->IsHit(*colB))
+	{
+		return;
+	}
+
+	// プレイヤーと敵武器の接触時は壁による遮蔽チェックを行う
+	if (IsPlayerVsEnemyWeapon(*colA, *colB)
+		&& colA->GetFollow() != nullptr
+		&& colB->GetFollow() != nullptr
+		&& CheckWallOcclusion(colA->GetFollow()->pos, colB->GetFollow()->pos))
+	{
+		return;
+	}
+
+	// 対象タグに含まれていたら格納
+	if (colA->IsTargetTag(colB->GetTag()))
+	{
+		colA->SetHitCollider(colB);
+	}
+
+	// 対象タグに含まれていたら格納
+	if (colB->IsTargetTag(colA->GetTag()))
+	{
+		colB->SetHitCollider(colA);
+	}
+}
+
 bool CollisionManager::CheckWallOcclusion(const VECTOR& start, const VECTOR& end)
 {
-	// プレイヤーと敵の間の直線を結ぶ一時的な線コライダーを生成
-	std::vector<ColliderBase::TAG> targetTags = { ColliderBase::TAG::STAGE };
+	if (stageColliders_.empty())
+	{
+		return false;
+	}
 
+	// プレイヤーと敵の間の直線を結ぶ一時的な線コライダーを生成
+	const std::vector<ColliderBase::TAG> targetTags = { ColliderBase::TAG::STAGE };
 	ColliderLine tempLine(
 		ColliderBase::TAG::NONE,
 		targetTags, nullptr, start, end);
 
-	// ステージコライダーを探して線コライダーとの交差を判定
-	for (const auto& col : colliders_)
+	// キャッシュ済みのステージコライダーとのみ交差を判定
+	for (const ColliderBase* stageCol : stageColliders_)
 	{
-		auto locked = col.lock();
-		if (!locked
-			|| locked->GetShape() != ColliderBase::SHAPE::MODEL
-			|| locked->GetTag() != ColliderBase::TAG::STAGE)
-		{
-			continue;
-		}
-
-		auto modelCol = std::dynamic_pointer_cast<ColliderModel>(locked);
-		if (!modelCol || !modelCol->GetIsCollider())
-		{
-			continue;
-		}
-
-		// CollisionUtility の線分 vs モデル交差判定
-		if (CollisionUtility::IsHit(tempLine, *modelCol))
+		if (tempLine.IsHit(*stageCol))
 		{
 			return true;
 		}
@@ -239,4 +158,6 @@ void CollisionManager::Release(void)
 {
 	// 登録されているコライダー参照配列を解放
 	colliders_.clear();
+	activeColliders_.clear();
+	stageColliders_.clear();
 }

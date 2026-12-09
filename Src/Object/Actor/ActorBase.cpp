@@ -12,10 +12,10 @@ ActorBase::ActorBase(void)
 {
 }
 
-void ActorBase::LoadEnd(void)
+void ActorBase::Init(void)
 {
 	// モデル生成・複製
-	InitModel();
+	InitResource();
 
 	// Transform初期化
 	InitTransform();
@@ -50,20 +50,8 @@ const std::vector<std::shared_ptr<ColliderBase>> ActorBase::GetOwnCollider(int k
 	return ownColliders_.at(key);
 }
 
-void ActorBase::Load(void)
-{
-	// 派生クラスごとのリソース読み込みを実行
-	InitLoad();
-}
-
 void ActorBase::Release(void)
 {
 	// 保持しているモデルリソースを解放
 	transform_.Release();
-}
-
-void ActorBase::Collision(void)
-{
-	// 衝突したコライダーの結果を更新
-	UpdateHitCollider();
 }

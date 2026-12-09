@@ -8,8 +8,6 @@
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/SceneManager.h"
 #include "Common/Transform.h"
-#include "Common/Collider/ColliderCapsule.h"
-#include "Common/Collider/ColliderModel.h"
 #include "Common/Collider/ColliderSphere.h"
 #include "Camera.h"
 
@@ -81,7 +79,7 @@ void Camera::InitCollider(void)
 	};
 
 	// 球体コライダーを生成して登録
-	auto colliderSphere = std::make_shared<ColliderSphere>(
+	sphereCollider_ = std::make_shared<ColliderSphere>(
 		ColliderBase::TAG::CAMERA,
 		targetTags,
 		&transform_,
@@ -90,7 +88,7 @@ void Camera::InitCollider(void)
 	);
 
 	// コライダーを所有コライダーに登録
-	ownColliders_[static_cast<int>(ColliderBase::SHAPE::SPHERE)].push_back(colliderSphere);
+	ownColliders_[static_cast<int>(ColliderBase::SHAPE::SPHERE)].push_back(sphereCollider_);
 }
 
 void Camera::InitPost(void)
@@ -101,55 +99,41 @@ void Camera::InitPost(void)
 
 void Camera::UpdateHitCollider(void)
 {
-	// 追従対象がいなければ処理しない
+	// 追従対象またはコライダーが無効なら処理しない
 	auto follow = followActor_.lock();
-	if (!follow)return;
-
-	// カメラ自身の球体コライダーリストを取得
-	int sphereType = static_cast<int>(ColliderBase::SHAPE::SPHERE);
-	if (ownColliders_.count(sphereType) == 0)return;
-
-	// プレイヤーの座標を取得
-	VECTOR startPos = follow->GetTransform().pos;
-	for (const auto& col : ownColliders_.at(sphereType))
+	if (!follow || !sphereCollider_ || !sphereCollider_->GetIsCollider())
 	{
-		// コライダーが有効でなければ処理しない
-		if (!col->GetIsCollider())continue;
+		return;
+	}
 
-		// 球体コライダーを取得
-		auto colliderSphere = std::dynamic_pointer_cast<ColliderSphere>(col);
-		if (colliderSphere == nullptr)continue;
-
-		// 衝突したコライダーを取得して押し戻し計算
-		for (const auto& hit : col->GetHitColliders())
+	// プレイヤーの座標を取得して衝突コライダーとの押し戻しを計算
+	const VECTOR startPos = follow->GetTransform().pos;
+	for (const auto& hit : sphereCollider_->GetHitColliders())
+	{
+		auto hitCol = hit.lock();
+		if (!hitCol || hitCol->GetShape() != ColliderBase::SHAPE::MODEL)
 		{
-			// weak_ptr を1度だけ lock() して有効性を確認
-			auto hitCol = hit.lock();
+			continue;
+		}
 
-			// 衝突したコライダーが有効でなければ処理しない
-			if (!hitCol || hitCol->GetShape() != ColliderBase::SHAPE::MODEL)continue;
-
-			// 衝突したコライダー
-			const auto* colliderModel = dynamic_cast<const ColliderModel*>(hitCol.get());
-			if (colliderModel == nullptr)continue;
-
-			// カメラの座標を押し戻す
-			transform_.pos = CollisionUtility::CalcCameraPushBack(
-				*colliderSphere, *colliderModel,
-				startPos, transform_.pos,
-				CNT_TRY_COLLISION_CAMERA,
-				COLLISION_BACK_DIS,
-				false, false
-			);
+		VECTOR pushedPos = transform_.pos;
+		if (hitCol->TryCalcCameraPushBack(
+			*sphereCollider_, startPos, transform_.pos, pushedPos,
+			CNT_TRY_COLLISION_CAMERA, COLLISION_BACK_DIS, false, false))
+		{
+			transform_.pos = pushedPos;
 		}
 	}
 }
 
-std::weak_ptr<ColliderCapsule> Camera::FindLockOnTarget(SWITCH_DIR switchDir) const
+std::weak_ptr<ColliderBase> Camera::FindLockOnTarget(SWITCH_DIR switchDir) const
 {
 	// 追従対象が存在しなければ空を返す
 	auto follow = followActor_.lock();
-	if (!follow) return {};
+	if (!follow)
+	{
+		return {};
+	}
 
 	// 基準位置・カメラ前方・最大許容視野角および探索距離を初期化
 	const VECTOR& playerPos = follow->GetTransform().pos;
@@ -158,12 +142,11 @@ std::weak_ptr<ColliderCapsule> Camera::FindLockOnTarget(SWITCH_DIR switchDir) co
 	float diffMin = (switchDir == SWITCH_DIR::UP) ? FLT_MAX : MAX_LOCKON_DIFF;
 
 	auto currentTarget = targetCollider_.lock();
-	std::weak_ptr<ColliderCapsule> bestTarget;
+	std::weak_ptr<ColliderBase> bestTarget;
 
 	// 全ロックオン候補から視野角内かつ切り替え方向・最短距離のターゲットを選出
 	for (const auto& candidateWeak : targetColliders_)
 	{
-		// 条件を満たさない候補をスキップ
 		auto candidate = candidateWeak.lock();
 		if (!candidate || candidate == currentTarget)
 		{
@@ -171,7 +154,7 @@ std::weak_ptr<ColliderCapsule> Camera::FindLockOnTarget(SWITCH_DIR switchDir) co
 		}
 
 		// プレイヤーからの距離が現在の最短候補以上なら除外
-		VECTOR toEnemy = VSub(candidate->GetCenter(), playerPos);
+		VECTOR toEnemy = VSub(candidate->GetCenterPos(), playerPos);
 		float lockonDiff = VSize(toEnemy);
 		if (lockonDiff >= diffMin)
 		{
@@ -231,19 +214,33 @@ void Camera::HandleTargetSwitching(void)
 
 	// 入力された切り替え方向を決定
 	SWITCH_DIR switchDir = SWITCH_DIR::NONE;
-	if (isNextUp)         switchDir = SWITCH_DIR::UP;
-	else if (isNextDown)  switchDir = SWITCH_DIR::DOWN;
-	else if (isNextLeft)  switchDir = SWITCH_DIR::LEFT;
-	else if (isNextRight) switchDir = SWITCH_DIR::RIGHT;
+	if (isNextUp)
+	{
+		switchDir = SWITCH_DIR::UP;
+	}
+	else if (isNextDown)
+	{
+		switchDir = SWITCH_DIR::DOWN;
+	}
+	else if (isNextLeft)
+	{
+		switchDir = SWITCH_DIR::LEFT;
+	}
+	else if (isNextRight)
+	{
+		switchDir = SWITCH_DIR::RIGHT;
+	}
 
 	// 切り替え方向が入力されていれば次のターゲットを検索して差し替え
-	if (switchDir != SWITCH_DIR::NONE)
+	if (switchDir == SWITCH_DIR::NONE)
 	{
-		auto nextTarget = FindLockOnTarget(switchDir);
-		if (!nextTarget.expired())
-		{
-			targetCollider_ = nextTarget;
-		}
+		return;
+	}
+
+	auto nextTarget = FindLockOnTarget(switchDir);
+	if (!nextTarget.expired())
+	{
+		targetCollider_ = nextTarget;
 	}
 }
 
@@ -268,7 +265,44 @@ void Camera::ChangeMode(MODE mode)
 	}
 }
 
-void Camera::AddTargetCollider(const std::weak_ptr<ColliderCapsule>& target)
+void Camera::PruneExpiredTargets(void)
+{
+	targetColliders_.erase(
+		std::remove_if(targetColliders_.begin(), targetColliders_.end(),
+			[](const std::weak_ptr<ColliderBase>& wp)
+			{
+				return wp.expired();
+			}),
+		targetColliders_.end()
+	);
+}
+
+void Camera::ApplyCameraRotation(void)
+{
+	rotY_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
+	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
+}
+
+void Camera::ClampPitchAngle(bool isLimit)
+{
+	if (!isLimit)
+	{
+		return;
+	}
+	angles_.x = std::clamp(angles_.x, -LIMIT_X_DW_RAD, LIMIT_X_UP_RAD);
+}
+
+bool Camera::IsLockOnLost(
+	const std::shared_ptr<ColliderBase>& target,
+	const VECTOR& followPos,
+	bool isLockOnTrg) const
+{
+	return !target
+		|| VSize(VSub(target->GetCenterPos(), followPos)) >= MAX_LOCKON_DIFF
+		|| isLockOnTrg;
+}
+
+void Camera::AddTargetCollider(const std::weak_ptr<ColliderBase>& target)
 {
 	auto newTarget = target.lock();
 	if (!newTarget)
@@ -276,12 +310,11 @@ void Camera::AddTargetCollider(const std::weak_ptr<ColliderCapsule>& target)
 		return;
 	}
 
-	// 期限切れの候補をリストから除外する
 	PruneExpiredTargets();
 
 	// すでに同じコライダーが格納されていなければ追加
 	auto it = std::find_if(targetColliders_.begin(), targetColliders_.end(),
-		[&newTarget](const std::weak_ptr<ColliderCapsule>& wp)
+		[&newTarget](const std::weak_ptr<ColliderBase>& wp)
 		{
 			return wp.lock() == newTarget;
 		});
@@ -296,17 +329,15 @@ const VECTOR* Camera::GetLockOnTargetPos(void) const
 	// ロックオン対象が有効ならその中心座標ポインタを返す
 	if (auto target = targetCollider_.lock())
 	{
-		return &target->GetCenter();
+		return &target->GetCenterPos();
 	}
 	return nullptr;
 }
 
 void Camera::UpdateLockOn(void)
 {
-	// 期限切れのロックオン候補をリストから除外する
 	PruneExpiredTargets();
 
-	// 追従対象がいなければ固定視点に戻す
 	auto follow = followActor_.lock();
 	if (!follow)
 	{
@@ -326,7 +357,7 @@ void Camera::UpdateLockOn(void)
 	if (mode_ == MODE::TARGET_LOCK)
 	{
 		auto target = targetCollider_.lock();
-		if (ShouldCancelLockOn(target, *follow, isLockOnTrg))
+		if (IsLockOnLost(target, follow->GetTransform().pos, isLockOnTrg))
 		{
 			targetCollider_.reset();
 			ChangeMode(MODE::FOLLOW);
@@ -381,7 +412,7 @@ void Camera::SyncFollow(void)
 	VECTOR pos = follow->GetTransform().pos;
 
 	// Y軸 + X軸
-	UpdateRotationFromAngles();
+	ApplyCameraRotation();
 
 	VECTOR localPos;
 	// 注視点
@@ -409,18 +440,18 @@ void Camera::SyncLockOn(void)
 
 	// プレイヤーからターゲットへのベクトル
 	VECTOR followPos = follow->GetTransform().pos;
-	VECTOR targetPos = target->GetCenter();
+	VECTOR targetPos = target->GetCenterPos();
 	VECTOR toTarget = VSub(targetPos, followPos);
 
 	// プレイヤーからターゲットへのベクトルの水平距離の二乗を計算
 	float horizontalSq = toTarget.x * toTarget.x + toTarget.z * toTarget.z;
-	if (horizontalSq > LOCKON_MIN_HORIZONTAL_SQ)
+	if (horizontalSq > LOCKON_HORIZONTAL_SQ_MIN)
 	{
 		angles_.y = atan2f(toTarget.x, toTarget.z);
 	}
 
 	// 回転を角度から生成
-	UpdateRotationFromAngles();
+	ApplyCameraRotation();
 
 	// 注視点
 	VECTOR basePos = transform_.quaRot.PosAxis(LOCKON_TARGET_LOCAL_POS);
@@ -449,10 +480,22 @@ void Camera::ProcessMove(void)
 	// パッド未接続時は方向キー、接続時は左スティックから移動方向を取得
 	if (GetJoypadNum() == 0)
 	{
-		if (ins.IsNew(KEY_INPUT_UP)) { moveDir = AsoUtility::DIR_F; }
-		if (ins.IsNew(KEY_INPUT_DOWN)) { moveDir = AsoUtility::DIR_B; }
-		if (ins.IsNew(KEY_INPUT_LEFT)) { moveDir = AsoUtility::DIR_L; }
-		if (ins.IsNew(KEY_INPUT_RIGHT)) { moveDir = AsoUtility::DIR_R; }
+		if (ins.IsNew(KEY_INPUT_UP))
+		{
+			moveDir = AsoUtility::DIR_F;
+		}
+		if (ins.IsNew(KEY_INPUT_DOWN))
+		{
+			moveDir = AsoUtility::DIR_B;
+		}
+		if (ins.IsNew(KEY_INPUT_LEFT))
+		{
+			moveDir = AsoUtility::DIR_L;
+		}
+		if (ins.IsNew(KEY_INPUT_RIGHT))
+		{
+			moveDir = AsoUtility::DIR_R;
+		}
 	}
 	else
 	{
@@ -464,31 +507,26 @@ void Camera::ProcessMove(void)
 		moveDir = ins.GetDirectionXZAKey(padState.AKeyLX, padState.AKeyLY);
 	}
 
-	// 移動処理
-	if (!AsoUtility::EqualsVZero(moveDir))
+	if (AsoUtility::EqualsVZero(moveDir))
 	{
-		// 現在の向きからの進行方向を取得
-		VECTOR direction = VNorm(transform_.quaRot.PosAxis(moveDir));
-
-		// 移動させたい方向に移動量をかける(=移動量)
-		VECTOR movePow = VScale(direction, SPEED);
-
-		// カメラ位置も注視点も移動させる
-		transform_.pos = VAdd(transform_.pos, movePow);
-		fixationPos_ = VAdd(fixationPos_, movePow);
+		return;
 	}
+
+	// 現在の向きからの進行方向を取得してカメラ位置と注視点を移動
+	VECTOR direction = VNorm(transform_.quaRot.PosAxis(moveDir));
+	VECTOR movePow = VScale(direction, SPEED);
+	transform_.pos = VAdd(transform_.pos, movePow);
+	fixationPos_ = VAdd(fixationPos_, movePow);
 }
 
 void Camera::SetBeforeDrawFree(void)
 {
-	// カメラ操作(回転)
+	// カメラ操作(回転・移動)
 	ProcessRot(false);
-
-	// カメラ操作(移動)
 	ProcessMove();
 
 	// Y軸 + X軸
-	UpdateRotationFromAngles();
+	ApplyCameraRotation();
 
 	// 注視点更新
 	fixationPos_ = VAdd(transform_.pos, transform_.quaRot.PosAxis(FOLLOW_TARGET_LOCAL_POS));
@@ -510,7 +548,7 @@ void Camera::SetBeforeDrawFollow(void)
 	SyncFollow();
 
 	// 衝突判定
-	Collision();
+	UpdateHitCollider();
 }
 
 void Camera::SetBeforeDrawTargetLockOn(void)
@@ -519,7 +557,7 @@ void Camera::SetBeforeDrawTargetLockOn(void)
 	SyncLockOn();
 
 	// 衝突判定
-	Collision();
+	UpdateHitCollider();
 }
 
 void Camera::RotMouse(bool isLimit)
@@ -539,7 +577,7 @@ void Camera::RotMouse(bool isLimit)
 	}
 
 	// 角度制限
-	ClampAngleX(isLimit);
+	ClampPitchAngle(isLimit);
 }
 
 void Camera::RotGamePad(bool isLimit)
@@ -553,56 +591,10 @@ void Camera::RotGamePad(bool isLimit)
 	// 右スティックの傾き
 	VECTOR dir = ins.GetDirectionXZAKey(padState.AKeyRX, padState.AKeyRY);
 
-	// 右スティック左右の傾き
+	// 右スティックの傾きを加算
 	angles_.y += dir.x * ROT_POW_RAD;
-
-	// 右スティック上下の傾き
 	angles_.x -= dir.z * ROT_POW_RAD;
 
 	// 角度制限
-	ClampAngleX(isLimit);
-}
-
-void Camera::PruneExpiredTargets(void)
-{
-	targetColliders_.erase(
-		std::remove_if(targetColliders_.begin(), targetColliders_.end(),
-			[](const std::weak_ptr<ColliderCapsule>& wp)
-			{
-				return wp.expired();
-			}),
-		targetColliders_.end()
-	);
-}
-
-void Camera::UpdateRotationFromAngles(void)
-{
-	rotY_ = Quaternion::AngleAxis(angles_.y, AsoUtility::AXIS_Y);
-	transform_.quaRot = rotY_.Mult(Quaternion::AngleAxis(angles_.x, AsoUtility::AXIS_X));
-}
-
-void Camera::ClampAngleX(bool isLimit)
-{
-	if (!isLimit)
-	{
-		return;
-	}
-	if (angles_.x < -LIMIT_X_DW_RAD)
-	{
-		angles_.x = -LIMIT_X_DW_RAD;
-	}
-	if (angles_.x > LIMIT_X_UP_RAD)
-	{
-		angles_.x = LIMIT_X_UP_RAD;
-	}
-}
-
-bool Camera::ShouldCancelLockOn(
-	const std::shared_ptr<ColliderCapsule>& target,
-	const ActorBase& follow,
-	bool isLockOnTrg) const
-{
-	return !target
-		|| VSize(VSub(target->GetCenter(), follow.GetTransform().pos)) >= MAX_LOCKON_DIFF
-		|| isLockOnTrg;
+	ClampPitchAngle(isLimit);
 }

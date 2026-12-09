@@ -11,7 +11,6 @@ WeaponBase::WeaponBase(WEAPON_TYPE weaponType, const Transform& followTransform,
 	localPos_(AsoUtility::VECTOR_ZERO),
 	localRot_(AsoUtility::VECTOR_ZERO)
 {
-	// 武器種別と追従先フレーム情報を初期化
 }
 
 void WeaponBase::Update(void)
@@ -26,10 +25,7 @@ void WeaponBase::Update(void)
 	transform_.quaRot = Quaternion::GetRotation(transform_.matRot);
 	// 大きさ、回転(クォータニオン)、座標を元にモデルを更新
 	transform_.Update();
-}
 
-void WeaponBase::Collision(void)
-{
 	// 衝突したコライダーの結果を更新
 	UpdateHitCollider();
 }

@@ -15,16 +15,16 @@ public:
 	// デストラクタ
 	~Stage(void)override = default;
 
+	// リソースロード
+	void Load(void)override;
+
 	// 更新
 	void Update(void)override;
 
 protected:
 
-	// リソースロード
-	void InitLoad(void)override;
-
 	// モデル設定・複製
-	void InitModel(void)override;
+	void InitResource(void)override;
 
 	// 大きさ、回転、座標の初期化
 	void InitTransform(void)override;
@@ -33,13 +33,13 @@ protected:
 	void InitCollider(void)override;
 
 	// アニメーションの初期化
-	void InitAnimation(void)override {}
+	void InitAnimation(void)override{}
 
 	// 初期化後の個別処理
-	void InitPost(void)override {}
+	void InitPost(void)override{}
 
 	// 当たり判定衝突時の更新処理
-	void UpdateHitCollider(void)override {}
+	void UpdateHitCollider(void)override{}
 
 private:
 
@@ -49,7 +49,7 @@ private:
 	static constexpr VECTOR STAGE_SCALE = { 1.0f, 1.0f, 1.0f };
 
 	// 除外フレーム名称
-	static inline const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"Ground" };
+	static inline const std::vector<std::wstring> EXCLUDE_FRAME_NAMES = { L"Ground", };
 
 	// 対象フレーム
 	static inline const std::vector<std::wstring> TARGET_FRAME_NAMES = { L"Ground", L"Rocka" };

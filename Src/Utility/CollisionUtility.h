@@ -139,11 +139,4 @@ private:
 	static VECTOR GetNearestPointOnSegment(const VECTOR& startPos,
 		const VECTOR& endPos, const VECTOR& targetPos);
 
-	// 衝突ポリゴン群の中に有効なポリゴンが存在するか判定する
-	static bool HasValidHitPoly(
-		const ColliderModel& model,
-		const MV1_COLL_RESULT_POLY_DIM& hits,
-		bool isExclude,
-		bool isTarget);
-
 };

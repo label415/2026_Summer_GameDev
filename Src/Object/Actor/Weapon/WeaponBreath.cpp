@@ -24,7 +24,10 @@ WeaponBreath::WeaponBreath(
 void WeaponBreath::Update(void)
 {
 	// 生存していない時は処理しない
-	if (!isAlive_)return;
+	if (!isAlive_)
+	{
+		return;
+	}
 
 	// 移動処理
 	Move();
@@ -50,7 +53,7 @@ void WeaponBreath::InitCollider(void)
 	};
 
 	// カプセルコライダーを作成して登録
-	auto colliderCapsule = std::make_shared<ColliderCapsule>(
+	capsuleCollider_ = std::make_shared<ColliderCapsule>(
 		ColliderBase::TAG::ENEMY_WEAPON,
 		targetTags,
 		&transform_,
@@ -60,10 +63,10 @@ void WeaponBreath::InitCollider(void)
 	);
 
 	// 初期状態では当たり判定を無効化
-	colliderCapsule->SetIsCollider(false);
+	capsuleCollider_->SetIsCollider(false);
 
 	// コライダーを所有コライダーに追加
-	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(colliderCapsule);
+	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(capsuleCollider_);
 }
 
 void WeaponBreath::InitPost(void)
@@ -78,29 +81,21 @@ void WeaponBreath::InitPost(void)
 void WeaponBreath::SetCollider(void)
 {
 	// カプセルコライダーを有効化
-	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) == 0)return;
-	for (const auto& col : ownColliders_.at(capsuleType))
+	if (capsuleCollider_)
 	{
-		col->SetIsCollider(true);
+		capsuleCollider_->SetIsCollider(true);
 	}
 }
 
 void WeaponBreath::ClearCollider(void)
 {
 	// カプセルコライダーを無効化して初期座標に戻す
-	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) > 0)
+	if (capsuleCollider_)
 	{
-		for (const auto& col : ownColliders_.at(capsuleType))
-		{
-			auto* capsule = dynamic_cast<ColliderCapsule*>(col.get());
-			if (!capsule)continue;
-			capsule->SetIsCollider(false);
-			capsule->SetLocalPosTop(COL_CAPSULE_TOP_LOCAL_POS);
-			capsule->SetLocalPosDown(COL_CAPSULE_DOWN_LOCAL_POS);
-			capsule->SetRadius(COL_CAPSULE_RADIUS);
-		}
+		capsuleCollider_->SetIsCollider(false);
+		capsuleCollider_->SetLocalPosTop(COL_CAPSULE_TOP_LOCAL_POS);
+		capsuleCollider_->SetLocalPosDown(COL_CAPSULE_DOWN_LOCAL_POS);
+		capsuleCollider_->SetRadius(COL_CAPSULE_RADIUS);
 	}
 
 	// 初期座標とすべてのフラグをリセット
@@ -117,8 +112,8 @@ void WeaponBreath::ClearCollider(void)
 void WeaponBreath::SetIsAttack(bool isAttack)
 {
 	// 攻撃フラグが切り替わった場合にエフェクトを再生
-	if (!isAttack_ && isAttack) {
-
+	if (!isAttack_ && isAttack)
+	{
 		// コライダーをクリア
 		ClearCollider();
 
@@ -151,12 +146,16 @@ void WeaponBreath::Move(void)
 	transform_.pos = MV1GetFramePosition(followTransform_.modelId, followFrameId_);
 
 	// フラグがどちらも立っていない場合は移動処理を行わない
-	if (!isAttack_ && !isEnd_)return;
+	if (!isAttack_ && !isEnd_)
+	{
+		return;
+	}
 
 	// 攻撃中は先端を伸ばし、終了フェーズでは根元側を縮めて追いつかせる
 	if (isAttack_ && !isEnd_)
 	{
-		if (VSize(VSub(topPos_, downPos_)) < LENGTH) {
+		if (VSize(VSub(topPos_, downPos_)) < LENGTH)
+		{
 			topPos_ = VAdd(topPos_, VScale(moveDir_, moveSpeed_));
 		}
 	}
@@ -166,20 +165,17 @@ void WeaponBreath::Move(void)
 
 		// 先端と根元が交差・到達したらブレスを完全終了
 		VECTOR remainVec = VSub(topPos_, downPos_);
-		if (VSize(remainVec) <= moveSpeed_ || VDot(remainVec, moveDir_) <= 0.0f) {
+		if (VSize(remainVec) <= moveSpeed_ || VDot(remainVec, moveDir_) <= 0.0f)
+		{
 			ClearCollider();
 			return;
 		}
 	}
 
 	// 更新後の先端・根元座標をカプセルコライダーへ反映
-	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
-	if (ownColliders_.count(capsuleType) == 0)return;
-	for (const auto& vec : ownColliders_.at(capsuleType))
+	if (capsuleCollider_)
 	{
-		auto* capsuleCollider = dynamic_cast<ColliderCapsule*>(vec.get());
-		if (!capsuleCollider)continue;
-		capsuleCollider->SetLocalPosTop(topPos_);
-		capsuleCollider->SetLocalPosDown(downPos_);
+		capsuleCollider_->SetLocalPosTop(topPos_);
+		capsuleCollider_->SetLocalPosDown(downPos_);
 	}
 }

@@ -20,13 +20,13 @@ void SkyDome::Draw(void)
 	SetUseLighting(true);
 }
 
-void SkyDome::InitLoad(void)
+void SkyDome::Load(void)
 {
 	// スカイドームモデルの非同期読み込みを要求
 	resMng_.Load(ResourceManager::SRC::MODEL_SKY_DOME);
 }
 
-void SkyDome::InitModel(void)
+void SkyDome::InitResource(void)
 {
 	// 読み込み済みスカイドームモデルを複製設定
 	transform_.SetModel(resMng_.LoadModelDuplicate(

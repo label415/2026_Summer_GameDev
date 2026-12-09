@@ -33,6 +33,23 @@ public:
 	// 対象フレーム判定
 	bool IsTargetFrame(int frameIdx) const;
 
+	// 衝突判定
+	bool IsHit(const ColliderBase& other) const override;
+	bool IsHitWith(const ColliderCapsule& other) const override;
+	bool IsHitWith(const ColliderSphere& other) const override;
+	bool IsHitWith(const ColliderLine& other) const override;
+
+	// 押し戻し・押し上げ計算
+	bool TryCalcPushCapsule(
+		const ColliderCapsule& capsule, const VECTOR& pos, VECTOR& outPos,
+		int maxTryCnt, float pushDistance, bool isExclude, bool isTarget) const override;
+	bool TryCalcPushLine(
+		const ColliderLine& line, float currentPosY, VECTOR& outPos,
+		float pushDistance, bool isExclude, bool isTarget) const override;
+	bool TryCalcCameraPushBack(
+		const ColliderSphere& sphere, const VECTOR& startPos, const VECTOR& cameraPos, VECTOR& outPos,
+		int maxTryCnt, float pushDistance, bool isExclude, bool isTarget) const override;
+
 protected:
 
 	// 衝突判定から除外するフレーム番号
@@ -42,6 +59,6 @@ protected:
 	std::vector<int> targetFrameIds_;
 
 	// デバッグ用描画
-	void DrawDebug(int /*color*/)override {}
+	void DrawDebug(int)override {}
 
 };

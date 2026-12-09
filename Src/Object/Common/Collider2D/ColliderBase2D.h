@@ -41,7 +41,10 @@ public:
 	bool GetIsValid(void) const { return isValid_; }
 
 	// 指定座標が当たり判定内に含まれるか
-	virtual bool Contains(const Vector2F& /*pos*/) const { return false; }
+	virtual bool Contains(const Vector2F&) const { return false; }
+
+	// 当たり判定縦方向の中間Y座標を取得
+	virtual float GetRatioY(float) const { return 0.0f; }
 
 protected:
 

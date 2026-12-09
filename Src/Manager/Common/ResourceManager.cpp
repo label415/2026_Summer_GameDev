@@ -8,8 +8,19 @@
 #include "../../Resource/ResourceSound.h"
 #include "ResourceManager.h"
 
+namespace
+{
+	class NullResource final : public ResourceBase
+	{
+	public:
+		NullResource(void) : ResourceBase(TYPE::NONE, L"") {}
+		void Load(void)override {}
+		void Release(void)override {}
+	};
+}
+
 ResourceManager::ResourceManager(void)
-	: dummy_(nullptr)
+	: dummy_(std::make_unique<NullResource>())
 {
 }
 
@@ -186,43 +197,22 @@ void ResourceManager::Release(void)
 const ResourceBase& ResourceManager::Load(SRC src)
 {
 	// リソースをロード
-	const ResourceBase& res = LoadResource(src);
-	if (res.GetType() == ResourceBase::TYPE::NONE)
-	{
-		return *dummy_;
-	}
-	return res;
+	return LoadInternal(src);
 }
 
 int ResourceManager::LoadModelDuplicate(SRC src)
 {
-	// リソースをロード
-	ResourceBase& res = LoadResource(src);
-	auto* model = dynamic_cast<ResourceModel*>(&res);
-	if (!model)
-	{
-		return -1;
-	}
-
-	// モデルの複製を生成
-	return model->Duplicate();
+	// リソースをロードしてモデルを複製
+	return LoadInternal(src).Duplicate();
 }
 
 int ResourceManager::LoadFont(SRC src, int size, int thickness)
 {
-	// リソースをロード
-	ResourceBase& res = LoadResource(src);
-	auto* font = dynamic_cast<ResourceFont*>(&res);
-	if (!font)
-	{
-		return -1;
-	}
-
-	// フォントハンドルを生成
-	return font->Load(size, thickness);
+	// リソースをロードしてフォントハンドルを生成
+	return LoadInternal(src).Load(size, thickness);
 }
 
-ResourceBase& ResourceManager::LoadResource(SRC src)
+ResourceBase& ResourceManager::LoadInternal(SRC src)
 {
 	// ロード済みチェック
 	const auto& lPair = loadedMap_.find(src);
@@ -235,7 +225,7 @@ ResourceBase& ResourceManager::LoadResource(SRC src)
 	const auto& rPair = resourcesMap_.find(src);
 	if (rPair == resourcesMap_.end())
 	{
-		// 登録されていない
+		// 登録されていない場合は安全なダミーリソースを返す
 		return *dummy_;
 	}
 

@@ -1,12 +1,8 @@
 ﻿#include "../../../Application.h"
 #include "../../../Utility/AsoUtility.h"
-#include "../../../Utility/CollisionUtility.h"
+#include "../../../Manager/Common/EffectManager.h"
 #include "../../../Manager/Common/SceneManager.h"
-#include "../../../Manager/Common/ResourceManager.h"
-#include "../../Common/Collider/ColliderLine.h"
-#include "../../Common/Collider/ColliderModel.h"
-#include "../../Common/Collider/ColliderCapsule.h"
-#include "../Stage/Stage.h"
+#include "../../Common/Collider/ColliderBase.h"
 #include "CharacterBase.h"
 
 CharacterBase::CharacterBase(void)
@@ -14,7 +10,13 @@ CharacterBase::CharacterBase(void)
 	, targetPos_(nullptr)
 	, hp_(DEFAULT_MAX_HP)
 	, maxHp_(DEFAULT_MAX_HP)
+	, effHandle_(-1)
+	, isInvincible_(false)
+	, invincibleTimer_(0.0f)
+	, deathAnimationTime_(0.0f)
 	, animationController_(nullptr)
+	, state_(0)
+	, stateUpdate_(nullptr)
 	, moveDir_(AsoUtility::VECTOR_ZERO)
 	, movePow_(AsoUtility::VECTOR_ZERO)
 	, prevPos_(AsoUtility::VECTOR_ZERO)
@@ -23,14 +25,15 @@ CharacterBase::CharacterBase(void)
 	, stepJump_(0.0f)
 	, isJump_(false)
 {
-	// 所有武器配列を初期化
-	weapons_.clear();
 }
 
 void CharacterBase::Update(void)
 {
 	// 生存していなければ更新しない
-	if (!isAlive_)return;
+	if (!isAlive_)
+	{
+		return;
+	}
 
 	// 移動前座標を更新
 	prevPos_ = transform_.pos;
@@ -44,8 +47,8 @@ void CharacterBase::Update(void)
 	// 重力による移動量
 	CalcGravityPow();
 
-	// 衝突判定
-	Collision();
+	// 移動・衝突判定
+	UpdateHitCollider();
 
 	// モデル制御更新
 	transform_.Update();
@@ -63,13 +66,17 @@ void CharacterBase::Draw(void)
 	ActorBase::Draw();
 
 	// 武器描画
-	for (const auto& weapon : weapons_) {
+	for (const auto& weapon : weapons_)
+	{
 		weapon->Draw();
 	}
 }
 
 void CharacterBase::Release(void)
 {
+	// 再生中エフェクトを停止してからリソースを解放
+	StopEffect();
+
 	// 基底クラスの解放処理
 	transform_.Release();
 
@@ -90,9 +97,77 @@ void CharacterBase::Release(void)
 	weapons_.clear();
 }
 
+void CharacterBase::InitPost(void)
+{
+	// 所有武器のロード後初期化を一括実行
+	for (const auto& weapon : weapons_)
+	{
+		if (weapon)
+		{
+			weapon->Init();
+		}
+	}
+}
+
+void CharacterBase::LoadWeapons(void)
+{
+	for (const auto& weapon : weapons_)
+	{
+		if (weapon)
+		{
+			weapon->Load();
+		}
+	}
+}
+
+void CharacterBase::UpdateWeapons(void)
+{
+	for (const auto& weapon : weapons_)
+	{
+		if (weapon)
+		{
+			weapon->Update();
+		}
+	}
+}
+
+void CharacterBase::SyncEffectPos(void) const
+{
+	EffectManager::GetInstance().SetPos(effHandle_, transform_.pos);
+}
+
+void CharacterBase::StopEffect(void)
+{
+	EffectManager::GetInstance().Stop(effHandle_);
+	effHandle_ = -1;
+}
+
+void CharacterBase::UpdateInvincibleTimer(void)
+{
+	if (invincibleTimer_ <= 0.0f)
+	{
+		invincibleTimer_ = 0.0f;
+		isInvincible_ = false;
+		return;
+	}
+
+	invincibleTimer_ -= scnMng_.GetDeltaTime();
+}
+
+bool CharacterBase::AdvanceDeathFade(void)
+{
+	if (deathAnimationTime_ > DIE_END_THRESHOLD)
+	{
+		deathAnimationTime_ = DIE_END_THRESHOLD;
+		return true;
+	}
+	deathAnimationTime_ += DIE_FADE_SPEED * scnMng_.GetDeltaTime();
+	return false;
+}
+
 VECTOR CharacterBase::GetTargetDir(void)
 {
-	if (!targetPos_)
+	if (targetPos_ == nullptr)
 	{
 		return AsoUtility::VECTOR_ZERO;
 	}
@@ -100,11 +175,11 @@ VECTOR CharacterBase::GetTargetDir(void)
 	// 自分と相手のベクトルを計算
 	VECTOR targetVec = VSub(*targetPos_, transform_.pos);
 	// ベクトルを正規化
-	VECTOR targetDir = VNorm(targetVec);
+	VECTOR targetdir = VNorm(targetVec);
 	// Y座標を無効
-	targetDir.y = 0.0f;
+	targetdir.y = 0.0f;
 
-	return targetDir;
+	return targetdir;
 }
 
 void CharacterBase::DelayRotate(void)
@@ -134,7 +209,7 @@ void CharacterBase::CalcGravityPow(void)
 	}
 }
 
-void CharacterBase::Collision(void)
+void CharacterBase::UpdateHitCollider(void)
 {
 	// 移動処理
 	transform_.pos = VAdd(transform_.pos, movePow_);
@@ -147,9 +222,6 @@ void CharacterBase::Collision(void)
 
 	// 衝突(重力)
 	CollisionGravity();
-
-	// 衝突判定後の更新処理
-	UpdateHitCollider();
 }
 
 bool CharacterBase::IsFalling(void) const
@@ -175,15 +247,7 @@ void CharacterBase::CollisionGravity(void)
 	// 各線分コライダーとステージモデルの接地判定を実施
 	for (const auto& col : ownColliders_.at(lineType))
 	{
-		if (!col->GetIsCollider())
-		{
-			continue;
-		}
-
-		// 線分コライダ情報
-		std::shared_ptr<ColliderLine> colliderLine =
-			std::dynamic_pointer_cast<ColliderLine>(col);
-		if (colliderLine == nullptr)
+		if (!col || !col->GetIsCollider())
 		{
 			continue;
 		}
@@ -191,23 +255,19 @@ void CharacterBase::CollisionGravity(void)
 		// ステージとの交差点を検出して地面へ押し上げる
 		for (const auto& hit : col->GetHitColliders())
 		{
-			auto hitLocked = hit.lock();
-			if (hitLocked && hitLocked->GetIsCollider()
-				&& hitLocked->GetTag() == ColliderBase::TAG::STAGE)
+			auto hitCol = hit.lock();
+			if (!hitCol || !hitCol->GetIsCollider()
+				|| hitCol->GetTag() != ColliderBase::TAG::STAGE)
 			{
-				std::shared_ptr<ColliderModel> colliderModel =
-					std::dynamic_pointer_cast<ColliderModel>(hitLocked);
-				if (colliderModel == nullptr)
-				{
-					continue;
-				}
+				continue;
+			}
 
-				// 地面押し上げ処理
-				transform_.pos =
-					CollisionUtility::CalcPushUpLineModel(
-						*colliderLine, *colliderModel,
-						transform_.pos.y, GROUND_PUSH_UP_OFFSET,
-						false, true);
+			VECTOR pushUpPos = AsoUtility::VECTOR_ZERO;
+			if (col->CalcPushUpAgainst(
+				*hitCol, transform_.pos.y, pushUpPos,
+				GROUND_PUSH_UP_OFFSET, false, true))
+			{
+				transform_.pos = pushUpPos;
 
 				// 着地に伴いジャンプ状態と落下速度をリセット
 				isJump_ = false;
@@ -220,11 +280,6 @@ void CharacterBase::CollisionGravity(void)
 
 void CharacterBase::CollisionCapsule(void)
 {
-	PushCapsuleOutOfStage(ColliderBase::TAG::NONE, false);
-}
-
-void CharacterBase::PushCapsuleOutOfStage(ColliderBase::TAG requiredTag, bool filterByTag)
-{
 	// カプセルコライダーが存在しなければ終了
 	int capsuleType = static_cast<int>(ColliderBase::SHAPE::CAPSULE);
 	if (ownColliders_.count(capsuleType) == 0)
@@ -235,19 +290,7 @@ void CharacterBase::PushCapsuleOutOfStage(ColliderBase::TAG requiredTag, bool fi
 	// 有効なカプセルコライダーごとに衝突モデルからの押し戻しを実行
 	for (const auto& col : ownColliders_.at(capsuleType))
 	{
-		if (!col->GetIsCollider())
-		{
-			continue;
-		}
-		if (filterByTag && col->GetTag() != requiredTag)
-		{
-			continue;
-		}
-
-		// カプセルコライダ情報
-		std::shared_ptr<ColliderCapsule> colliderCapsule =
-			std::dynamic_pointer_cast<ColliderCapsule>(col);
-		if (colliderCapsule == nullptr)
+		if (!col || !col->GetIsCollider() || !ShouldPushCapsule(*col))
 		{
 			continue;
 		}
@@ -255,26 +298,20 @@ void CharacterBase::PushCapsuleOutOfStage(ColliderBase::TAG requiredTag, bool fi
 		// 接触したモデルコライダーに対して押し出し補正を適用
 		for (const auto& hit : col->GetHitColliders())
 		{
-			auto hitLocked = hit.lock();
-			// モデル以外は処理を飛ばす
-			if (!hitLocked || hitLocked->GetShape() != ColliderBase::SHAPE::MODEL)
+			auto hitCol = hit.lock();
+			if (!hitCol || !hitCol->GetIsCollider())
 			{
 				continue;
 			}
 
-			std::shared_ptr<ColliderModel> colliderModel =
-				std::dynamic_pointer_cast<ColliderModel>(hitLocked);
-			if (colliderModel == nullptr)
+			VECTOR pushedPos = transform_.pos;
+			if (col->CalcPushCapsuleAgainst(
+				*hitCol, transform_.pos, pushedPos,
+				CNT_TRY_COLLISION, COLLISION_BACK_DIS,
+				true, false))
 			{
-				continue;
+				transform_.pos = pushedPos;
 			}
-
-			// 壁・障害物からのカプセル押し戻し計算
-			transform_.pos =
-				CollisionUtility::CalcPushCapsuleModel(
-					*colliderCapsule, *colliderModel, transform_.pos,
-					CNT_TRY_COLLISION, COLLISION_BACK_DIS,
-					true, false);
 		}
 	}
 }
@@ -285,35 +322,47 @@ void CharacterBase::SetFrameUserLocalPos(VECTOR localPos, int frameNo)
 	MV1ResetFrameUserLocalMatrix(transform_.modelId, frameNo);
 	// 対象フレームのローカル行列(大きさ、回転、位置)を取得する
 	auto mat = MV1GetFrameLocalMatrix(transform_.modelId, frameNo);
-	// 行列から大きさ・回転を取り出す
 	auto scl = MGetSize(mat);
+	// 行列から回転を取り出す
 	auto rot = MGetRotElem(mat);
-	// 大きさ、回転、調整したローカル座標をローカル行列に設定
+	// 大きさ、回転、位置をローカル行列に戻す
 	MATRIX mix = MGetIdent();
-	mix = MMult(mix, MGetScale(scl)); // 大きさ
-	mix = MMult(mix, rot); // 回転
+	mix = MMult(mix, MGetScale(scl));
+	mix = MMult(mix, rot);
+	// 調整したローカル座標を設定する
 	mix = MMult(mix, MGetTranslate(localPos));
-	// 合成した行列を対象フレームにセットし直して、
-	// アニメーションの移動値を無効化
+	// 合成した行列を対象フレームにセットし直して、アニメーションの移動値を無効化
 	MV1SetFrameUserLocalMatrix(transform_.modelId, frameNo, mix);
+}
+
+void CharacterBase::ChangeState(int state)
+{
+	// 状態が変化していなければ何もしない
+	if (state_ == state) { return; }
+
+	// 状態を変更し、登録済みの状態遷移初期処理を実行
+	state_ = state;
+	stateChanges_[state_]();
 }
 
 void CharacterBase::TakeDamage(float amount)
 {
 	// HPを減算し、下限0.0fでクランプする
-	hp_ -= amount;
 	if (hp_ < 0.0f)
 	{
 		hp_ = 0.0f;
+		return;
 	}
+	hp_ -= amount;
 }
 
 void CharacterBase::HealHp(float amount)
 {
 	// HPを加算し、最大HPでクランプする
-	hp_ += amount;
 	if (hp_ > maxHp_)
 	{
 		hp_ = maxHp_;
+		return;
 	}
+	hp_ += amount;
 }

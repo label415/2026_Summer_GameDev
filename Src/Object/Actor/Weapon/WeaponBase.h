@@ -32,11 +32,17 @@ public:
 	// 衝突判定のクリア
 	virtual void ClearCollider(void) = 0;
 
-	// 攻撃フラグの設定
-	virtual void SetIsAttack(bool /*isAttack*/) {}
+	// 衝突判定の終了・開始時に呼ばれる処理
+	virtual void SetIsAttack(bool) {}
 
 	// 終了フラグの設定
-	virtual void SetIsEnd(bool /*isEnd*/) {}
+	virtual void SetIsEnd(bool) {}
+
+	// 移動方向の設定
+	virtual void SetMoveDir(const VECTOR&) {}
+
+	// 発射処理
+	virtual void Shot(const VECTOR&) {}
 
 	// 武器種
 	WEAPON_TYPE GetWeaponType(void) const { return weaponType_; }
@@ -49,16 +55,13 @@ protected:
 	// 追従先Transform
 	const Transform& followTransform_;
 
-	// ローカル座標
+	// 追従先のフレームに対する相対座標
 	VECTOR localPos_;
 
-	// ローカル回転
+	// 追従先のフレームに対する相対回転
 	VECTOR localRot_;
 
 	// 追従対象のフレームID
 	int followFrameId_;
-
-	// 当たり判定衝突時の更新処理
-	void Collision(void)override;
 
 };

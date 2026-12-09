@@ -1,4 +1,5 @@
 ﻿#include "../../../Utility/AsoUtility.h"
+#include "../../../Utility/CollisionUtility.h"
 #include "../../Common/Transform.h"
 #include "ColliderModel.h"
 #include "ColliderLine.h"
@@ -30,6 +31,23 @@ VECTOR ColliderLine::GetPosEnd(void) const
 		return GetRotPos(localPosEnd_);
 	}
 	return localPosEnd_;
+}
+
+bool ColliderLine::IsHit(const ColliderBase& other) const
+{
+	return other.IsHitWith(*this);
+}
+
+bool ColliderLine::IsHitWith(const ColliderModel& other) const
+{
+	return CollisionUtility::IsHit(*this, other);
+}
+
+bool ColliderLine::CalcPushUpAgainst(
+	const ColliderBase& other, float currentPosY, VECTOR& outPos,
+	float pushDistance, bool isExclude, bool isTarget) const
+{
+	return other.TryCalcPushLine(*this, currentPosY, outPos, pushDistance, isExclude, isTarget);
 }
 
 void ColliderLine::DrawDebug(int color)

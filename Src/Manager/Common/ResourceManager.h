@@ -137,6 +137,6 @@ private:
 	~ResourceManager(void)override = default;
 
 	// 内部ロード
-	ResourceBase& LoadResource(SRC src);
+	ResourceBase& LoadInternal(SRC src);
 
 };

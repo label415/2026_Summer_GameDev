@@ -2,6 +2,7 @@
 #include "WeaponBase.h"
 
 class Transform;
+class ColliderSphere;
 
 class WeaponFireball : public WeaponBase
 {
@@ -23,6 +24,9 @@ public:
 	// デストラクタ
 	~WeaponFireball(void)override = default;
 
+	// リソースロード
+	void Load(void)override {}
+
 	// 更新
 	void Update(void)override;
 
@@ -37,7 +41,7 @@ public:
 	void ClearCollider(void)override;
 
 	// 発射処理（向きと位置をセットして開始）
-	void Shot(const VECTOR& dir);
+	void Shot(const VECTOR& dir)override;
 
 protected:
 
@@ -47,8 +51,8 @@ protected:
 	// 最大衝突判定用カプセル球体半径
 	static constexpr float MAX_RADIUS = 1100.0f;
 
-	// リソースロード
-	void InitLoad(void)override {}
+	// モデル設定
+	void InitResource(void)override {}
 
 	// 大きさ、回転、座標の初期化
 	void InitTransform(void)override {}
@@ -82,8 +86,14 @@ private:
 	// 前フレームの座標
 	VECTOR prePos_;
 
+	// 移動スピード
+	float moveSpeed_;
+
 	// 衝突判定用カプセル球体半径
 	float radius_;
+
+	// 武器コライダー
+	std::shared_ptr<ColliderSphere> sphereCollider_;
 
 	// 移動処理
 	void Move(void);

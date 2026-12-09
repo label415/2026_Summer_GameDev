@@ -3,6 +3,7 @@
 #include "WeaponBase.h"
 
 class Transform;
+class ColliderCapsule;
 
 class WeaponBreath : public WeaponBase
 {
@@ -15,6 +16,9 @@ public:
 
 	// デストラクタ
 	~WeaponBreath(void)override = default;
+
+	// リソースロード
+	void Load(void)override {}
 
 	// 更新
 	void Update(void)override;
@@ -38,12 +42,12 @@ public:
 	void SetIsEnd(bool isEnd)override { isEnd_ = isEnd; }
 
 	// 移動方向の設定
-	void SetMoveDir(const VECTOR& dir) { moveDir_ = dir; }
+	void SetMoveDir(const VECTOR& dir)override { moveDir_ = dir; }
 
 protected:
 
-	// リソースロード
-	void InitLoad(void)override {}
+	// モデル設定
+	void InitResource(void)override{}
 
 	// 大きさ、回転、座標の初期化
 	void InitTransform(void)override {}
@@ -101,6 +105,9 @@ private:
 
 	// 再生中エフェクトハンドル
 	int effHandle_;
+
+	// 武器コライダー
+	std::shared_ptr<ColliderCapsule> capsuleCollider_;
 
 	// 移動処理
 	void Move(void);

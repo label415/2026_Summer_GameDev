@@ -1,23 +1,23 @@
 ﻿#include "../../UI/UIBase.h"
-#include "../../UI/ImgUI.h"
-#include "../../UI/FontUI.h"
-#include "../../UI/BillboardUI.h"
 #include "UIManager.h"
-
-UIManager::UIManager(void) = default;
-UIManager::~UIManager(void) = default;
 
 void UIManager::Add(std::unique_ptr<UIBase> ui)
 {
 	// 有効なUIインスタンスを管理配列へ追加する
-	if (!ui)return;
+	if (!ui)
+	{
+		return;
+	}
 	uis_.push_back(std::move(ui));
 }
 
 void UIManager::Add(int id, std::unique_ptr<UIBase> ui)
 {
 	// 識別IDマップへ参照を登録した上で管理配列へ所有権を移す
-	if (!ui)return;
+	if (!ui)
+	{
+		return;
+	}
 	idMap_[id] = ui.get();
 	uis_.push_back(std::move(ui));
 }
@@ -92,19 +92,11 @@ void UIManager::SetImg(int id, int img)
 
 void UIManager::SetAlpha(int id, int alpha)
 {
-	// 指定IDのUIが透過度設定に対応していれば透過度を更新する
+	// 指定IDのUIが存在すれば透過度を更新する
 	UIBase* ui = FindUI(id);
-	if (auto* imgUI = dynamic_cast<ImgUI*>(ui))
+	if (ui)
 	{
-		imgUI->SetAlpha(alpha);
-	}
-	else if (auto* fontUI = dynamic_cast<FontUI*>(ui))
-	{
-		fontUI->SetAlpha(alpha);
-	}
-	else if (auto* billboardUI = dynamic_cast<BillboardUI*>(ui))
-	{
-		billboardUI->SetAlpha(alpha);
+		ui->SetAlpha(alpha);
 	}
 }
 
@@ -122,7 +114,10 @@ ColliderBase2D* UIManager::GetCollider(int id) const
 {
 	// 指定IDのUIが保持する当たり判定を返す
 	UIBase* ui = FindUI(id);
-	if (!ui)return nullptr;
+	if (!ui)
+	{
+		return nullptr;
+	}
 	return ui->GetCollider();
 }
 
@@ -130,7 +125,10 @@ bool UIManager::Contains(int id, const Vector2F& pos) const
 {
 	// 指定IDのUIの当たり判定内に指定座標が含まれるか判定する
 	UIBase* ui = FindUI(id);
-	if (!ui)return false;
+	if (!ui)
+	{
+		return false;
+	}
 	return ui->Contains(pos);
 }
 
@@ -138,6 +136,9 @@ UIBase* UIManager::FindUI(int id) const
 {
 	// IDマップからUIを検索して返す
 	auto it = idMap_.find(id);
-	if (it == idMap_.end())return nullptr;
+	if (it == idMap_.end())
+	{
+		return nullptr;
+	}
 	return it->second;
 }

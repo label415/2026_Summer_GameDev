@@ -1,27 +1,42 @@
-﻿#include "../../Common/Transform.h"
+﻿#include <algorithm>
+#include "../../../Utility/CollisionUtility.h"
+#include "../../Common/Transform.h"
+#include "ColliderCapsule.h"
+#include "ColliderSphere.h"
+#include "ColliderLine.h"
 #include "ColliderModel.h"
+
+namespace
+{
+	void CollectFrameIds(const Transform* follow, const std::wstring& name, std::vector<int>& outIds)
+	{
+		if (follow == nullptr)
+		{
+			return;
+		}
+
+		int num = MV1GetFrameNum(follow->modelId);
+		for (int i = 0; i < num; i++)
+		{
+			std::wstring frameName = MV1GetFrameName(follow->modelId, i);
+			if (frameName.find(name) != std::wstring::npos)
+			{
+				outIds.push_back(i);
+			}
+		}
+	}
+}
+
 ColliderModel::ColliderModel(
 	TAG tag, const std::vector<TAG>& targetTags,
 	const Transform* follow, int partTag)
-	:
-	ColliderBase(SHAPE::MODEL, tag, targetTags, follow, partTag)
+	: ColliderBase(SHAPE::MODEL, tag, targetTags, follow, partTag)
 {
 }
 
 void ColliderModel::AddExcludeFrameId(const std::wstring& name)
 {
-	// フレーム数を取得
-	int num = MV1GetFrameNum(follow_->modelId);
-	for (int i = 0; i < num; i++)
-	{
-		// フレーム名称を取得
-		std::wstring frameName = MV1GetFrameName(follow_->modelId, i);
-		if (frameName.find(name) != std::wstring::npos)
-		{
-			// 除外フレームに追加
-			excludeFrameIds_.push_back(i);
-		}
-	}
+	CollectFrameIds(follow_, name, excludeFrameIds_);
 }
 
 void ColliderModel::ClearExcludeFrame(void)
@@ -32,32 +47,15 @@ void ColliderModel::ClearExcludeFrame(void)
 
 bool ColliderModel::IsExcludeFrame(int frameIdx) const
 {
-	// 除外判定
-	if (std::find(
+	return std::find(
 		excludeFrameIds_.begin(),
 		excludeFrameIds_.end(),
-		frameIdx) != excludeFrameIds_.end())
-	{
-		// 除外に該当する
-		return true;
-	}
-	return false;
+		frameIdx) != excludeFrameIds_.end();
 }
 
 void ColliderModel::AddTargetFrameId(const std::wstring& name)
 {
-	// フレーム数を取得
-	int num = MV1GetFrameNum(follow_->modelId);
-	for (int i = 0; i < num; i++)
-	{
-		// フレーム名称を取得
-		std::wstring frameName = MV1GetFrameName(follow_->modelId, i);
-		if (frameName.find(name) != std::wstring::npos)
-		{
-			// 除外フレームに追加
-			targetFrameIds_.push_back(i);
-		}
-	}
+	CollectFrameIds(follow_, name, targetFrameIds_);
 }
 
 void ColliderModel::ClearTargetFrame(void)
@@ -68,14 +66,55 @@ void ColliderModel::ClearTargetFrame(void)
 
 bool ColliderModel::IsTargetFrame(int frameIdx) const
 {
-	// 除外判定
-	if (std::find(
+	return std::find(
 		targetFrameIds_.begin(),
 		targetFrameIds_.end(),
-		frameIdx) != targetFrameIds_.end())
-	{
-		// 除外に該当する
-		return true;
-	}
-	return false;
+		frameIdx) != targetFrameIds_.end();
+}
+
+bool ColliderModel::IsHit(const ColliderBase& other) const
+{
+	return other.IsHitWith(*this);
+}
+
+bool ColliderModel::IsHitWith(const ColliderCapsule& other) const
+{
+	return CollisionUtility::IsHit(other, *this);
+}
+
+bool ColliderModel::IsHitWith(const ColliderSphere& other) const
+{
+	return CollisionUtility::IsHit(other, *this);
+}
+
+bool ColliderModel::IsHitWith(const ColliderLine& other) const
+{
+	return CollisionUtility::IsHit(other, *this);
+}
+
+bool ColliderModel::TryCalcPushCapsule(
+	const ColliderCapsule& capsule, const VECTOR& pos, VECTOR& outPos,
+	int maxTryCnt, float pushDistance, bool isExclude, bool isTarget) const
+{
+	outPos = CollisionUtility::CalcPushCapsuleModel(
+		capsule, *this, pos, maxTryCnt, pushDistance, isExclude, isTarget);
+	return true;
+}
+
+bool ColliderModel::TryCalcPushLine(
+	const ColliderLine& line, float currentPosY, VECTOR& outPos,
+	float pushDistance, bool isExclude, bool isTarget) const
+{
+	outPos = CollisionUtility::CalcPushUpLineModel(
+		line, *this, currentPosY, pushDistance, isExclude, isTarget);
+	return true;
+}
+
+bool ColliderModel::TryCalcCameraPushBack(
+	const ColliderSphere& sphere, const VECTOR& startPos, const VECTOR& cameraPos, VECTOR& outPos,
+	int maxTryCnt, float pushDistance, bool isExclude, bool isTarget) const
+{
+	outPos = CollisionUtility::CalcCameraPushBack(
+		sphere, *this, startPos, cameraPos, maxTryCnt, pushDistance, isExclude, isTarget);
+	return true;
 }

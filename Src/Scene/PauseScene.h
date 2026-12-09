@@ -1,12 +1,9 @@
 ﻿#pragma once
 #include <string>
-#include "../Application.h"
-#include "../UI/MenuSelector.h"
-#include "SceneBase.h"
+#include <vector>
+#include "MenuSceneBase.h"
 
-class UIManager;
-
-class PauseScene : public SceneBase
+class PauseScene : public MenuSceneBase
 {
 public:
 
@@ -20,7 +17,7 @@ public:
 	};
 
 	// コンストラクタ
-	PauseScene(void);
+	PauseScene(void) = default;
 
 	// デストラクタ
 	~PauseScene(void)override = default;
@@ -29,7 +26,7 @@ public:
 	void Load(void)override;
 
 	// 読み込み後の初期化
-	void LoadEnd(void)override;
+	void Init(void)override;
 
 	// 更新
 	void Update(void)override;
@@ -37,75 +34,29 @@ public:
 	// 描画
 	void Draw(void)override;
 
-	// 解放
-	void Release(void)override;
+protected:
+
+	// メニュー項目決定時処理
+	void OnMenuDecide(int index)override;
 
 private:
 
-	// フォント座標調整値
-	static constexpr Vector2F FONT_ADJUST = { 2.0f, 90.0f };
+	// メニュー開始位置のY座標調整値
+	static constexpr float FONT_ADJUST_Y = 90.0f;
+	static constexpr float BOX_ADJUST_Y = 105.0f;
 
-	// フォント同士のY座標間隔
-	static constexpr float FONT_INTERVAL = 70.0f;
-
-	// ポーズ画面の高さ
+	// ポーズ画面の高さ・太さ・枠太さ
 	static constexpr float PAUSE_HEIGHT = 200.0f;
-
-	// ポーズ画面の大きさ
 	static constexpr float PAUSE_SIZE = 1.0f;
-
-	// ポーズ画面枠大きさ
 	static constexpr float PAUSE_FRAME_SIZE = 3.0f;
 
-	// ボックスコライダー座標調整値
-	static constexpr Vector2F BOX_ADJUST = { 150.0f, 105.0f };
-
-	// ボックスコライダーのサイズ
-	static constexpr Vector2F BOX_SIZE = { 300.0f, 60.0f };
-
-	// ボックスコライダー同士のY座標間隔
-	static constexpr float BOX_Y_INTERVAL = 70.0f;
-
-	// UIカーソル画像サイズ
-	static constexpr Vector2F SELECT_IMG_SIZE = { 0.2f, 0.2f };
-
-	// UIカーソル画像Y座標調整値
-	static constexpr float SELECT_IMG_ADJUST_Y = 0.5f;
-
-	// コントローラのデットゾーン
-	static constexpr float STICK_DEAD_ZONE = 0.5f;
-
-	// ポーズ画面枠色
+	// ポーズ画面枠色・ブレンドパラメータ・背景色
 	static constexpr int PAUSE_FRAME_COLOR = 0xffffff;
-
-	// ポーズ画面のブレンドパラメータ
 	static constexpr int PAUSE_BLENDPARAM = 168;
-
-	// ポーズ画面の色
 	static constexpr int PAUSE_COLOR = 0x000000;
 
-	// 選択リストの最大値
-	static constexpr int LIST_MAX = static_cast<int>(LIST::MAX);
-
-	// フォントの色
-	static constexpr int FONT_COLOR = 0xffffff;
-
-	// フォントサイズ・太さ
-	static constexpr int FONT_SIZE = 30;
-	static constexpr int FONT_THICKNESS = 30;
-
-	// UI識別ID
-	static constexpr int UI_ID_CURSOR = 0;
-	static constexpr int UI_ID_MENU_BASE = 1;
-
-	// UI管理
-	std::unique_ptr<UIManager> uiManager_;
-
-	// メニュー選択コントローラ
-	MenuSelector menuSelector_;
-
 	// 選択リスト
-	std::wstring pauseList_[LIST_MAX] =
+	const std::vector<std::wstring> pauseList_ =
 	{
 		L"ゲームに戻る",
 		L"タイトルに戻る",

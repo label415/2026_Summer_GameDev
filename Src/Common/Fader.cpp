@@ -25,7 +25,10 @@ void Fader::SetFade(STATE state)
 void Fader::Update(void)
 {
 	// フェード中でなければ更新しない
-	if (isEnd_)return;
+	if (isEnd_)
+	{
+		return;
+	}
 
 	// 現在のフェード種別に応じて透過度を更新
 	switch (state_)
@@ -70,7 +73,10 @@ void Fader::Update(void)
 void Fader::Draw(void)
 {
 	// フェード中でなければ描画しない
-	if (state_ == STATE::NONE)return;
+	if (state_ == STATE::NONE)
+	{
+		return;
+	}
 
 	// フェード画面暗転
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (int)alpha_);

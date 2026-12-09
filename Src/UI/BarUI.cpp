@@ -41,7 +41,10 @@ void BarUI::Update(void)
 void BarUI::Draw(void)
 {
 	// 非表示時は描画しない
-	if (!active_)return;
+	if (!active_)
+	{
+		return;
+	}
 
 	// 背景枠の描画
 	if (frameImg_ >= 0)

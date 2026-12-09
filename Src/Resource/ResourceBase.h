@@ -26,6 +26,12 @@ public:
 	// 読み込み
 	virtual void Load(void) = 0;
 
+	// サイズ・太さ指定読み込み（フォント用）
+	virtual int Load(int, int) { return -1; }
+
+	// 複製（モデル用）
+	virtual int Duplicate(void) { return -1; }
+
 	// 解放
 	virtual void Release(void) = 0;
 

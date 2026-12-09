@@ -6,9 +6,9 @@
 
 class Camera;
 class WeaponBase;
+class ColliderCapsule;
 
-class Player :
-	public CharacterBase
+class Player : public CharacterBase
 {
 public:
 
@@ -31,6 +31,7 @@ public:
 	// プレイヤー状態
 	enum class STATE
 	{
+		NONE,
 		IDLE,
 		RUN,
 		FAST_RUN,
@@ -87,23 +88,23 @@ public:
 		std::function<bool(void)> isExtraEnd = nullptr;
 
 		// コンボ受付有効ステップ
-		bool IsValidCombo(float step) const
+		bool IsValidCombo(float animStep) const
 		{
-			return step > stepInputStart
-				&& step < stepInputEnd;
+			return animStep > stepInputStart
+				&& animStep < stepInputEnd;
 		}
 
 		// 衝突判定有効ステップ
-		bool IsValidCollision(float step) const
+		bool IsValidCollision(float animStep) const
 		{
-			return step > stepCollisionStart
-				&& step < stepCollisionEnd;
+			return animStep > stepCollisionStart
+				&& animStep < stepCollisionEnd;
 		}
 
 		// 割り込み有効ステップ
-		bool IsValidInterrupt(float step) const
+		bool IsValidInterrupt(float animStep) const
 		{
-			return step > stepInterrupt;
+			return animStep > stepInterrupt;
 		}
 
 	};
@@ -129,7 +130,7 @@ public:
 	// 攻撃時スタミナ消費量
 	static constexpr float CONSUMPTION_ST_ATTACK = 23.0f;
 	// スタミナ枯渇時のクールタイム
-	static constexpr float ST_EMPTY_COOL_TIME = 2.0f;
+	static constexpr float STAMINA_COOL_TIME = 2.0f;
 
 	// 敵本体接触時の被ダメージ
 	static constexpr float DAMAGE_ENEMY_BODY = 20.0f;
@@ -154,11 +155,6 @@ public:
 	static constexpr float ROT_TARGET_SLERP_RATE = 0.1f;
 	// 攻撃踏み込み時のLerp補間係数
 	static constexpr float ATTACK_STEP_LERP_RATE = 0.2f;
-
-	// 死亡時のフェード進行速度
-	static constexpr float DIE_FADE_SPEED = 0.3f;
-	// 死亡ステート完了し終了遷移する閾値
-	static constexpr float DIE_END_THRESHOLD = 1.8f;
 
 	// アニメーション再生速度(FPS)
 	static constexpr float ANIM_SPEED_IDLE = 30.0f;
@@ -221,14 +217,11 @@ public:
 	// デストラクタ
 	~Player(void)override = default;
 
-	// 描画処理
-	void Draw(void)override;
-
-	// リソースの解放処理
-	void Release(void)override;
+	// プレイヤーリソースロード
+	void Load(void)override;
 
 	// 状態を取得
-	STATE GetState(void) const { return state_; }
+	STATE GetState(void) const { return static_cast<STATE>(state_); }
 
 	// スタミナ割合を取得（0.0f～1.0f）
 	float GetStRate(void) const;
@@ -236,19 +229,10 @@ public:
 	// 回復ボトル所持数を取得
 	int GetRecoveryBottleCnt(void) const { return recoveryBottleCount_; }
 
-	// 無敵状態かどうかを取得
-	bool GetIsInvincible(void) const { return isInvincible_; }
-
-	// 死亡演出タイム取得
-	float GetDeathAnimTime(void) const { return deathAnimationTime_; }
-
 protected:
 
-	// プレイヤーリソースロード
-	void InitLoad(void)override;
-
 	// ロード完了後のモデル複製・設定
-	void InitModel(void)override;
+	void InitResource(void)override;
 
 	// 大きさ、回転、座標のトランスフォーム初期化
 	void InitTransform(void)override;
@@ -298,43 +282,63 @@ private:
 
 	// 攻撃コンボデータ
 	std::map<STATE_ATTACK_COMBO, AttackCombo> atkComboData_;
-	// 状態
-	STATE state_;
+
+	// 本体カプセルコライダー
+	std::shared_ptr<ColliderCapsule> capsuleCollider_;
 	// 初期角度を保存
 	Quaternion lastQrot_;
-	// 再生中エフェクトハンドル
-	int effHandle_;
 	// 現在の攻撃コンボ状態
 	STATE_ATTACK_COMBO stateAtkCombo_;
 	// 攻撃コンボの更新ステップ
 	bool isComboNext_;
-	// 無敵
-	bool isInvincible_;
 	// アニメーションを固定化する座標
 	VECTOR animLockPos_;
-	// 無敵時間
-	float invincibleTimer_;
 	// スタミナ回復時間
 	float stRecoverTime_;
-	// 死亡演出時間
-	float deathAnimationTime_;
 	// スタミナモデル値
 	float st_;
 	// 回復ボトル所持数モデル値
 	int recoveryBottleCount_;
 
-	// 移動入力判定および移動処理
-	void ProcessMove(void);
-	// 攻撃アクションおよびコンボ継続処理
-	void ProcessAttack(void);
-	// 回避アクション処理
-	void ProcessEvasion(void);
-	// ダウンおよび起き上がり復帰処理
-	void ProcessDownUp(void);
-	// 回復処理
-	void ProcessRecovery(void);
-	// 死亡演出処理
-	void ProcessDie(void);
+	// 状態遷移
+	void ChangeState(STATE state);
+
+	// 各ステート初期処理ハンドラ
+	void ChangeStateIdle(void);
+	void ChangeStateRun(void);
+	void ChangeStateFastRun(void);
+	void ChangeStateAttack(void);
+	void ChangeStateEvasion(void);
+	void ChangeStateDown(void);
+	void ChangeStateUp(void);
+	void ChangeStateRecovery(void);
+	void ChangeStateDie(void);
+	void ChangeStateEnd(void);
+
+	// 各ステート更新ハンドラ
+	void UpdateIdle(void);
+	void UpdateRun(void);
+	void UpdateFastRun(void);
+	void UpdateAttack(void);
+	void UpdateEvasion(void);
+	void UpdateDown(void);
+	void UpdateUp(void);
+	void UpdateRecovery(void);
+	void UpdateDie(void);
+	void UpdateEnd(void) {}
+
+	// 地上通常状態からの入力判定とステート遷移
+	bool TryTransitionFromGroundInput(void);
+
+	// 入力判定ヘルパ
+	bool IsAttackInputTriggered(void) const;
+	bool IsEvasionInputTriggered(void) const;
+	bool IsRecoveryInputTriggered(void) const;
+	bool IsDashInputHeld(void) const;
+
+	// 移動・走りサウンド停止
+	void StopMoveSounds(void) const;
+
 	// ダメージ処理
 	void ApplyDamage(float damageAmount);
 	// 無敵状態の更新処理
@@ -346,18 +350,19 @@ private:
 	// スタミナ回復処理
 	void RecoverSt(float amount);
 
-	// 地上通常状態（待機・歩行・ダッシュ）かどうかを判定
-	bool IsGroundNeutralState(void) const;
-	// スタミナ自然回復が可能な状態かどうかを判定
-	bool CanRecoverSt(void) const;
-	// 回復アクションを開始できるか判定
-	bool CanStartRecovery(bool isRecoveryInput) const;
+	// 通常の地上移動・待機状態かどうか判定
+	bool IsGroundNormalState(void) const;
 
-	// 攻撃処理の細分化ヘルパー
-	void TryStartAttack(bool isAttackInput);
+	// スタミナ自動回復が可能な状態かどうか判定
+	bool CanRecoverSt(void) const;
+
+	// 攻撃中の踏み込み回転・移動更新
 	void UpdateAttackStepMove(const AttackCombo& comboData, float currentStep);
-	void UpdateAttackComboAndCollider(AttackCombo& comboData, float currentStep, bool isAttackInput);
-	void TryTransitionNextCombo(AttackCombo& comboData, float currentStep);
-	void SetWeaponsColliderActive(bool isActive);
+
+	// コンボ遷移・終了処理
+	void TryAdvanceAttackCombo(AttackCombo& comboData, bool isAnimEnd);
+
+	// 全武器のコライダーを無効化
+	void ClearWeaponColliders(void);
 
 };
