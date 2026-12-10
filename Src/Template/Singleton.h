@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <memory>
-#include <cassert>
 
 template <typename T>
 class Singleton

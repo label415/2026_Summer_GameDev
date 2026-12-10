@@ -1,5 +1,4 @@
-﻿#include <DxLib.h>
-#include <EffekseerForDXLib.h>
+﻿#include "pch.h"
 #include "ResourceManager.h"
 #include "EffectManager.h"
 
@@ -52,14 +51,14 @@ void EffectManager::Init(void)
 	auto& res = ResourceManager::GetInstance();
 
 	// エフェクトリソースの登録
-	Add(EFFECT_ID::BLOOD, res.Load(ResourceManager::SRC::EFF_BLOOD).handleId_);
-	Add(EFFECT_ID::HP_ABSOLUTE, res.Load(ResourceManager::SRC::EFF_HP_ABSOLUTE).handleId_);
-	Add(EFFECT_ID::FALLING_ATTACK, res.Load(ResourceManager::SRC::EFF_FALLING_ATTACK).handleId_);
-	Add(EFFECT_ID::ROAR, res.Load(ResourceManager::SRC::EFF_ROAR).handleId_);
-	Add(EFFECT_ID::CHARGE, res.Load(ResourceManager::SRC::EFF_CHARGE).handleId_);
-	Add(EFFECT_ID::BREATH, res.Load(ResourceManager::SRC::EFF_BREATH).handleId_);
-	Add(EFFECT_ID::FIREBALL_BULLET, res.Load(ResourceManager::SRC::EFF_FIREBALL_BULLET).handleId_);
-	Add(EFFECT_ID::FIREBALL_EXPLOSION, res.Load(ResourceManager::SRC::EFF_FIREBALL_EXPLOSION).handleId_);
+	Add(EFFECT_ID::BLOOD, res.Load(L"EFF_BLOOD").handleId_);
+	Add(EFFECT_ID::HP_ABSOLUTE, res.Load(L"EFF_HP_ABSOLUTE").handleId_);
+	Add(EFFECT_ID::FALLING_ATTACK, res.Load(L"EFF_FALLING_ATTACK").handleId_);
+	Add(EFFECT_ID::ROAR, res.Load(L"EFF_ROAR").handleId_);
+	Add(EFFECT_ID::CHARGE, res.Load(L"EFF_CHARGE").handleId_);
+	Add(EFFECT_ID::BREATH, res.Load(L"EFF_BREATH").handleId_);
+	Add(EFFECT_ID::FIREBALL_BULLET, res.Load(L"EFF_FIREBALL_BULLET").handleId_);
+	Add(EFFECT_ID::FIREBALL_EXPLOSION, res.Load(L"EFF_FIREBALL_EXPLOSION").handleId_);
 }
 
 void EffectManager::Add(EFFECT_ID effectId, int resHandle)

@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <DxLib.h>
 #include "ColliderBase.h"
 
 class Transform;
@@ -8,6 +7,13 @@ class ColliderModel;
 class ColliderLine : public ColliderBase
 {
 public:
+
+	// ライン情報
+	struct Parame
+	{
+		VECTOR localPosStart = { 0.0f, 0.0f, 0.0f };
+		VECTOR localPosEnd = { 0.0f, 0.0f, 0.0f };
+	};
 
 	// コンストラクタ
 	ColliderLine(
@@ -18,13 +24,12 @@ public:
 	~ColliderLine(void)override = default;
 
 	// ローカル座標での設定
-	void SetLocalPosStart(const VECTOR& pos) { localPosStart_ = pos; }
-	void SetLocalPosEnd(const VECTOR& pos) { localPosEnd_ = pos; }
+	void SetLocalPosStart(const VECTOR& pos) { parame_.localPosStart = pos; }
+	void SetLocalPosEnd(const VECTOR& pos) { parame_.localPosEnd = pos; }
 
 	// ローカル座標の取得
-	const VECTOR& GetLocalPosStart(void) const { return localPosStart_; }
-	const VECTOR& GetLocalPosEnd(void) const { return localPosEnd_; }
-
+	const VECTOR& GetLocalPosStart(void) const { return parame_.localPosStart; }
+	const VECTOR& GetLocalPosEnd(void) const { return parame_.localPosEnd; }
 	// ワールド座標の取得
 	VECTOR GetPosStart(void) const;
 	VECTOR GetPosEnd(void) const;
@@ -52,10 +57,7 @@ private:
 	// デバッグ表示の球体ポリゴン分割数
 	static constexpr int DIV_NUM = 6;
 
-	// 線分の開始座標
-	VECTOR localPosStart_;
-
-	// 線分の終了座標
-	VECTOR localPosEnd_;
+	// ライン情報
+	Parame parame_;
 
 };

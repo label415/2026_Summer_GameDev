@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <functional>
-#include <map>
 #include "../../Common/AnimationController.h"
 #include "../Weapon/WeaponBase.h"
 #include "../ActorBase.h"

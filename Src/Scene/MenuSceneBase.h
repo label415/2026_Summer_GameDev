@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <memory>
-#include <string>
-#include <vector>
 #include "../Template/Vector2Template.h"
 #include "SceneBase.h"
 

@@ -1,4 +1,4 @@
-﻿#include <algorithm>
+﻿#include "pch.h"
 #include "BillboardUI.h"
 
 BillboardUI::BillboardUI(

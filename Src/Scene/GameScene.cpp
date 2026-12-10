@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../Object/Actor/Character/EnemyDragon.h"
 #include "../Object/Actor/Character/Player.h"
 #include "../Object/Common/Collider/ColliderBase.h"
@@ -54,15 +54,15 @@ void GameScene::Load(void)
 	enemy_->Load();
 
 	// 画像・フォントリソースの非同期読み込みを要求
-	resMng_.Load(ResourceManager::SRC::IMG_GAMECLEAR);
-	resMng_.Load(ResourceManager::SRC::IMG_GAMEOVER);
-	resMng_.Load(ResourceManager::SRC::UI_BAR_FRAME);
-	resMng_.Load(ResourceManager::SRC::UI_HP_BAR);
-	resMng_.Load(ResourceManager::SRC::UI_ST_BAR);
-	resMng_.Load(ResourceManager::SRC::UI_LOCKON);
-	resMng_.Load(ResourceManager::SRC::UI_ITEMBOX);
-	resMng_.Load(ResourceManager::SRC::UI_RECOVERY_BOTTLE);
-	resMng_.Load(ResourceManager::SRC::FONT);
+	resMng_.Load(L"IMG_GAMECLEAR");
+	resMng_.Load(L"IMG_GAMEOVER");
+	resMng_.Load(L"UI_BAR_FRAME");
+	resMng_.Load(L"UI_HP_BAR");
+	resMng_.Load(L"UI_ST_BAR");
+	resMng_.Load(L"UI_LOCKON");
+	resMng_.Load(L"UI_ITEMBOX");
+	resMng_.Load(L"UI_RECOVERY_BOTTLE");
+	resMng_.Load(L"FONT");
 }
 
 void GameScene::Init(void)
@@ -105,8 +105,8 @@ void GameScene::Init(void)
 	}
 
 	// 読み込み済み画像ハンドルを取得してゲーム内UIを一括登録
-	gameClearImg_ = resMng_.Load(ResourceManager::SRC::IMG_GAMECLEAR).handleId_;
-	gameOverImg_ = resMng_.Load(ResourceManager::SRC::IMG_GAMEOVER).handleId_;
+	gameClearImg_ = resMng_.Load(L"IMG_GAMECLEAR").handleId_;
+	gameOverImg_ = resMng_.Load(L"IMG_GAMEOVER").handleId_;
 	RegisterGameUIs();
 
 	// マウス入力無効化
@@ -343,10 +343,10 @@ void GameScene::RegisterGameUIs(void)
 	}
 
 	// ゲージ用・ロックオン用画像ハンドルを取得
-	int frameImg = resMng_.Load(ResourceManager::SRC::UI_BAR_FRAME).handleId_;
-	int hpImg = resMng_.Load(ResourceManager::SRC::UI_HP_BAR).handleId_;
-	int stImg = resMng_.Load(ResourceManager::SRC::UI_ST_BAR).handleId_;
-	int lockOnImg = resMng_.Load(ResourceManager::SRC::UI_LOCKON).handleId_;
+	int frameImg = resMng_.Load(L"UI_BAR_FRAME").handleId_;
+	int hpImg = resMng_.Load(L"UI_HP_BAR").handleId_;
+	int stImg = resMng_.Load(L"UI_ST_BAR").handleId_;
+	int lockOnImg = resMng_.Load(L"UI_LOCKON").handleId_;
 
 	// プレイヤーの追従対象・HP・スタミナ・回復瓶UIをモデルにバインドして登録
 	if (player_)

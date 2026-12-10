@@ -1,0 +1,273 @@
+{
+  "resource": [
+    {
+      "type": 3,
+      "key": "MODEL_PLAYER",
+      "path": "Player/Player.mv1"
+    },
+    {
+      "type": 3,
+      "key": "MODEL_WEAPON_BLADE",
+      "path": "Wepon/Wepon.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_IDLE",
+      "path": "Player/Player_Idle.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_RUN",
+      "path": "Player/Player_Run.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_ATTACK_1",
+      "path": "Player/Player_Attack_1.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_ATTACK_2",
+      "path": "Player/Player_Attack_2.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_ATTACK_3",
+      "path": "Player/Player_Attack_3.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_EVASION",
+      "path": "Player/Player_Running.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_DOWN",
+      "path": "Player/Player_Down.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_UP",
+      "path": "Player/Player_Up.mv1"
+    },
+    {
+      "type": 3,
+      "key": "ANIM_PLAYER_RECOVERY",
+      "path": "Player/Player_Drinking.mv1"
+    },
+    {
+      "type": 3,
+      "key": "MODEL_MAIN_STAGE",
+      "path": "Stage/Stage.mv1"
+    },
+    {
+      "type": 3,
+      "key": "MODEL_SKY_DOME",
+      "path": "SkyDome/Skydome.mv1"
+    },
+    {
+      "type": 3,
+      "key": "MODEL_ENEMY_DRAGON",
+      "path": "Enemy/Dragon/Dragon.mv1"
+    },
+
+    {
+      "type": 1,
+      "key": "IMG_TITLE",
+      "path": "TitleImg.png"
+    },
+    {
+      "type": 1,
+      "key": "IMG_GAMECLEAR",
+      "path": "GameClearImg.png"
+    },
+    {
+      "type": 1,
+      "key": "IMG_GAMEOVER",
+      "path": "GameOverImg.png"
+    },
+    {
+      "type": 1,
+      "key": "UI_LOCKON",
+      "path": "LockOnImg.png"
+    },
+    {
+      "type": 1,
+      "key": "UI_SELECTION_CURSOR",
+      "path": "SelectionCursor.png"
+    },
+    {
+      "type": 1,
+      "key": "UI_BAR_FRAME",
+      "path": "BarFrame.png"
+    },
+    {
+      "type": 1,
+      "key": "UI_HP_BAR",
+      "path": "HPBar.png"
+    },
+    {
+      "type": 1,
+      "key": "UI_ST_BAR",
+      "path": "STBar.png"
+    },
+    {
+      "type": 1,
+      "key": "UI_ITEMBOX",
+      "path": "ItemBox.png"
+    },
+    {
+      "type": 1,
+      "key": "UI_RECOVERY_BOTTLE",
+      "path": "RecoveryBottle.png"
+    },
+
+    {
+      "type": 4,
+      "key": "FONT",
+      "path": "KazukiReiwa.ttf"
+    },
+
+    {
+      "type": 5,
+      "key": "EFF_BLOOD",
+      "path": "Blood.efkefc"
+    },
+    {
+      "type": 5,
+      "key": "EFF_HP_ABSOLUTE",
+      "path": "Absolute.efkefc"
+    },
+    {
+      "type": 5,
+      "key": "EFF_FALLING_ATTACK",
+      "path": "Fall.efkefc"
+    },
+    {
+      "type": 5,
+      "key": "EFF_ROAR",
+      "path": "RoarEff.efkefc"
+    },
+    {
+      "type": 5,
+      "key": "EFF_CHARGE",
+      "path": "Charge.efkefc"
+    },
+    {
+      "type": 5,
+      "key": "EFF_BREATH",
+      "path": "Breath.efkefc"
+    },
+    {
+      "type": 5,
+      "key": "EFF_FIREBALL_BULLET",
+      "path": "FireBall_Bullet.efkefc"
+    },
+    {
+      "type": 5,
+      "key": "EFF_FIREBALL_EXPLOSION",
+      "path": "FireBall_Explosion.efkefc"
+    },
+
+    {
+      "type": 6,
+      "key": "BGM_TITLE",
+      "path": "BGM/TitleBgm.mp3"
+    },
+    {
+      "type": 6,
+      "key": "BGM_GAME",
+      "path": "BGM/GameBgm.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_PLAYER_WEAPON_1",
+      "path": "PlayerSE/PlayerWeaponHitSE1.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_PLAYER_DAMAGE",
+      "path": "PlayerSE/PlayerDamageSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_PLAYER_RECOVERY",
+      "path": "PlayerSE/PlayerRecoverySE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_PLAYER_EVASION",
+      "path": "PlayerSE/PlayerEvasionSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_PLAYER_WALK",
+      "path": "PlayerSE/PlayerWakeSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_PLAYER_RUN",
+      "path": "PlayerSE/PlayerRunSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_ROAR",
+      "path": "EnemySE/DragonRoarSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_BREATH_1",
+      "path": "EnemySE/DragonBreathSE1.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_BREATH_2",
+      "path": "EnemySE/DragonBreathSE2.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_FLAP",
+      "path": "EnemySE/DragonFlapSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_ATTACK",
+      "path": "EnemySE/DragonAttackSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_WALK",
+      "path": "EnemySE/DragonWakeSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_AIR_BREATH_1",
+      "path": "EnemySE/DragonFliyerAttSE1.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_AIR_BREATH_2",
+      "path": "EnemySE/DragonFliyerAttSE2.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_FALL",
+      "path": "EnemySE/DragonFallSE.mp3"
+    },
+    {
+      "type": 6,
+      "key": "SE_ENEMY_HIT_DAMAGE",
+      "path": "EnemySE/EnemyHItDamageSE.mp3"
+    },
+    {
+      "type": 7,
+      "key": "PLAYER_DATA",
+      "path": "PlayerData.json"
+    },
+    {
+      "type": 7,
+      "key": "ENEMY_DRAGON_DATA",
+      "path": "EnemyDragonData.json"
+    }
+  ]
+}

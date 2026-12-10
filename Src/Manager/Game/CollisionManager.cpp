@@ -1,4 +1,4 @@
-﻿#include <algorithm>
+﻿#include "pch.h"
 #include "../../Object/Common/Collider/ColliderBase.h"
 #include "../../Object/Common/Collider/ColliderLine.h"
 #include "../../Object/Common/Transform.h"
@@ -10,6 +10,7 @@ CollisionManager::CollisionManager(void)
 
 void CollisionManager::Update(void)
 {
+	// 作業用バッファをクリア
 	activeColliders_.clear();
 	stageColliders_.clear();
 
@@ -17,17 +18,16 @@ void CollisionManager::Update(void)
 	size_t writeIdx = 0;
 	for (size_t i = 0; i < colliders_.size(); ++i)
 	{
+		// 有効期限切れのコライダーは除外
 		auto locked = colliders_[i].lock();
-		if (!locked)
-		{
-			continue;
-		}
+		if (!locked) { continue; }
+
+		// 有効なコライダーは書き込みインデックスに移動
 		colliders_[writeIdx++] = colliders_[i];
 		locked->ClearHitCollider();
-		if (!locked->GetIsCollider())
-		{
-			continue;
-		}
+		if (!locked->GetIsCollider()) { continue; }
+
+		// 有効なコライダーを作業用バッファに追加
 		activeColliders_.push_back(locked);
 		if (locked->GetShape() == ColliderBase::SHAPE::MODEL
 			&& locked->GetTag() == ColliderBase::TAG::STAGE)
@@ -38,12 +38,9 @@ void CollisionManager::Update(void)
 	colliders_.resize(writeIdx);
 
 	// 有効コライダーが2未満なら衝突しない
-	if (activeColliders_.size() < 2)
-	{
-		return;
-	}
+	if (activeColliders_.size() < 2) { return; }
 
-	// 総当たり判定（外側ループはlock済みshared_ptrを再利用）
+	// 総当たり判定
 	const size_t count = activeColliders_.size();
 	for (size_t i = 0; i < count; ++i)
 	{
@@ -53,10 +50,7 @@ void CollisionManager::Update(void)
 			const auto& colB = activeColliders_[j];
 
 			// お互いが対象タグに含まれているか確認
-			if (!CanCollide(*colA, *colB))
-			{
-				continue;
-			}
+			if (!CanCollide(*colA, *colB)) { continue; }
 
 			// 判定および結果の格納
 			ResolveCollision(colA, colB);
@@ -92,6 +86,7 @@ bool CollisionManager::IsPlayerVsEnemyWeapon(
 	const ColliderBase& a,
 	const ColliderBase& b) const
 {
+	// プレイヤーと敵武器の組み合わせかどうか判定
 	return (a.GetTag() == ColliderBase::TAG::PLAYER
 			&& b.GetTag() == ColliderBase::TAG::ENEMY_WEAPON)
 		|| (b.GetTag() == ColliderBase::TAG::PLAYER
@@ -103,15 +98,10 @@ void CollisionManager::ResolveCollision(
 	const std::shared_ptr<ColliderBase>& colB)
 {
 	// 抽象基底経由のダブルディスパッチで衝突判定
-	if (!colA->IsHit(*colB))
-	{
-		return;
-	}
+	if (!colA->IsHit(*colB)) { return; }
 
 	// プレイヤーと敵武器の接触時は壁による遮蔽チェックを行う
 	if (IsPlayerVsEnemyWeapon(*colA, *colB)
-		&& colA->GetFollow() != nullptr
-		&& colB->GetFollow() != nullptr
 		&& CheckWallOcclusion(colA->GetFollow()->pos, colB->GetFollow()->pos))
 	{
 		return;
@@ -132,10 +122,7 @@ void CollisionManager::ResolveCollision(
 
 bool CollisionManager::CheckWallOcclusion(const VECTOR& start, const VECTOR& end)
 {
-	if (stageColliders_.empty())
-	{
-		return false;
-	}
+	if (stageColliders_.empty()) { return false; }
 
 	// プレイヤーと敵の間の直線を結ぶ一時的な線コライダーを生成
 	const std::vector<ColliderBase::TAG> targetTags = { ColliderBase::TAG::STAGE };
@@ -146,11 +133,9 @@ bool CollisionManager::CheckWallOcclusion(const VECTOR& start, const VECTOR& end
 	// キャッシュ済みのステージコライダーとのみ交差を判定
 	for (const ColliderBase* stageCol : stageColliders_)
 	{
-		if (tempLine.IsHit(*stageCol))
-		{
-			return true;
-		}
+		return tempLine.IsHit(*stageCol);
 	}
+
 	return false;
 }
 

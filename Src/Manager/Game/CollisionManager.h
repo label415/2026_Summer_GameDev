@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <vector>
-#include <memory>
-#include <functional>
 #include "../../Utility/CollisionUtility.h"
 
 class ActorBase;

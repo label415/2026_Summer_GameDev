@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <DxLib.h>
 #include "ColliderBase.h"
 
 class Transform;
@@ -7,6 +6,14 @@ class Transform;
 class ColliderCapsule : public ColliderBase
 {
 public:
+
+	// カプセル情報
+	struct Parame
+	{
+		VECTOR localPosTop = { 0.0f, 0.0f, 0.0f };
+		VECTOR localPosDown = { 0.0f, 0.0f, 0.0f };
+		float radius = 0.0f;
+	};
 
 	// コンストラクタ
 	ColliderCapsule(
@@ -21,27 +28,25 @@ public:
 	~ColliderCapsule(void)override = default;
 
 	// 親Transformからの相対位置を取得
-	const VECTOR& GetLocalPosTop(void) const { return localPosTop_; }
-	const VECTOR& GetLocalPosDown(void) const { return localPosDown_; }
+	const VECTOR& GetLocalPosTop(void) const { return parame_.localPosTop; }
+	const VECTOR& GetLocalPosDown(void) const { return parame_.localPosDown; }
 
 	// 親Transformからの相対位置をセット
-	void SetLocalPosTop(const VECTOR& pos) { localPosTop_ = pos; }
-	void SetLocalPosDown(const VECTOR& pos) { localPosDown_ = pos; }
+	void SetLocalPosTop(const VECTOR& pos) { parame_.localPosTop = pos; }
+	void SetLocalPosDown(const VECTOR& pos) { parame_.localPosDown = pos; }
 
 	// ワールド座標を取得
-	VECTOR GetPosTop(void) const { return GetRotPos(localPosTop_); }
-	VECTOR GetPosDown(void) const { return GetRotPos(localPosDown_); }
-
+	VECTOR GetPosTop(void) const { return GetRotPos(parame_.localPosTop); }
+	VECTOR GetPosDown(void) const { return GetRotPos(parame_.localPosDown); }
 	// 半径
-	float GetRadius(void) const { return radius_; }
-	void SetRadius(float radius) { radius_ = radius; }
+	float GetRadius(void) const { return parame_.radius; }
+	void SetRadius(float radius) { parame_.radius = radius; }
 
 	// 高さ
-	float GetHeight(void) const { return localPosTop_.y; }
+	float GetHeight(void) const { return parame_.localPosTop.y; }
 
 	// カプセルの中心座標
 	const VECTOR& GetCenterPos(void) const override;
-	VECTOR& GetCenter(void);
 
 	// 衝突判定
 	bool IsHit(const ColliderBase& other) const override;
@@ -60,15 +65,8 @@ protected:
 
 private:
 
-	// 親Transformからの相対位置
-	VECTOR localPosTop_;
-	VECTOR localPosDown_;
-
-	// カプセルの中心
-	mutable VECTOR center_;
-
-	// 半径
-	float radius_;
+	// カプセル情報
+	Parame parame_;
 
 	// デバッグ描画用定数
 	static constexpr int DEBUG_SPHERE_DIV_NUM = 5;

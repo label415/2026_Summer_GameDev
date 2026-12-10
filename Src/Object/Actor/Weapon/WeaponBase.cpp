@@ -1,4 +1,5 @@
-﻿#include "../../../Utility/AsoUtility.h"
+﻿#include "pch.h"
+#include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/ModelFrameUtility.h"
 #include "../../Common/Transform.h"
 #include "WeaponBase.h"

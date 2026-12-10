@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <functional>
-#include <string>
 #include "../Manager/Common/ResourceManager.h"
 #include "UIBase.h"
 
@@ -30,7 +28,7 @@ public:
 		int fontThickness,
 		int color = DEFAULT_COLOR,
 		ALIGN align = ALIGN::LEFT,
-		ResourceManager::SRC fontSrc = ResourceManager::SRC::FONT,
+		const std::wstring& fontSrc = L"FONT",
 		int alpha = MAX_ALPHA);
 
 	// コンストラクタ（既存フォントハンドルを指定して生成）
@@ -99,7 +97,7 @@ private:
 	bool useResourceFont_;
 
 	// フォントリソース種別
-	ResourceManager::SRC fontSrc_;
+	std::wstring fontSrc_;
 
 	// フォントサイズ
 	int fontSize_;

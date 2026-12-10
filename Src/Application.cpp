@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "Manager/Common/InputManager.h"
 #include "Manager/Common/SoundManager.h"
 #include "Manager/Common/EffectManager.h"

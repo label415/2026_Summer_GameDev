@@ -1,5 +1,4 @@
-﻿#include <algorithm>
-#include <DxLib.h>
+﻿#include "pch.h"
 #include "../Utility/AsoUtility.h"
 #include "FontUI.h"
 
@@ -10,7 +9,7 @@ FontUI::FontUI(
 	int fontThickness,
 	int color,
 	ALIGN align,
-	ResourceManager::SRC fontSrc,
+	const std::wstring& fontSrc,
 	int alpha)
 	: UIBase(-1, pos, { static_cast<float>(fontSize), static_cast<float>(fontThickness) })
 	, text_(text)
@@ -39,7 +38,7 @@ FontUI::FontUI(
 	, align_(align)
 	, alpha_(std::clamp(alpha, 0, MAX_ALPHA))
 	, useResourceFont_(false)
-	, fontSrc_(ResourceManager::SRC::FONT)
+	, fontSrc_(L"FONT")
 	, fontSize_(0)
 	, fontThickness_(0)
 	, textGetter_(nullptr)

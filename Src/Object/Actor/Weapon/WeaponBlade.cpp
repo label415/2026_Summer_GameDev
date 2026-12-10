@@ -1,4 +1,5 @@
-﻿#include "../../../Utility/AsoUtility.h"
+﻿#include "pch.h"
+#include "../../../Utility/AsoUtility.h"
 #include "../../../Manager/Common/ResourceManager.h"
 #include "../../Common/Collider/ColliderCapsule.h"
 #include "WeaponBlade.h"
@@ -18,14 +19,14 @@ void WeaponBlade::Update(void)
 void WeaponBlade::Load(void)
 {
 	// 武器モデルの非同期読み込みを要求
-	resMng_.Load(ResourceManager::SRC::MODEL_WEAPON_BLADE);
+	resMng_.Load(L"MODEL_WEAPON_BLADE");
 }
 
 void WeaponBlade::InitResource(void)
 {
 	// 読み込み済み武器モデルハンドルを設定
 	transform_.SetModel(
-		resMng_.Load(ResourceManager::SRC::MODEL_WEAPON_BLADE).handleId_);
+		resMng_.Load(L"MODEL_WEAPON_BLADE").handleId_);
 }
 
 void WeaponBlade::InitTransform(void)

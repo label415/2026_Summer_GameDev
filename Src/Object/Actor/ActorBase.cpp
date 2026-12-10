@@ -1,4 +1,4 @@
-﻿#include <algorithm>
+﻿#include "pch.h"
 #include "../../Manager/Common/ResourceManager.h"
 #include "../../Manager/Common/SceneManager.h"
 #include "../Common/Collider/ColliderBase.h"

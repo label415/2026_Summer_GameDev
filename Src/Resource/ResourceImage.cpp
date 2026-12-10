@@ -1,21 +1,20 @@
-﻿#include <DxLib.h>
+#include "pch.h"
 #include "ResourceImage.h"
 
 ResourceImage::ResourceImage(const std::wstring& path)
 	: ResourceBase(TYPE::IMG, path)
 {
-	// 単一画像リソースとして基底クラスを初期化
 }
 
 void ResourceImage::Load(void)
 {
-	// 画像ファイルを読み込みハンドルを取得
+	// �摜�t�@�C����ǂݍ��݃n���h�����擾
 	handleId_ = LoadGraph(path_.c_str());
 }
 
 void ResourceImage::Release(void)
 {
-	// 読み込み済みの画像ハンドルが存在すれば解放
+	// �ǂݍ��ݍς݂̉摜�n���h�������݂���Ή��
 	if (handleId_ != -1)
 	{
 		DeleteGraph(handleId_);

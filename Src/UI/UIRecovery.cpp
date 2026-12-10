@@ -1,5 +1,4 @@
-﻿#include <string>
-#include <DxLib.h>
+﻿#include "pch.h"
 #include "../Manager/Common/ResourceManager.h"
 #include "../Application.h"
 #include "FontUI.h"
@@ -7,7 +6,7 @@
 
 UIRecovery::UIRecovery(int initCnt)
 	: ImgUI(
-		ResourceManager::GetInstance().Load(ResourceManager::SRC::UI_ITEMBOX).handleId_,
+		ResourceManager::GetInstance().Load(L"UI_ITEMBOX").handleId_,
 		Vector2F(
 			Application::SCREEN_SIZE.x / UI_POS_ADJ.x,
 			Application::SCREEN_SIZE.y / UI_POS_ADJ.y),
@@ -19,7 +18,7 @@ UIRecovery::UIRecovery(int initCnt)
 {
 	// リソース管理から回復瓶画像を取得する
 	auto& resMng = ResourceManager::GetInstance();
-	int bottleHandle = resMng.Load(ResourceManager::SRC::UI_RECOVERY_BOTTLE).handleId_;
+	int bottleHandle = resMng.Load(L"UI_RECOVERY_BOTTLE").handleId_;
 
 	// 回復瓶用の画像UIを生成
 	bottleImg_ = std::make_unique<ImgUI>(

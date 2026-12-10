@@ -1,4 +1,4 @@
-﻿#include <algorithm>
+﻿#include "pch.h"
 #include "../../../Utility/CollisionUtility.h"
 #include "../../Common/Transform.h"
 #include "ColliderCapsule.h"
@@ -36,40 +36,40 @@ ColliderModel::ColliderModel(
 
 void ColliderModel::AddExcludeFrameId(const std::wstring& name)
 {
-	CollectFrameIds(follow_, name, excludeFrameIds_);
+	CollectFrameIds(follow_, name, parame_.excludeFrameIds);
 }
 
 void ColliderModel::ClearExcludeFrame(void)
 {
 	// 除外対象フレームIDリストをクリア
-	excludeFrameIds_.clear();
+	parame_.excludeFrameIds.clear();
 }
 
 bool ColliderModel::IsExcludeFrame(int frameIdx) const
 {
 	return std::find(
-		excludeFrameIds_.begin(),
-		excludeFrameIds_.end(),
-		frameIdx) != excludeFrameIds_.end();
+		parame_.excludeFrameIds.begin(),
+		parame_.excludeFrameIds.end(),
+		frameIdx) != parame_.excludeFrameIds.end();
 }
 
 void ColliderModel::AddTargetFrameId(const std::wstring& name)
 {
-	CollectFrameIds(follow_, name, targetFrameIds_);
+	CollectFrameIds(follow_, name, parame_.targetFrameIds);
 }
 
 void ColliderModel::ClearTargetFrame(void)
 {
 	// 判定対象フレームIDリストをクリア
-	targetFrameIds_.clear();
+	parame_.targetFrameIds.clear();
 }
 
 bool ColliderModel::IsTargetFrame(int frameIdx) const
 {
 	return std::find(
-		targetFrameIds_.begin(),
-		targetFrameIds_.end(),
-		frameIdx) != targetFrameIds_.end();
+		parame_.targetFrameIds.begin(),
+		parame_.targetFrameIds.end(),
+		frameIdx) != parame_.targetFrameIds.end();
 }
 
 bool ColliderModel::IsHit(const ColliderBase& other) const

@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/CollisionUtility.h"
 #include "../../Common/Transform.h"
@@ -11,10 +11,7 @@ ColliderCapsule::ColliderCapsule(
 	const VECTOR& localPosTop, const VECTOR& localPosDown,
 	float radius, int partTag)
 	: ColliderBase(SHAPE::CAPSULE, tag, targetTags, follow, partTag)
-	, localPosTop_(localPosTop)
-	, localPosDown_(localPosDown)
-	, radius_(radius)
-	, center_(AsoUtility::VECTOR_ZERO)
+	, parame_{localPosTop, localPosDown, radius}
 {
 }
 
@@ -24,14 +21,8 @@ const VECTOR& ColliderCapsule::GetCenterPos(void) const
 	VECTOR top = GetPosTop();
 	VECTOR down = GetPosDown();
 	VECTOR diff = VSub(top, down);
-	center_ = VAdd(down, VScale(diff, AsoUtility::HALF));
-	return center_;
-}
 
-VECTOR& ColliderCapsule::GetCenter(void)
-{
-	GetCenterPos();
-	return center_;
+	return VAdd(down, VScale(diff, AsoUtility::HALF));
 }
 
 bool ColliderCapsule::IsHit(const ColliderBase& other) const
@@ -58,7 +49,8 @@ bool ColliderCapsule::CalcPushCapsuleAgainst(
 	const ColliderBase& other, const VECTOR& pos, VECTOR& outPos,
 	int maxTryCnt, float pushDistance, bool isExclude, bool isTarget) const
 {
-	return other.TryCalcPushCapsule(*this, pos, outPos, maxTryCnt, pushDistance, isExclude, isTarget);
+	return other.TryCalcPushCapsule(
+		*this, pos, outPos, maxTryCnt, pushDistance, isExclude, isTarget);
 }
 
 VECTOR ColliderCapsule::CalcPushCapsuleFrom(const ColliderCapsule& other) const
@@ -70,12 +62,11 @@ void ColliderCapsule::DrawDebug(int color)
 {
 	// 上の球体
 	VECTOR pos1 = GetPosTop();
-	DrawSphere3D(pos1, radius_, DEBUG_SPHERE_DIV_NUM, color, color, false);
+	DrawSphere3D(pos1, parame_.radius, DEBUG_SPHERE_DIV_NUM, color, color, false);
 
 	// 下の球体
 	VECTOR pos2 = GetPosDown();
-	DrawSphere3D(pos2, radius_, DEBUG_SPHERE_DIV_NUM, color, color, false);
-
+	DrawSphere3D(pos2, parame_.radius, DEBUG_SPHERE_DIV_NUM, color, color, false);
 	if (follow_ != nullptr)
 	{
 		// 球体を繋ぐ4方向の線を描画
@@ -87,12 +78,15 @@ void ColliderCapsule::DrawDebug(int color)
 		};
 		for (const auto& dir : dirs)
 		{
-			VECTOR s = VAdd(pos1, VScale(dir, radius_));
-			VECTOR e = VAdd(pos2, VScale(dir, radius_));
+			VECTOR s = VAdd(pos1, VScale(dir, parame_.radius));
+			VECTOR e = VAdd(pos2, VScale(dir, parame_.radius));
 			DrawLine3D(s, e, color);
 		}
 	}
 
 	// カプセルの中心
-	DrawSphere3D(GetCenterPos(), DEBUG_CENTER_SPHERE_RADIUS, DEBUG_CENTER_SPHERE_DIV_NUM, color, color, true);
+	DrawSphere3D(GetCenterPos()
+		, DEBUG_CENTER_SPHERE_RADIUS
+		, DEBUG_CENTER_SPHERE_DIV_NUM
+		, color, color, true);
 }

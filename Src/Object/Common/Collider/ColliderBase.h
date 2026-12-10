@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <memory>
-#include <vector>
-#include <DxLib.h>
 #include "../../../Utility/AsoUtility.h"
 
 class Transform;
@@ -82,10 +79,8 @@ public:
 	// 当たり判定対象タグの判定
 	bool IsTargetTag(TAG tag) const
 	{
-		return std::find(
-			targetTags_.begin(),
-			targetTags_.end(),
-			tag) != targetTags_.end();
+		return std::find(targetTags_.begin()
+			,targetTags_.end(), tag)!= targetTags_.end();
 	}
 
 	// 衝突したコライダーの解放

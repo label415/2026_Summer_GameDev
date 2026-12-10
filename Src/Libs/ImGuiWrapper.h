@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <Windows.h>
 #include "../Template/Singleton.h"
 
 class ImGuiWrapper : public Singleton<ImGuiWrapper>
@@ -37,7 +36,7 @@ private:
 	ImGuiWrapper(const ImGuiWrapper&) = delete;
 
 	// デストラクタも同様
-	~ImGuiWrapper(void)override = default;
+	~ImGuiWrapper(void) override = default;
 
 	// マウス入力の更新
 	void UpdateInputMouse(void);
@@ -46,3 +45,4 @@ private:
 	void UpdateNewFrame(void);
 
 };
+

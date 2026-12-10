@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <string>
-#include <vector>
 #include "MenuSceneBase.h"
 
 class PauseScene : public MenuSceneBase

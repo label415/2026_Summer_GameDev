@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <DxLib.h>
 #include "ColliderBase.h"
 
 class ColliderModel;
@@ -7,6 +6,13 @@ class ColliderModel;
 class ColliderSphere : public ColliderBase
 {
 public:
+
+	// スフィア情報
+	struct Parame
+	{
+		VECTOR localPos = { 0.0f, 0.0f, 0.0f };
+		float radius = 0.0f;
+	};
 
 	// コンストラクタ
 	ColliderSphere(
@@ -21,19 +27,19 @@ public:
 	~ColliderSphere(void)override = default;
 
 	// 親Transformからの相対位置を取得
-	const VECTOR& GetLocalPos(void) const { return localPos_; }
+	const VECTOR& GetLocalPos(void) const { return parame_.localPos; }
 
 	// 親Transformからの相対位置をセット
-	void SetLocalPos(const VECTOR& localPos) { localPos_ = localPos; }
+	void SetLocalPos(const VECTOR& localPos) { parame_.localPos = localPos; }
 
 	// ワールド座標を取得
-	VECTOR GetPos(void) const { return GetRotPos(localPos_); }
+	VECTOR GetPos(void) const { return GetRotPos(parame_.localPos); }
 
 	// 半径
-	float GetRadius(void) const { return radius_; }
+	float GetRadius(void) const { return parame_.radius; }
 
 	// 半径の設定
-	void SetRadius(float radius) { radius_ = radius; }
+	void SetRadius(float radius) { parame_.radius = radius; }
 
 	// 衝突判定
 	bool IsHit(const ColliderBase& other) const override;
@@ -50,10 +56,7 @@ private:
 	// デバッグ表示の球体ポリゴン分割数
 	static constexpr int DIV_NUM = 6;
 
-	// 親Transformからの相対位置
-	VECTOR localPos_;
-
-	// 半径
-	float radius_;
+	// スフィア情報
+	Parame parame_;
 
 };

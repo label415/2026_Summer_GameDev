@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../Scene/Loading/Loading.h"
 #include "../../Scene/TitleScene.h"
 #include "../../Scene/GameScene.h"

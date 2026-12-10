@@ -1,4 +1,5 @@
-﻿#include "../../../Utility/CollisionUtility.h"
+﻿#include "pch.h"
+#include "../../../Utility/CollisionUtility.h"
 #include "../../Common/Transform.h"
 #include "ColliderCapsule.h"
 #include "ColliderModel.h"
@@ -9,8 +10,7 @@ ColliderSphere::ColliderSphere(
 	const Transform* follow, const VECTOR& localPos,
 	float radius, int partTag)
 	: ColliderBase(SHAPE::SPHERE, tag, targetTags, follow, partTag)
-	, localPos_(localPos)
-	, radius_(radius)
+	, parame_{localPos, radius}
 {
 }
 

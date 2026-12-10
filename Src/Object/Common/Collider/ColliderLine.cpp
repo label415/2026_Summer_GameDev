@@ -1,4 +1,5 @@
-﻿#include "../../../Utility/AsoUtility.h"
+﻿#include "pch.h"
+#include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/CollisionUtility.h"
 #include "../../Common/Transform.h"
 #include "ColliderModel.h"
@@ -8,8 +9,7 @@ ColliderLine::ColliderLine(
 	TAG tag, const std::vector<TAG>& targetTags, const Transform* follow,
 	const VECTOR& localPosStart, const VECTOR& localPosEnd, int partTag)
 	: ColliderBase(SHAPE::LINE, tag, targetTags, follow, partTag)
-	, localPosStart_(localPosStart)
-	, localPosEnd_(localPosEnd)
+	, parame_{ localPosStart, localPosEnd }
 {
 }
 
@@ -18,9 +18,9 @@ VECTOR ColliderLine::GetPosStart(void) const
 	// 追従先が設定されていれば、ローカル座標をワールド座標に変換して返す
 	if (follow_ != nullptr)
 	{
-		return GetRotPos(localPosStart_);
+		return GetRotPos(parame_.localPosStart);
 	}
-	return localPosStart_;
+	return parame_.localPosStart;
 }
 
 VECTOR ColliderLine::GetPosEnd(void) const
@@ -28,9 +28,9 @@ VECTOR ColliderLine::GetPosEnd(void) const
 	// 追従先が設定されていれば、ローカル座標をワールド座標に変換して返す
 	if (follow_ != nullptr)
 	{
-		return GetRotPos(localPosEnd_);
+		return GetRotPos(parame_.localPosEnd);
 	}
-	return localPosEnd_;
+	return parame_.localPosEnd;
 }
 
 bool ColliderLine::IsHit(const ColliderBase& other) const

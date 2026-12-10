@@ -1,4 +1,5 @@
-﻿#include "../Application.h"
+﻿#include "pch.h"
+#include "../Application.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/ResourceManager.h"
 #include "../Manager/Common/SceneManager.h"
@@ -10,16 +11,16 @@
 void TitleScene::Load(void)
 {
 	// 画像・フォントリソースの非同期読み込みを要求
-	resMng_.Load(ResourceManager::SRC::IMG_TITLE);
-	resMng_.Load(ResourceManager::SRC::UI_SELECTION_CURSOR);
-	resMng_.Load(ResourceManager::SRC::FONT);
+	resMng_.Load(L"IMG_TITLE");
+	resMng_.Load(L"UI_SELECTION_CURSOR");
+	resMng_.Load(L"FONT");
 }
 
 void TitleScene::Init(void)
 {
 	// UI管理の生成およびタイトルロゴ登録
 	uiManager_ = std::make_unique<UIManager>();
-	int titleHandle = resMng_.Load(ResourceManager::SRC::IMG_TITLE).handleId_;
+	int titleHandle = resMng_.Load(L"IMG_TITLE").handleId_;
 	constexpr Vector2F halfScreen = Application::HALF_SCREEN_SIZE;
 
 	uiManager_->Add(

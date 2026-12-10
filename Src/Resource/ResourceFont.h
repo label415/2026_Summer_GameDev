@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <utility>
 #include "ResourceBase.h"
 
 class ResourceFont : public ResourceBase
@@ -14,13 +12,13 @@ public:
 	ResourceFont(const std::wstring& path, const std::wstring& fontName = DEFAULT_FONT_NAME);
 
 	// デストラクタ
-	~ResourceFont(void)override = default;
+	~ResourceFont(void) override = default;
 
 	// フォントリソース読み込み
 	void Load(void)override;
 
 	// フォントハンドル生成（サイズ・太さ指定）
-	int Load(int size, int thickness)override;
+	int Load(int size, int thickness);
 
 	// フォントリソース解放
 	void Release(void)override;

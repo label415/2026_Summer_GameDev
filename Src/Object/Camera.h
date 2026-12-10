@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <memory>
-#include <vector>
 #include "../Common/Quaternion.h"
 #include "../Template/Vector2Template.h"
 #include "Actor/ActorBase.h"

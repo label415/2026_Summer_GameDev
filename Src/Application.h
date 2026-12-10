@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <string>
-#include <memory>
 #include "Template/Singleton.h"
 #include "Template/Vector2Template.h"
 

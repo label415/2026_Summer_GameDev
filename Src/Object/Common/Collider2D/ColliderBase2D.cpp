@@ -1,4 +1,5 @@
-﻿#include "ColliderBase2D.h"
+﻿#include "pch.h"
+#include "ColliderBase2D.h"
 
 ColliderBase2D::ColliderBase2D(SHAPE shape, TAG tag)
 	: shape_(shape)

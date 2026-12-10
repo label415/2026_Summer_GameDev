@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <vector>
 #include "ResourceBase.h"
 
 class ResourceModel : public ResourceBase
@@ -10,7 +9,7 @@ public:
 	ResourceModel(const std::wstring& path);
 
 	// デストラクタ
-	~ResourceModel(void)override = default;
+	~ResourceModel(void) override = default;
 
 	// 読み込み
 	void Load(void)override;
@@ -18,8 +17,11 @@ public:
 	// 解放
 	void Release(void)override;
 
+	// 複製済みモデルハンドルのみ解放
+	void ReleaseDuplicates(void);
+
 	// モデルの複製
-	int Duplicate(void)override;
+	int Duplicate(void);
 
 private:
 

@@ -1,11 +1,16 @@
 ﻿#pragma once
-#include <vector>
-#include <string>
 #include "ColliderBase.h"
 
 class ColliderModel : public ColliderBase
 {
 public:
+
+	// モデル情報
+	struct Parame
+	{
+		std::vector<int> excludeFrameIds = {};
+		std::vector<int> targetFrameIds = {};
+	};
 
 	// コンストラクタ
 	ColliderModel(
@@ -52,13 +57,10 @@ public:
 
 protected:
 
-	// 衝突判定から除外するフレーム番号
-	std::vector<int> excludeFrameIds_;
-
-	// 衝突判定の対象とするフレーム番号
-	std::vector<int> targetFrameIds_;
-
 	// デバッグ用描画
 	void DrawDebug(int)override {}
+
+	// モデル情報
+	Parame parame_;
 
 };

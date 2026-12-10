@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <vector>
-#include <memory>
-#include <DxLib.h>
 
 class ColliderSphere;
 class ColliderCapsule;

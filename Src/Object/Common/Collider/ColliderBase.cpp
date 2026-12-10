@@ -1,4 +1,5 @@
-﻿#include "../../Common/Transform.h"
+﻿#include "pch.h"
+#include "../../Common/Transform.h"
 #include "ColliderBase.h"
 
 ColliderBase::ColliderBase(

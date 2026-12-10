@@ -1,0 +1,81 @@
+{
+  "transform": {
+    "defaultPos": { "x": 0.0, "y": 60.0, "z": 800.0 },
+    "scale": 0.4,
+    "defaultLocalRotDeg": { "x": 0.0, "y": 180.0, "z": 0.0 },
+    "maxHeight": 500.0
+  },
+  "status": {
+    "maxHp": 100.0,
+    "damageHitPlayerWeapon": 8.0,
+    "invincibleTime": 1.0,
+    "takeoffSpeed": 690.0,
+    "speedMove": 10.0,
+    "speedDash": 20.0
+  },
+  "animation": {
+    "speedIdle": 30.0,
+    "speedWalk": 30.0,
+    "speedCharge": 50.0,
+    "speedFlying": 30.0,
+    "speedBreathAttack": 17.0,
+    "speedHover": 30.0,
+    "speedTakeoff": 30.0,
+    "speedLanding": 30.0,
+    "speedDie": 30.0,
+    "speedFlyingAttack": 15.0,
+    "speedRoar": 30.0,
+    "speedMeleeAttack": 20.0,
+    "lockFrameNo": 1,
+    "lockPos": { "x": 0.0, "y": 2.0, "z": 0.0 }
+  },
+  "ai": {
+    "distNear": 800.0,
+    "distMid": 1000.0,
+    "distFar": 2000.0,
+    "probTakeoff": 30,
+    "probMeleeInNear": 40,
+    "probPatrolInMid": 20,
+    "probChargeInMid": 60,
+    "probLanding": 20,
+    "stateRand": 100,
+    "stateMinWaitTime": 1.0,
+    "stateEndRand": 2,
+    "attackRangeDistances": [ 500.0, 1000.0, 1500.0 ]
+  },
+  "attack": {
+    "flyingAttackAnimStateTime": 90.0,
+    "flyingAttackFireStep": 120.0,
+    "flyingAttackEndStep": 180.0,
+    "breathSe2StartStep": 24.0,
+    "breathSe2EndStep": 26.0,
+    "breathAttackStartStep": 27.0,
+    "breathAnimLoopStart": 27.0,
+    "breathAnimLoopEnd": 30.0,
+    "breathAttackDuration": 2.0,
+    "breathWeaponEndStep": 40.0,
+    "breathAttackEndStep": 60.0,
+    "meleeAttackSeStartStep": 20.0,
+    "meleeMoveDirLockStep": 20.0,
+    "meleeAttackColliderStep": 22.0
+  },
+  "collider": {
+    "lineStartLocalPos": { "x": 0.0, "y": 80.0, "z": 0.0 },
+    "lineEndLocalPos": { "x": 0.0, "y": -10.0, "z": 0.0 },
+    "capsuleTopLocalPos": { "x": 0.0, "y": 110.0, "z": 300.0 },
+    "capsuleDownLocalPos": { "x": 0.0, "y": 110.0, "z": -300.0 },
+    "capsuleRadius": 200.0,
+    "hitRadius": 50.0,
+    "bodyRadius": 100.0,
+    "neckTailRadius": 80.0,
+    "bodyColOffsetY": -90.0,
+    "neckTailColOffsetY": -50.0
+  },
+  "effectAndSound": {
+    "seSpeedPatrol": 1.2,
+    "frameNoMouth": 28,
+    "effectRoarScale": { "x": 250.0, "y": 250.0, "z": 250.0 },
+    "effectChargeScale": { "x": 150.0, "y": 150.0, "z": 150.0 },
+    "effectBloodScale": { "x": 7.5, "y": 7.5, "z": 7.5 }
+  }
+}

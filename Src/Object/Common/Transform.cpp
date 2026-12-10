@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../Utility/AsoUtility.h"
 #include "Transform.h"
 

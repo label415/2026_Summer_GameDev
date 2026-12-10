@@ -1,4 +1,5 @@
-﻿#include "../../../Manager/Common/ResourceManager.h"
+﻿#include "pch.h"
+#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Utility/AsoUtility.h"
 #include "SkyDome.h"
 
@@ -23,14 +24,14 @@ void SkyDome::Draw(void)
 void SkyDome::Load(void)
 {
 	// スカイドームモデルの非同期読み込みを要求
-	resMng_.Load(ResourceManager::SRC::MODEL_SKY_DOME);
+	resMng_.Load(L"MODEL_SKY_DOME");
 }
 
 void SkyDome::InitResource(void)
 {
 	// 読み込み済みスカイドームモデルを複製設定
 	transform_.SetModel(resMng_.LoadModelDuplicate(
-		ResourceManager::SRC::MODEL_SKY_DOME));
+		L"MODEL_SKY_DOME"));
 }
 
 void SkyDome::InitTransform(void)

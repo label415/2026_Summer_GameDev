@@ -1,6 +1,4 @@
-﻿#include <algorithm>
-#include <cmath>
-#include <DxLib.h>
+﻿#include "pch.h"
 #include "../Manager/Common/SceneManager.h"
 #include "../Utility/AsoUtility.h"
 #include "BarUI.h"

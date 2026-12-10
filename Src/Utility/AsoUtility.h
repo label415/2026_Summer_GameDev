@@ -1,8 +1,4 @@
 ﻿#pragma once
-#include <vector>
-#include <string>
-#include <cmath>
-#include <DxLib.h>
 #include "../Common/Quaternion.h"
 #include "../Template/Vector2Template.h"
 

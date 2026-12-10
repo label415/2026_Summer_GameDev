@@ -1,6 +1,7 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../../../Utility/AsoUtility.h"
 #include "../../../Utility/CollisionUtility.h"
+#include "../../../Utility/JsonUtility.h"
 #include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SoundManager.h"
 #include "../../../Manager/Common/SceneManager.h"
@@ -30,16 +31,19 @@ EnemyDragon::EnemyDragon(void)
 
 void EnemyDragon::Load(void)
 {
+	// JSONパラメータ読み込み
+	LoadParam();
+
 	// ドラゴンモデルの非同期読み込みを要求
-	resMng_.Load(ResourceManager::SRC::MODEL_ENEMY_DRAGON);
+	resMng_.Load(L"MODEL_ENEMY_DRAGON");
 
 	// 2つの武器を初期化時に生成
 	VECTOR defaultDir = transform_.GetForward();
 
-	auto weaponBreath = std::make_unique<WeaponBreath>(transform_, defaultDir, FRAME_NO_MOUTH);
+	auto weaponBreath = std::make_unique<WeaponBreath>(transform_, defaultDir, frameNoMouth_);
 	weapons_.push_back(std::move(weaponBreath));
 
-	auto weaponFireball = std::make_unique<WeaponFireball>(transform_, defaultDir, FRAME_NO_MOUTH);
+	auto weaponFireball = std::make_unique<WeaponFireball>(transform_, defaultDir, frameNoMouth_);
 	weapons_.push_back(std::move(weaponFireball));
 
 	LoadWeapons();
@@ -49,16 +53,16 @@ void EnemyDragon::InitResource(void)
 {
 	// 読み込み済みドラゴンモデルを複製設定
 	transform_.SetModel(
-		resMng_.LoadModelDuplicate(ResourceManager::SRC::MODEL_ENEMY_DRAGON));
+		resMng_.LoadModelDuplicate(L"MODEL_ENEMY_DRAGON"));
 }
 
 void EnemyDragon::InitTransform(void)
 {
 	// ドラゴン本体のトランスフォーム初期化
-	transform_.pos = DEFAULT_POS;
-	transform_.scl = VScale(AsoUtility::VECTOR_ONE, SCALE);
+	transform_.pos = defaultPos_;
+	transform_.scl = VScale(AsoUtility::VECTOR_ONE, scale_);
 	transform_.quaRot = Quaternion::Identity();
-	transform_.quaRotLocal = Quaternion::Euler(DEFAULT_LOCAL_ROT);
+	transform_.quaRotLocal = Quaternion::Euler(defaultLocalRot_);
 	transform_.Update();
 }
 
@@ -70,8 +74,8 @@ void EnemyDragon::InitCollider(void)
 		ColliderBase::TAG::GROUND,
 		lineTargets,
 		&transform_,
-		COL_LINE_START_LOCAL_POS,
-		COL_LINE_END_LOCAL_POS
+		colLineStartLocalPos_,
+		colLineEndLocalPos_
 	);
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::LINE)].push_back(groundLine);
 
@@ -91,7 +95,7 @@ void EnemyDragon::InitCollider(void)
 			&colTransform_,
 			AsoUtility::VECTOR_ZERO,
 			AsoUtility::VECTOR_ZERO,
-			HIT_RADIUS,
+			hitRadius_,
 			static_cast<int>(ENEMY_CAPSULE_FRAMES[i].partTag)
 		);
 		bodyCapsules_.push_back(hitCapsule);
@@ -102,9 +106,9 @@ void EnemyDragon::InitCollider(void)
 		ColliderBase::TAG::GROUND,
 		lineTargets,
 		&transform_,
-		COL_CAPSULE_TOP_LOCAL_POS,
-		COL_CAPSULE_DOWN_LOCAL_POS,
-		COL_CAPSULE_RADIUS
+		colCapsuleTopLocalPos_,
+		colCapsuleDownLocalPos_,
+		colCapsuleRadius_
 	);
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(groundCapsule);
 }
@@ -119,18 +123,18 @@ void EnemyDragon::InitAnimation(void)
 		float speed;
 	};
 	const AnimDef animDefs[] = {
-		{ ANIM_TYPE::IDLE,          ANIM_SPEED_IDLE },
-		{ ANIM_TYPE::WALK,          ANIM_SPEED_WALK },
-		{ ANIM_TYPE::CHARGE,        ANIM_SPEED_CHARGE },
-		{ ANIM_TYPE::FLYING,        ANIM_SPEED_FLYING },
-		{ ANIM_TYPE::BREATH_ATTACK, ANIM_SPEED_BREATH_ATTACK },
-		{ ANIM_TYPE::HOVER,         ANIM_SPEED_HOVER },
-		{ ANIM_TYPE::TAKEOFF,       ANIM_SPEED_TAKEOFF },
-		{ ANIM_TYPE::LANDING,       ANIM_SPEED_LANDING },
-		{ ANIM_TYPE::DIE,           ANIM_SPEED_DIE },
-		{ ANIM_TYPE::FLYING_ATTACK, ANIM_SPEED_FLYING_ATTACK },
-		{ ANIM_TYPE::ROAR,          ANIM_SPEED_ROAR },
-		{ ANIM_TYPE::MELEE_ATTACK,  ANIM_SPEED_MELEE_ATTACK },
+		{ ANIM_TYPE::IDLE,          animSpeedIdle_ },
+		{ ANIM_TYPE::WALK,          animSpeedWalk_ },
+		{ ANIM_TYPE::CHARGE,        animSpeedCharge_ },
+		{ ANIM_TYPE::FLYING,        animSpeedFlying_ },
+		{ ANIM_TYPE::BREATH_ATTACK, animSpeedBreathAttack_ },
+		{ ANIM_TYPE::HOVER,         animSpeedHover_ },
+		{ ANIM_TYPE::TAKEOFF,       animSpeedTakeoff_ },
+		{ ANIM_TYPE::LANDING,       animSpeedLanding_ },
+		{ ANIM_TYPE::DIE,           animSpeedDie_ },
+		{ ANIM_TYPE::FLYING_ATTACK, animSpeedFlyingAttack_ },
+		{ ANIM_TYPE::ROAR,          animSpeedRoar_ },
+		{ ANIM_TYPE::MELEE_ATTACK,  animSpeedMeleeAttack_ },
 	};
 
 	// FBX内のアニメーション設定
@@ -218,16 +222,16 @@ void EnemyDragon::UpdateBodyColliders(bool isAction)
 		const int partTag = colliderCapsule->GetPartTag();
 		if (partTag == static_cast<int>(PART_TAG::BODY))
 		{
-			colliderCapsule->SetRadius(BODY_RADIUS);
-			tFramePos.y += BODY_COL_OFFSET_Y;
-			dFramePos.y += BODY_COL_OFFSET_Y;
+			colliderCapsule->SetRadius(bodyRadius_);
+			tFramePos.y += bodyColOffsetY_;
+			dFramePos.y += bodyColOffsetY_;
 		}
 		else if (partTag == static_cast<int>(PART_TAG::NECK)
 			|| partTag == static_cast<int>(PART_TAG::TAIL))
 		{
-			colliderCapsule->SetRadius(NECK_TAIL_RADIUS);
-			tFramePos.y += NECK_TAIL_COL_OFFSET_Y;
-			dFramePos.y += NECK_TAIL_COL_OFFSET_Y;
+			colliderCapsule->SetRadius(neckTailRadius_);
+			tFramePos.y += neckTailColOffsetY_;
+			dFramePos.y += neckTailColOffsetY_;
 		}
 
 		colliderCapsule->SetLocalPosTop(tFramePos);
@@ -264,7 +268,7 @@ void EnemyDragon::UpdateProcess(void)
 	const bool isAction = (state == STATE::CHARGE || state == STATE::MELEE_ATTACK);
 	UpdateBodyColliders(isAction);
 
-	SetFrameUserLocalPos(LOCK_POS, LOCK_FRAME_NO);
+	SetFrameUserLocalPos(lockPos_, lockFrameNo_);
 
 	// 武器更新
 	UpdateWeapons();
@@ -309,7 +313,7 @@ void EnemyDragon::UpdateHitCollider(void)
 			{
 				continue;
 			}
-			damage = DAMAGE_HIT_PLAYER_WEAPON;
+			damage = damageHitPlayerWeapon_;
 			hitPos = col->GetCenterPos();
 			break;
 		}
@@ -333,14 +337,14 @@ void EnemyDragon::ApplyDamage(const VECTOR& hitPos, float damageAmount)
 	// HP減算と無敵時間の設定
 	TakeDamage(damageAmount);
 	isInvincible_ = true;
-	invincibleTimer_ = INVINCIBLE_TIME;
+	invincibleTimer_ = invincibleTime_;
 
 	// 出血エフェクトの再生・座標・スケール設定
 	EffectManager::GetInstance().PlayEffect(
 		EffectManager::EFFECT_ID::BLOOD,
 		hitPos,
 		AsoUtility::VECTOR_ZERO,
-		EFFECT_BLOOD_SCALE);
+		effectBloodScale_);
 
 	// 被弾SEの再生
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_WEAPON_SE2);
@@ -354,26 +358,26 @@ void EnemyDragon::ChangeState(STATE state)
 
 EnemyDragon::STATE EnemyDragon::SelectGroundState(float diff) const
 {
-	if (GetRand(STATE_RAND) < AI_PROB_TAKEOFF)
+	if (GetRand(stateRand_) < aiProbTakeoff_)
 	{
 		return STATE::TAKEOFF;
 	}
 
-	if (diff < AI_DIST_NEAR)
+	if (diff < aiDistNear_)
 	{
-		return (GetRand(STATE_RAND) < AI_PROB_MELEE_IN_NEAR)
+		return (GetRand(stateRand_) < aiProbMeleeInNear_)
 			? STATE::MELEE_ATTACK
 			: STATE::CHARGE;
 	}
 
-	if (diff <= AI_DIST_FAR)
+	if (diff <= aiDistFar_)
 	{
-		const int rand = GetRand(STATE_RAND);
-		if (rand < AI_PROB_PATROL_IN_MID)
+		const int rand = GetRand(stateRand_);
+		if (rand < aiProbPatrolInMid_)
 		{
 			return STATE::PATROL;
 		}
-		if (rand < AI_PROB_CHARGE_IN_MID)
+		if (rand < aiProbChargeInMid_)
 		{
 			return STATE::CHARGE;
 		}
@@ -385,15 +389,15 @@ EnemyDragon::STATE EnemyDragon::SelectGroundState(float diff) const
 
 EnemyDragon::STATE EnemyDragon::SelectAirState(float diff) const
 {
-	if (GetRand(STATE_RAND) < AI_PROB_LANDING)
+	if (GetRand(stateRand_) < aiProbLanding_)
 	{
 		return STATE::LANDING;
 	}
-	if (diff < AI_DIST_MID)
+	if (diff < aiDistMid_)
 	{
 		return STATE::FALLING_ATTACK;
 	}
-	if (diff <= AI_DIST_FAR)
+	if (diff <= aiDistFar_)
 	{
 		return STATE::FLYING_ATTACK;
 	}
@@ -427,7 +431,7 @@ void EnemyDragon::ChangeStateIdle(void)
 {
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateIdle, this);
 	// ランダムな待機時間 (1.0f ～ 3.0f)
-	step_ = STATE_MIN_WAIT_TIME + static_cast<float>(GetRand(STATE_END_RAND));
+	step_ = stateMinWaitTime_ + static_cast<float>(GetRand(stateEndRand_));
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
 	// 待機アニメーション再生
@@ -442,9 +446,9 @@ void EnemyDragon::ChangeStateRoar(void)
 	// 咆哮エフェクト再生
 	effHandle_ = EffectManager::GetInstance().PlayEffect(
 		EffectManager::EFFECT_ID::ROAR,
-		MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH),
+		MV1GetFramePosition(transform_.modelId, frameNoMouth_),
 		AsoUtility::VECTOR_ZERO,
-		EFFECT_ROAR_SCALE);
+		effectRoarScale_);
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_ROAR);
 
@@ -458,7 +462,7 @@ void EnemyDragon::ChangeStateCharge(void)
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
 	// ランダムな待機時間 (1.0f ～ 3.0f)
-	step_ = STATE_MIN_WAIT_TIME + static_cast<float>(GetRand(STATE_END_RAND));
+	step_ = stateMinWaitTime_ + static_cast<float>(GetRand(stateEndRand_));
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_ROAR);
 
@@ -472,7 +476,7 @@ void EnemyDragon::ChangeStatePatrol(void)
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_WALK, true);
-	SoundManager::GetInstance().SetSpeed(SoundManager::SOUND_ID::ENEMY_WALK, SE_SPEED_PATROL);
+	SoundManager::GetInstance().SetSpeed(SoundManager::SOUND_ID::ENEMY_WALK, seSpeedPatrol_);
 
 	// 歩行アニメーション再生
 	animationController_->Play(static_cast<int>(ANIM_TYPE::WALK), true);
@@ -494,7 +498,7 @@ void EnemyDragon::ChangeStateFallingAttack(void)
 
 	// 落下攻撃アニメーション再生
 	animationController_->Play(static_cast<int>(ANIM_TYPE::FLYING_ATTACK), false);
-	animationController_->SetStep(FLYING_ATTACK_ANIM_STATE_TIME);
+	animationController_->SetStep(flyingAttackAnimStateTime_);
 }
 
 void EnemyDragon::ChangeStateFlyingAttack(void)
@@ -506,7 +510,7 @@ void EnemyDragon::ChangeStateFlyingAttack(void)
 
 	// 空中火球攻撃アニメーション再生
 	animationController_->Play(static_cast<int>(ANIM_TYPE::FLYING_ATTACK), false);
-	animationController_->SetStep(FLYING_ATTACK_ANIM_STATE_TIME);
+	animationController_->SetStep(flyingAttackAnimStateTime_);
 }
 
 void EnemyDragon::ChangeStateBreathAttack(void)
@@ -540,7 +544,7 @@ void EnemyDragon::ChangeStateHover(void)
 {
 	stateUpdate_ = std::bind(&EnemyDragon::UpdateHover, this);
 	// ランダムな待機時間 (1.0f ～ 3.0f)
-	step_ = STATE_MIN_WAIT_TIME + static_cast<float>(GetRand(STATE_END_RAND));
+	step_ = stateMinWaitTime_ + static_cast<float>(GetRand(stateEndRand_));
 	movePow_ = AsoUtility::VECTOR_ZERO;
 
 	// ホバリングアニメーション再生
@@ -588,7 +592,7 @@ void EnemyDragon::UpdateRoar(void)
 {
 	EffectManager::GetInstance().SetPos(
 		effHandle_,
-		MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH));
+		MV1GetFramePosition(transform_.modelId, frameNoMouth_));
 
 	if (animationController_->GetIsEnd())
 	{
@@ -611,7 +615,7 @@ void EnemyDragon::FireFireballAtTarget(void)
 		return;
 	}
 
-	VECTOR mouthPos = MV1GetFramePosition(transform_.modelId, FRAME_NO_MOUTH);
+	VECTOR mouthPos = MV1GetFramePosition(transform_.modelId, frameNoMouth_);
 	VECTOR dir = VNorm(VSub(*targetPos_, mouthPos));
 	if (WeaponBase* weaponFireball = FindWeapon(WeaponBase::WEAPON_TYPE::FIREBALL))
 	{
@@ -630,9 +634,9 @@ void EnemyDragon::UpdateApproachTarget(float speed, STATE nextState)
 		return;
 	}
 
-	const int rand = GetRand(STATE_END_RAND);
+	const int rand = GetRand(stateEndRand_);
 	const float diff = VSize(VSub(*targetPos_, transform_.pos));
-	if (diff <= ATTACK_RANGE_DISTANCES[rand])
+	if (diff <= attackRangeDistances_[rand])
 	{
 		ChangeState(nextState);
 		if (nextState == STATE::IDLE)
@@ -644,27 +648,27 @@ void EnemyDragon::UpdateApproachTarget(float speed, STATE nextState)
 
 void EnemyDragon::UpdatePatrol(void)
 {
-	UpdateApproachTarget(SPEED_MOVE, STATE::IDLE);
+	UpdateApproachTarget(speedMove_, STATE::IDLE);
 }
 
 void EnemyDragon::UpdateFallingAttack(void)
 {
 	// 空中高度を維持したまま落下攻撃モーションを進行
 	isJump_ = true;
-	transform_.pos.y = MAX_HEIGHT;
+	transform_.pos.y = maxHeight_;
 	moveDir_ = preMoveDir_;
 
 	const float currentStep = animationController_->GetPlayAnim().step;
 
 	// 発射ステップ到達時に口元から火球を発射
-	if (currentStep >= FLYING_ATTACK_FIRE_STEP && attackCnt_ == 0.0f)
+	if (currentStep >= flyingAttackFireStep_ && attackCnt_ == 0.0f)
 	{
 		attackCnt_ = 1.0f;
 		FireFireballAtTarget();
 	}
 
 	// モーション終了で空中ホバリング状態へ復帰
-	if (currentStep >= FLYING_ATTACK_END_STEP
+	if (currentStep >= flyingAttackEndStep_
 		|| animationController_->GetIsEnd())
 	{
 		ChangeState(STATE::HOVER);
@@ -675,20 +679,20 @@ void EnemyDragon::UpdateFlying(void)
 {
 	// 飛行高度を保ちつつターゲットへ接近
 	isJump_ = true;
-	transform_.pos.y = MAX_HEIGHT;
-	UpdateApproachTarget(SPEED_MOVE, STATE::HOVER);
+	transform_.pos.y = maxHeight_;
+	UpdateApproachTarget(speedMove_, STATE::HOVER);
 }
 
 void EnemyDragon::UpdateFlyingAttack(void)
 {
 	// 飛行高度を維持し、発射タイミングに合わせて火球を射出
 	isJump_ = true;
-	transform_.pos.y = MAX_HEIGHT;
+	transform_.pos.y = maxHeight_;
 	moveDir_ = preMoveDir_;
 
 	const float currentStep = animationController_->GetPlayAnim().step;
 
-	if (currentStep >= FLYING_ATTACK_FIRE_STEP && attackCnt_ == 0.0f)
+	if (currentStep >= flyingAttackFireStep_ && attackCnt_ == 0.0f)
 	{
 		attackCnt_ = 1.0f;
 		FireFireballAtTarget();
@@ -696,7 +700,7 @@ void EnemyDragon::UpdateFlyingAttack(void)
 
 	// 発射後のモーション完了でホバリングへ遷移
 	if (attackCnt_ > 0.0f
-		&& (currentStep >= FLYING_ATTACK_END_STEP
+		&& (currentStep >= flyingAttackEndStep_
 			|| animationController_->GetIsEnd()))
 	{
 		ChangeState(STATE::HOVER);
@@ -708,7 +712,7 @@ void EnemyDragon::UpdateBreathAttack(void)
 	moveDir_ = preMoveDir_;
 	const float currentStep = animationController_->GetPlayAnim().step;
 
-	if (currentStep >= BREATH_SE2_START_STEP && currentStep <= BREATH_SE2_END_STEP)
+	if (currentStep >= breathSe2StartStep_ && currentStep <= breathSe2EndStep_)
 	{
 		SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::ENEMY_BREATH1);
 		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_BREATH2);
@@ -717,11 +721,11 @@ void EnemyDragon::UpdateBreathAttack(void)
 	WeaponBase* weaponBreath = FindWeapon(WeaponBase::WEAPON_TYPE::BREATH);
 
 	// 終了ステップより前の時だけ攻撃ループを行う
-	if (currentStep >= BREATH_ATTACK_START_STEP && currentStep < BREATH_WEAPON_END_STEP)
+	if (currentStep >= breathAttackStartStep_ && currentStep < breathWeaponEndStep_)
 	{
-		if (attackCnt_ <= BREATH_ATTACK_DURATION)
+		if (attackCnt_ <= breathAttackDuration_)
 		{
-			animationController_->SetSpecificTime(BREATH_ANIM_LOOP_START, BREATH_ANIM_LOOP_END, true);
+			animationController_->SetSpecificTime(breathAnimLoopStart_, breathAnimLoopEnd_, true);
 			attackCnt_ += SceneManager::GetInstance().GetDeltaTime();
 			if (weaponBreath)
 			{
@@ -733,7 +737,7 @@ void EnemyDragon::UpdateBreathAttack(void)
 			animationController_->SetSpecificTime(0.0f, 0.0f, false);
 		}
 	}
-	else if (currentStep >= BREATH_WEAPON_END_STEP)
+	else if (currentStep >= breathWeaponEndStep_)
 	{
 		// ステップ40以降になったらブレスの根元を縮め始める
 		if (weaponBreath)
@@ -743,7 +747,7 @@ void EnemyDragon::UpdateBreathAttack(void)
 	}
 
 	// モーション終了で待機状態へ遷移
-	if (currentStep >= BREATH_ATTACK_END_STEP || animationController_->GetIsEnd())
+	if (currentStep >= breathAttackEndStep_ || animationController_->GetIsEnd())
 	{
 		if (weaponBreath)
 		{
@@ -758,14 +762,14 @@ void EnemyDragon::UpdateMeleeAttack(void)
 {
 	// 噛みつきSE再生区間なら攻撃SEを鳴らす
 	const float currentStep = animationController_->GetPlayAnim().step;
-	if (currentStep >= MELEE_ATTACK_SE_START_STEP
-		&& currentStep <= MELEE_ATTACK_COLLIDER)
+	if (currentStep >= meleeAttackSeStartStep_
+		&& currentStep <= meleeAttackCollider_)
 	{
 		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::ENEMY_ATTACK);
 	}
 
 	// 攻撃発生ステップ以降は向きを固定
-	if (currentStep >= MELEE_MOVE_DIR_LOCK_STEP)
+	if (currentStep >= meleeMoveDirLockStep_)
 	{
 		moveDir_ = preMoveDir_;
 	}
@@ -780,7 +784,7 @@ void EnemyDragon::UpdateMeleeAttack(void)
 void EnemyDragon::UpdateHover(void)
 {
 	// 空中高度を維持してホバリングタイマーを減算
-	transform_.pos.y = MAX_HEIGHT;
+	transform_.pos.y = maxHeight_;
 
 	step_ -= scnMng_.GetDeltaTime();
 	if (step_ < 0.0f)
@@ -793,9 +797,9 @@ void EnemyDragon::UpdateTakeOff(void)
 {
 	// 規定高度に達するまで上昇を続け、到達後に空中状態へ移行
 	isJump_ = true;
-	if (transform_.pos.y <= MAX_HEIGHT)
+	if (transform_.pos.y <= maxHeight_)
 	{
-		float jumpSpeed = TAKEOFF_SPEED * scnMng_.GetDeltaTime();
+		float jumpSpeed = takeoffSpeed_ * scnMng_.GetDeltaTime();
 		jumpPow_ = VAdd(jumpPow_, VScale(AsoUtility::DIR_U, jumpSpeed));
 		return;
 	}
@@ -842,4 +846,131 @@ void EnemyDragon::UpdateEnd(void)
 {
 	// 終了状態では直前の向きを維持して待機
 	moveDir_ = preMoveDir_;
+}
+
+void EnemyDragon::LoadParam(void)
+{
+	const Json& root = resMng_.GetJson(L"ENEMY_DRAGON_DATA");
+	if (!root.is_object())
+	{
+		return;
+	}
+
+	if (root.contains("transform"))
+	{
+		const auto& t = root["transform"];
+		defaultPos_ = JsonUtility::GetVector(t, "defaultPos", defaultPos_);
+		scale_ = JsonUtility::GetFloat(t, "scale", scale_);
+		if (t.contains("defaultLocalRotDeg") && t["defaultLocalRotDeg"].is_object())
+		{
+			VECTOR deg = JsonUtility::GetVector(t, "defaultLocalRotDeg", { 0.0f, 180.0f, 0.0f });
+			defaultLocalRot_ = {
+				AsoUtility::Deg2RadF(deg.x),
+				AsoUtility::Deg2RadF(deg.y),
+				AsoUtility::Deg2RadF(deg.z)
+			};
+		}
+		maxHeight_ = JsonUtility::GetFloat(t, "maxHeight", maxHeight_);
+	}
+
+	if (root.contains("status"))
+	{
+		const auto& s = root["status"];
+		maxHp_ = JsonUtility::GetFloat(s, "maxHp", maxHp_);
+		damageHitPlayerWeapon_ = JsonUtility::GetFloat(s, "damageHitPlayerWeapon", damageHitPlayerWeapon_);
+		invincibleTime_ = JsonUtility::GetFloat(s, "invincibleTime", invincibleTime_);
+		takeoffSpeed_ = JsonUtility::GetFloat(s, "takeoffSpeed", takeoffSpeed_);
+		speedMove_ = JsonUtility::GetFloat(s, "speedMove", speedMove_);
+		speedDash_ = JsonUtility::GetFloat(s, "speedDash", speedDash_);
+	}
+
+	if (root.contains("animation"))
+	{
+		const auto& a = root["animation"];
+		animSpeedIdle_ = JsonUtility::GetFloat(a, "speedIdle", animSpeedIdle_);
+		animSpeedWalk_ = JsonUtility::GetFloat(a, "speedWalk", animSpeedWalk_);
+		animSpeedCharge_ = JsonUtility::GetFloat(a, "speedCharge", animSpeedCharge_);
+		animSpeedFlying_ = JsonUtility::GetFloat(a, "speedFlying", animSpeedFlying_);
+		animSpeedBreathAttack_ = JsonUtility::GetFloat(a, "speedBreathAttack", animSpeedBreathAttack_);
+		animSpeedHover_ = JsonUtility::GetFloat(a, "speedHover", animSpeedHover_);
+		animSpeedTakeoff_ = JsonUtility::GetFloat(a, "speedTakeoff", animSpeedTakeoff_);
+		animSpeedLanding_ = JsonUtility::GetFloat(a, "speedLanding", animSpeedLanding_);
+		animSpeedDie_ = JsonUtility::GetFloat(a, "speedDie", animSpeedDie_);
+		animSpeedFlyingAttack_ = JsonUtility::GetFloat(a, "speedFlyingAttack", animSpeedFlyingAttack_);
+		animSpeedRoar_ = JsonUtility::GetFloat(a, "speedRoar", animSpeedRoar_);
+		animSpeedMeleeAttack_ = JsonUtility::GetFloat(a, "speedMeleeAttack", animSpeedMeleeAttack_);
+		lockFrameNo_ = JsonUtility::GetInt(a, "lockFrameNo", lockFrameNo_);
+		lockPos_ = JsonUtility::GetVector(a, "lockPos", lockPos_);
+	}
+
+	if (root.contains("ai"))
+	{
+		const auto& ai = root["ai"];
+		aiDistNear_ = JsonUtility::GetFloat(ai, "distNear", aiDistNear_);
+		aiDistMid_ = JsonUtility::GetFloat(ai, "distMid", aiDistMid_);
+		aiDistFar_ = JsonUtility::GetFloat(ai, "distFar", aiDistFar_);
+		aiProbTakeoff_ = JsonUtility::GetInt(ai, "probTakeoff", aiProbTakeoff_);
+		aiProbMeleeInNear_ = JsonUtility::GetInt(ai, "probMeleeInNear", aiProbMeleeInNear_);
+		aiProbPatrolInMid_ = JsonUtility::GetInt(ai, "probPatrolInMid", aiProbPatrolInMid_);
+		aiProbChargeInMid_ = JsonUtility::GetInt(ai, "probChargeInMid", aiProbChargeInMid_);
+		aiProbLanding_ = JsonUtility::GetInt(ai, "probLanding", aiProbLanding_);
+		stateRand_ = JsonUtility::GetInt(ai, "stateRand", stateRand_);
+		stateMinWaitTime_ = JsonUtility::GetFloat(ai, "stateMinWaitTime", stateMinWaitTime_);
+		stateEndRand_ = JsonUtility::GetInt(ai, "stateEndRand", stateEndRand_);
+		if (ai.contains("attackRangeDistances") && ai["attackRangeDistances"].is_array() && !ai["attackRangeDistances"].empty())
+		{
+			attackRangeDistances_.clear();
+			for (const auto& item : ai["attackRangeDistances"])
+			{
+				attackRangeDistances_.push_back(JsonUtility::ToFloat(item));
+			}
+		}
+	}
+
+	if (root.contains("attack"))
+	{
+		const auto& atk = root["attack"];
+		flyingAttackAnimStateTime_ = JsonUtility::GetFloat(atk, "flyingAttackAnimStateTime", flyingAttackAnimStateTime_);
+		flyingAttackFireStep_ = JsonUtility::GetFloat(atk, "flyingAttackFireStep", flyingAttackFireStep_);
+		flyingAttackEndStep_ = JsonUtility::GetFloat(atk, "flyingAttackEndStep", flyingAttackEndStep_);
+		breathSe2StartStep_ = JsonUtility::GetFloat(atk, "breathSe2StartStep", breathSe2StartStep_);
+		breathSe2EndStep_ = JsonUtility::GetFloat(atk, "breathSe2EndStep", breathSe2EndStep_);
+		breathAttackStartStep_ = JsonUtility::GetFloat(atk, "breathAttackStartStep", breathAttackStartStep_);
+		breathAnimLoopStart_ = JsonUtility::GetFloat(atk, "breathAnimLoopStart", breathAnimLoopStart_);
+		breathAnimLoopEnd_ = JsonUtility::GetFloat(atk, "breathAnimLoopEnd", breathAnimLoopEnd_);
+		breathAttackDuration_ = JsonUtility::GetFloat(atk, "breathAttackDuration", breathAttackDuration_);
+		breathWeaponEndStep_ = JsonUtility::GetFloat(atk, "breathWeaponEndStep", breathWeaponEndStep_);
+		breathAttackEndStep_ = JsonUtility::GetFloat(atk, "breathAttackEndStep", breathAttackEndStep_);
+		meleeAttackSeStartStep_ = JsonUtility::GetFloat(atk, "meleeAttackSeStartStep", meleeAttackSeStartStep_);
+		meleeMoveDirLockStep_ = JsonUtility::GetFloat(atk, "meleeMoveDirLockStep", meleeMoveDirLockStep_);
+		meleeAttackCollider_ = JsonUtility::GetFloat(atk, "meleeAttackColliderStep", meleeAttackCollider_);
+	}
+
+	if (root.contains("collider"))
+	{
+		const auto& col = root["collider"];
+		colLineStartLocalPos_ = JsonUtility::GetVector(col, "lineStartLocalPos", colLineStartLocalPos_);
+		colLineEndLocalPos_ = JsonUtility::GetVector(col, "lineEndLocalPos", colLineEndLocalPos_);
+		colCapsuleTopLocalPos_ = JsonUtility::GetVector(col, "capsuleTopLocalPos", colCapsuleTopLocalPos_);
+		colCapsuleDownLocalPos_ = JsonUtility::GetVector(col, "capsuleDownLocalPos", colCapsuleDownLocalPos_);
+		colCapsuleRadius_ = JsonUtility::GetFloat(col, "capsuleRadius", colCapsuleRadius_);
+		hitRadius_ = JsonUtility::GetFloat(col, "hitRadius", hitRadius_);
+		bodyRadius_ = JsonUtility::GetFloat(col, "bodyRadius", bodyRadius_);
+		neckTailRadius_ = JsonUtility::GetFloat(col, "neckTailRadius", neckTailRadius_);
+		bodyColOffsetY_ = JsonUtility::GetFloat(col, "bodyColOffsetY", bodyColOffsetY_);
+		neckTailColOffsetY_ = JsonUtility::GetFloat(col, "neckTailColOffsetY", neckTailColOffsetY_);
+	}
+
+	if (root.contains("effectAndSound"))
+	{
+		const auto& es = root["effectAndSound"];
+		seSpeedPatrol_ = JsonUtility::GetFloat(es, "seSpeedPatrol", seSpeedPatrol_);
+		frameNoMouth_ = JsonUtility::GetInt(es, "frameNoMouth", frameNoMouth_);
+		effectRoarScale_ = JsonUtility::GetVector(es, "effectRoarScale", effectRoarScale_);
+		effectChargeScale_ = JsonUtility::GetVector(es, "effectChargeScale", effectChargeScale_);
+		effectBloodScale_ = JsonUtility::GetVector(es, "effectBloodScale", effectBloodScale_);
+	}
+
+	// 初期ステータスへ反映
+	hp_ = maxHp_;
 }

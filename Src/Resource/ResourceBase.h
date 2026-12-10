@@ -1,11 +1,10 @@
-ï»¿#pragma once
-#include <string>
+#pragma once
 
 class ResourceBase
 {
 public:
 
-	// ãƒªã‚½ãƒ¼ã‚¹ã‚¿ã‚¤ãƒ—
+	// ƒŠƒ\[ƒXƒ^ƒCƒv
 	enum class TYPE
 	{
 		NONE,
@@ -15,41 +14,37 @@ public:
 		FONT,
 		EFFEKSEER,
 		SOUND,
+		JSON,
+		MAX,
 	};
 
-	// ã‚³ãƒ³ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	// ƒRƒ“ƒXƒgƒ‰ƒNƒ^
 	ResourceBase(TYPE type, const std::wstring& path);
 
-	// ãƒ‡ã‚¹ãƒˆãƒ©ã‚¯ã‚¿
+	// ƒfƒXƒgƒ‰ƒNƒ^
 	virtual ~ResourceBase(void) = default;
 
-	// èª­ã¿è¾¼ã¿
+	// “Ç‚İ‚İ
 	virtual void Load(void) = 0;
 
-	// ã‚µã‚¤ã‚ºãƒ»å¤ªã•æŒ‡å®šèª­ã¿è¾¼ã¿ï¼ˆãƒ•ã‚©ãƒ³ãƒˆç”¨ï¼‰
-	virtual int Load(int, int) { return -1; }
-
-	// è¤‡è£½ï¼ˆãƒ¢ãƒ‡ãƒ«ç”¨ï¼‰
-	virtual int Duplicate(void) { return -1; }
-
-	// è§£æ”¾
+	// ‰ğ•ú
 	virtual void Release(void) = 0;
 
-	// ãƒªã‚½ãƒ¼ã‚¹ã‚¿ã‚¤ãƒ—ã®å–å¾—
+	// ƒŠƒ\[ƒXƒ^ƒCƒv‚Ìæ“¾
 	TYPE GetType(void) const { return type_; }
 
-	// ãƒªã‚½ãƒ¼ã‚¹ã®èª­ã¿è¾¼ã¿å…ˆãƒ‘ã‚¹
+	// ƒŠƒ\[ƒX‚Ì“Ç‚İ‚İæƒpƒX
 	const std::wstring& GetPath(void) const { return path_; }
 
-	// å„ç¨®ãƒãƒ³ãƒ‰ãƒ«ã®å–å¾—ç”¨
+	// Šeíƒnƒ“ƒhƒ‹‚Ìæ“¾—p
 	int handleId_;
 
 protected:
 
-	// ãƒªã‚½ãƒ¼ã‚¹ã‚¿ã‚¤ãƒ—
+	// ƒŠƒ\[ƒXƒ^ƒCƒv
 	TYPE type_;
 
-	// ãƒªã‚½ãƒ¼ã‚¹ã®èª­ã¿è¾¼ã¿å…ˆ
+	// ƒŠƒ\[ƒX‚Ì“Ç‚İ‚İæ
 	std::wstring path_;
 
 };

@@ -1,4 +1,5 @@
-﻿#include "../Object/Common/Transform.h"
+﻿#include "pch.h"
+#include "../Object/Common/Transform.h"
 #include "AsoUtility.h"
 #include "MatrixUtility.h"
 #include "ModelFrameUtility.h"

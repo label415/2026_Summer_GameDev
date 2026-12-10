@@ -1,4 +1,5 @@
-﻿#include "../Application.h"
+﻿#include "pch.h"
+#include "../Application.h"
 #include "../Manager/Common/InputManager.h"
 #include "../Manager/Common/ResourceManager.h"
 #include "../Manager/Game/UIManager.h"
@@ -33,7 +34,7 @@ void MenuSceneBase::InitMenuUI(
 	constexpr Vector2F halfScreen = Application::HALF_SCREEN_SIZE;
 
 	// 選択カーソルImgUIの登録
-	int selectHandle = resMng_.Load(ResourceManager::SRC::UI_SELECTION_CURSOR).handleId_;
+	int selectHandle = resMng_.Load(L"UI_SELECTION_CURSOR").handleId_;
 	uiManager_->Add(
 		UI_ID_CURSOR,
 		std::make_unique<ImgUI>(

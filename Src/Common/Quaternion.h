@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <cmath>
-#include <DxLib.h>
-#include <algorithm>
 class Quaternion
 {
 public:

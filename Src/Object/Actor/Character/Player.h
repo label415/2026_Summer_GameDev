@@ -1,12 +1,10 @@
 ﻿#pragma once
-#include <map>
-#include <vector>
-#include <functional>
 #include "CharacterBase.h"
 
 class Camera;
 class WeaponBase;
 class ColliderCapsule;
+class ColliderLine;
 
 class Player : public CharacterBase
 {
@@ -109,108 +107,6 @@ public:
 
 	};
 
-	// 初期Y軸角度
-	static constexpr float ANGLE_AXIS_Y = 180.0f;
-	// 回避Y軸角度
-	static constexpr float AVOIDANCE_ANGLE_AXIS_Y = 100.0f;
-
-	// 移動速度(通常)
-	static constexpr float SPEED_MOVE = 8.0f;
-	// 移動速度(ダッシュ)
-	static constexpr float SPEED_DASH = 12.0f;
-	// 移動速度(回避)
-	static constexpr float SPEED_EVASION = 16.0f;
-
-	// スタミナ回復速度
-	static constexpr float RECOVERY_ST_SPEED = 20.0f;
-	// ダッシュ時スタミナ消費量
-	static constexpr float CONSUMPTION_ST_FAST_RUN = 20.0f;
-	// 回避時スタミナ消費量
-	static constexpr float CONSUMPTION_ST_EVASION = 40.0f;
-	// 攻撃時スタミナ消費量
-	static constexpr float CONSUMPTION_ST_ATTACK = 23.0f;
-	// スタミナ枯渇時のクールタイム
-	static constexpr float STAMINA_COOL_TIME = 2.0f;
-
-	// 敵本体接触時の被ダメージ
-	static constexpr float DAMAGE_ENEMY_BODY = 20.0f;
-	// 敵武器接触時の被ダメージ
-	static constexpr float DAMAGE_ENEMY_WEAPON = 35.0f;
-
-	// HP回復アイテム使用時の回復量
-	static constexpr float HEAL_HP_AMOUNT = 40.0f;
-	// 回復ボトル初期所持数
-	static constexpr int INITIAL_RECOVERY_BOTTLE_COUNT = 6;
-	// 1回あたりの回復ボトル消費量
-	static constexpr int CONSUME_RECOVERY_BOTTLE_COUNT = 1;
-
-	// 被弾時出血エフェクトスケール
-	static constexpr VECTOR EFFECT_BLOOD_SCALE = { 5.0f, 5.0f, 5.0f };
-	// 回復エフェクトスケール
-	static constexpr float EFFECT_RECOVERY_SCALE = 10.0f;
-	// 回復エフェクトY軸オフセット
-	static constexpr float EFFECT_RECOVERY_OFFSET_Y = 100.0f;
-
-	// ターゲット追従時の回転Slerp補間係数
-	static constexpr float ROT_TARGET_SLERP_RATE = 0.1f;
-	// 攻撃踏み込み時のLerp補間係数
-	static constexpr float ATTACK_STEP_LERP_RATE = 0.2f;
-
-	// アニメーション再生速度(FPS)
-	static constexpr float ANIM_SPEED_IDLE = 30.0f;
-	static constexpr float ANIM_SPEED_RUN = 25.0f;
-	static constexpr float ANIM_SPEED_FAST_RUN = 30.0f;
-	static constexpr float ANIM_SPEED_ATTACK_1 = 40.0f;
-	static constexpr float ANIM_SPEED_ATTACK_2 = 40.0f;
-	static constexpr float ANIM_SPEED_ATTACK_3 = 40.0f;
-	static constexpr float ANIM_SPEED_EVASION = 80.0f;
-	static constexpr float ANIM_SPEED_DOWN = 50.0f;
-	static constexpr float ANIM_SPEED_UP = 100.0f;
-	static constexpr float ANIM_SPEED_RECOVERY = 40.0f;
-
-	// 攻撃時SE再生ステップ
-	static constexpr float ATTACK_SE_TRIGGER_STEP = 10.0f;
-	// 回復アクション発動ステップ
-	static constexpr float RECOVERY_TRIGGER_STEP = 10.0f;
-
-	// コンボ1 (横切り)
-	static constexpr float COMBO1_STEP_INPUT_START = 20.0f;
-	static constexpr float COMBO1_STEP_INPUT_END = 50.0f;
-	static constexpr float COMBO1_STEP_COL_START = 15.0f;
-	static constexpr float COMBO1_STEP_COL_END = 38.0f;
-	static constexpr float COMBO1_STEP_INTERRUPT = 55.0f;
-	static constexpr float COMBO1_MOVE_SPEED = 8.0f;
-
-	// コンボ2 (縦切り)
-	static constexpr float COMBO2_STEP_INPUT_START = 15.0f;
-	static constexpr float COMBO2_STEP_INPUT_END = 40.0f;
-	static constexpr float COMBO2_STEP_COL_START = 18.0f;
-	static constexpr float COMBO2_STEP_COL_END = 32.0f;
-	static constexpr float COMBO2_STEP_INTERRUPT = 50.0f;
-	static constexpr float COMBO2_MOVE_SPEED = 5.0f;
-
-	// コンボ3 (回転)
-	static constexpr float COMBO3_STEP_INPUT_START = 0.0f;
-	static constexpr float COMBO3_STEP_INPUT_END = 0.0f;
-	static constexpr float COMBO3_STEP_COL_START = 26.0f;
-	static constexpr float COMBO3_STEP_COL_END = 34.0f;
-	static constexpr float COMBO3_STEP_INTERRUPT = 95.0f;
-	static constexpr float COMBO3_MOVE_SPEED = 12.0f;
-
-	// 武器アタッチ先フレーム番号
-	static constexpr int WEAPON_ATTACH_FRAME_NO = 48;
-	// 被弾エフェクト発生フレーム番号
-	static constexpr int HIT_EFFECT_FRAME_NO = 2;
-	// 起き上がり時LockPosのY軸上昇速度
-	static constexpr float UP_LOCK_POS_Y_ADD = 0.7f;
-
-	// スタミナ上限・下限値
-	static constexpr float MAX_ST = 100.0f;
-	static constexpr float MIN_ST = -15.0f;
-
-	// 初期スポーン位置
-	static constexpr VECTOR INITIAL_POS = { 0.0f, 0.0f, -1000.0f };
-
 	// コンストラクタ
 	Player(void);
 
@@ -257,31 +153,62 @@ protected:
 
 private:
 
-	// アニメーションを固定化する座標
-	static constexpr VECTOR LOCK_POS1 = { 0.0f, 78.0f, 0.0f };
-	static constexpr VECTOR LOCK_POS2 = { 0.0f, 20.0f, 0.0f };
-	static constexpr VECTOR LOCK_POS4 = { 0.0f, 30.0f, 0.0f };
+	// パラメータ変数（JSON読み込み）
+	VECTOR initialPos_ = { 0.0f, 0.0f, -1000.0f };
+	float angleAxisY_ = 180.0f;
+	float avoidanceAngleAxisY_ = 100.0f;
 
-	// アニメーションを固定化するフレーム
-	static constexpr int LOCK_FRAME_NO = 0;
+	float maxSt_ = 100.0f;
+	float minSt_ = -15.0f;
+	float recoveryStSpeed_ = 20.0f;
+	float consumptionStFastRun_ = 20.0f;
+	float consumptionStEvasion_ = 40.0f;
+	float consumptionStAttack_ = 23.0f;
+	float staminaCoolTime_ = 2.0f;
+	float invincibleTime_ = 2.0f;
+	float healHpAmount_ = 40.0f;
+	int initialRecoveryBottleCount_ = 6;
+	int consumeRecoveryBottleCount_ = 1;
 
-	// 衝突判定用線分開始
-	static constexpr VECTOR COL_LINE_START_LOCAL_POS = { 0.0f, 80.0f, 0.0f };
-	// 衝突判定用線分終了
-	static constexpr VECTOR COL_LINE_END_LOCAL_POS = { 0.0f, -10.0f, 0.0f };
+	float speedMove_ = 8.0f;
+	float speedDash_ = 12.0f;
+	float speedEvasion_ = 16.0f;
 
-	// 衝突判定用カプセル上部球体
-	static constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 110.0f, 0.0f };
-	// 衝突判定用カプセル下部球体
-	static constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 30.0f, 0.0f };
-	// 衝突判定用カプセル球体半径
-	static constexpr float COL_CAPSULE_RADIUS = 20.0f;
 
-	// 無敵時間
-	static constexpr float INVINCIBLE_TIME = 2.0f;
+	float rotTargetSlerpRate_ = 0.1f;
+	float attackStepLerpRate_ = 0.2f;
+
+
+
+	float damageEnemyBody_ = 20.0f;
+	float damageEnemyWeapon_ = 35.0f;
+
+
+	// アニメーションスピード
+	std::map<int, float> animSpeed_;
+	int lockFrameNo_ = 0;
+	VECTOR lockPos1_ = { 0.0f, 78.0f, 0.0f };
+	VECTOR lockPos2_ = { 0.0f, 20.0f, 0.0f };
+	VECTOR lockPos4_ = { 0.0f, 30.0f, 0.0f };
+	float upLockPosYAdd_ = 0.7f;
+
+	// コライダーのパラメータ
+	ColliderCapsule::Parame capsuleParam_;
+	ColliderLine::Parame lineParam_;
+
+	float attackSeTriggerStep_ = 10.0f;
+	float recoveryTriggerStep_ = 10.0f;
+	int weaponAttachFrameNo_ = 48;
+	int hitEffectFrameNo_ = 2;
+	VECTOR effectBloodScale_ = { 5.0f, 5.0f, 5.0f };
+	float effectRecoveryScale_ = 10.0f;
+	float effectRecoveryOffsetY_ = 100.0f;
 
 	// 攻撃コンボデータ
 	std::map<STATE_ATTACK_COMBO, AttackCombo> atkComboData_;
+
+	// JSONからパラメータを読み込む
+	void LoadParam(void);
 
 	// 本体カプセルコライダー
 	std::shared_ptr<ColliderCapsule> capsuleCollider_;

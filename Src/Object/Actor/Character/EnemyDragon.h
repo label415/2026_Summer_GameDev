@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <string>
-#include <vector>
 #include "CharacterBase.h"
 
 class ColliderCapsule;
@@ -57,7 +55,8 @@ public:
 	};
 
 	// 各部位のタグ
-	enum class PART_TAG {
+	enum class PART_TAG
+	{
 		HEAD,
 		TAIL,
 		BODY,
@@ -75,82 +74,6 @@ public:
 		// 下部フレーム番号
 		int down;
 	};
-
-	// アニメーション再生速度
-	static constexpr float ANIM_SPEED_IDLE = 30.0f;
-	static constexpr float ANIM_SPEED_WALK = 30.0f;
-	static constexpr float ANIM_SPEED_CHARGE = 50.0f;
-	static constexpr float ANIM_SPEED_FLYING = 30.0f;
-	static constexpr float ANIM_SPEED_BREATH_ATTACK = 17.0f;
-	static constexpr float ANIM_SPEED_HOVER = 30.0f;
-	static constexpr float ANIM_SPEED_TAKEOFF = 30.0f;
-	static constexpr float ANIM_SPEED_LANDING = 30.0f;
-	static constexpr float ANIM_SPEED_DIE = 30.0f;
-	static constexpr float ANIM_SPEED_FLYING_ATTACK = 15.0f;
-	static constexpr float ANIM_SPEED_ROAR = 30.0f;
-	static constexpr float ANIM_SPEED_MELEE_ATTACK = 20.0f;
-
-	// サウンドピッチ
-	static constexpr float SE_SPEED_PATROL = 1.2f;
-
-	// エフェクト定数
-	static constexpr VECTOR EFFECT_ROAR_SCALE = { 250.0f, 250.0f, 250.0f };
-	static constexpr VECTOR EFFECT_CHARGE_SCALE = { 150.0f, 150.0f, 150.0f };
-	static constexpr VECTOR EFFECT_BLOOD_SCALE = { 7.5f, 7.5f, 7.5f };
-
-	// AI行動判定閾値
-	static constexpr float AI_DIST_NEAR = 800.0f;
-	static constexpr float AI_DIST_MID = 1000.0f;
-	static constexpr float AI_DIST_FAR = 2000.0f;
-
-	// AI行動確率閾値
-	static constexpr int AI_PROB_TAKEOFF = 30;
-	static constexpr int AI_PROB_MELEE_IN_NEAR = 40;
-	static constexpr int AI_PROB_PATROL_IN_MID = 20;
-	static constexpr int AI_PROB_CHARGE_IN_MID = 60;
-	static constexpr int AI_PROB_LANDING = 20;
-
-	// 空中ブレス
-	static constexpr float FLYING_ATTACK_ANIM_STATE_TIME = 90.0f;
-	static constexpr float FLYING_ATTACK_FIRE_STEP = 120.0f;
-	static constexpr float FLYING_ATTACK_END_STEP = 180.0f;
-
-	// 地上ブレス
-	static constexpr float BREATH_SE2_START_STEP = 24.0f;
-	static constexpr float BREATH_SE2_END_STEP = 26.0f;
-	static constexpr float BREATH_ATTACK_START_STEP = 27.0f;
-	static constexpr float BREATH_ANIM_LOOP_START = 27.0f;
-	static constexpr float BREATH_ANIM_LOOP_END = 30.0f;
-	static constexpr float BREATH_ATTACK_DURATION = 2.0f;
-	static constexpr float BREATH_WEAPON_END_STEP = 40.0f;
-	static constexpr float BREATH_ATTACK_END_STEP = 60.0f;
-
-	// 噛みつき攻撃
-	static constexpr float MELEE_ATTACK_SE_START_STEP = 20.0f;
-	static constexpr float MELEE_MOVE_DIR_LOCK_STEP = 20.0f;
-
-	// 上昇時の上昇速度
-	static constexpr float TAKEOFF_SPEED = 690.0f;
-
-	// 口元フレーム
-	static constexpr int FRAME_NO_MOUTH = 28;
-
-	// 首・尻尾の半径
-	static constexpr float NECK_TAIL_RADIUS = 80.0f;
-	// 胴体コライダのY軸オフセット
-	static constexpr float BODY_COL_OFFSET_Y = -90.0f;
-	// 首・尻尾コライダのY軸オフセット
-	static constexpr float NECK_TAIL_COL_OFFSET_Y = -50.0f;
-
-	// プレイヤー攻撃による被ダメージ量
-	static constexpr float DAMAGE_HIT_PLAYER_WEAPON = 8.0f;
-
-	// 行動乱数
-	static constexpr int STATE_RAND = 100;
-
-	// 行動終了までの最小待機時間・乱数幅
-	static constexpr float STATE_MIN_WAIT_TIME = 1.0f;
-	static constexpr int STATE_END_RAND = 2;
 
 	// コンストラクタ
 	EnemyDragon(void);
@@ -192,49 +115,77 @@ protected:
 
 private:
 
-	// 初期出現座標
-	static constexpr VECTOR DEFAULT_POS = { 0.0f, 60.0f, 800.0f };
+	// パラメータ変数（JSON読み込み）
+	VECTOR defaultPos_ = { 0.0f, 60.0f, 800.0f };
+	float scale_ = 0.4f;
+	VECTOR defaultLocalRot_ = { 0.0f, 180.0f * AsoUtility::DEG2RAD, 0.0f };
+	float maxHeight_ = 500.0f;
 
-	// モデルの大きさ
-	static constexpr float SCALE = 0.4f;
-	// モデルの回転調整
-	static constexpr VECTOR DEFAULT_LOCAL_ROT =
-	{ 0.0f, 180.0f * AsoUtility::DEG2RAD, 0.0f };
+	float damageHitPlayerWeapon_ = 8.0f;
+	float invincibleTime_ = 1.0f;
+	float takeoffSpeed_ = 690.0f;
+	float speedMove_ = 10.0f;
+	float speedDash_ = 20.0f;
 
-	// 地面衝突判定用線分開始
-	static constexpr VECTOR COL_LINE_START_LOCAL_POS = { 0.0f, 80.0f, 0.0f };
-	// 地面衝突判定用線分終了
-	static constexpr VECTOR COL_LINE_END_LOCAL_POS = { 0.0f, -10.0f, 0.0f };
+	float animSpeedIdle_ = 30.0f;
+	float animSpeedWalk_ = 30.0f;
+	float animSpeedCharge_ = 50.0f;
+	float animSpeedFlying_ = 30.0f;
+	float animSpeedBreathAttack_ = 17.0f;
+	float animSpeedHover_ = 30.0f;
+	float animSpeedTakeoff_ = 30.0f;
+	float animSpeedLanding_ = 30.0f;
+	float animSpeedDie_ = 30.0f;
+	float animSpeedFlyingAttack_ = 15.0f;
+	float animSpeedRoar_ = 30.0f;
+	float animSpeedMeleeAttack_ = 20.0f;
+	int lockFrameNo_ = 1;
+	VECTOR lockPos_ = { 0.0f, 2.0f, 0.0f };
 
-	// 地面衝突判定用カプセル上部球体
-	static constexpr VECTOR COL_CAPSULE_TOP_LOCAL_POS = { 0.0f, 110.0f, 300.0f };
-	// 地面衝突判定用カプセル下部球体
-	static constexpr VECTOR COL_CAPSULE_DOWN_LOCAL_POS = { 0.0f, 110.0f, -300.0f };
-	// 地面衝突判定用カプセル球体半径
-	static constexpr float COL_CAPSULE_RADIUS = 200.0f;
+	float aiDistNear_ = 800.0f;
+	float aiDistMid_ = 1000.0f;
+	float aiDistFar_ = 2000.0f;
+	int aiProbTakeoff_ = 30;
+	int aiProbMeleeInNear_ = 40;
+	int aiProbPatrolInMid_ = 20;
+	int aiProbChargeInMid_ = 60;
+	int aiProbLanding_ = 20;
+	int stateRand_ = 100;
+	float stateMinWaitTime_ = 1.0f;
+	int stateEndRand_ = 2;
+	std::vector<float> attackRangeDistances_ = { 500.0f, 1000.0f, 1500.0f };
 
-	// 攻撃判定用カプセル球体半径
-	static constexpr float HIT_RADIUS = 50.0f;
+	float flyingAttackAnimStateTime_ = 90.0f;
+	float flyingAttackFireStep_ = 120.0f;
+	float flyingAttackEndStep_ = 180.0f;
+	float breathSe2StartStep_ = 24.0f;
+	float breathSe2EndStep_ = 26.0f;
+	float breathAttackStartStep_ = 27.0f;
+	float breathAnimLoopStart_ = 27.0f;
+	float breathAnimLoopEnd_ = 30.0f;
+	float breathAttackDuration_ = 2.0f;
+	float breathWeaponEndStep_ = 40.0f;
+	float breathAttackEndStep_ = 60.0f;
+	float meleeAttackSeStartStep_ = 20.0f;
+	float meleeMoveDirLockStep_ = 20.0f;
+	float meleeAttackCollider_ = 22.0f;
 
-	// 胴体衝突判定用カプセル球体半径
-	static constexpr float BODY_RADIUS = 100.0f;
+	VECTOR colLineStartLocalPos_ = { 0.0f, 80.0f, 0.0f };
+	VECTOR colLineEndLocalPos_ = { 0.0f, -10.0f, 0.0f };
+	VECTOR colCapsuleTopLocalPos_ = { 0.0f, 110.0f, 300.0f };
+	VECTOR colCapsuleDownLocalPos_ = { 0.0f, 110.0f, -300.0f };
+	float colCapsuleRadius_ = 200.0f;
+	float hitRadius_ = 50.0f;
+	float bodyRadius_ = 100.0f;
+	float neckTailRadius_ = 80.0f;
+	float bodyColOffsetY_ = -90.0f;
+	float neckTailColOffsetY_ = -50.0f;
 
-	// 最高高度
-	static constexpr float MAX_HEIGHT = 500.0f;
-
-	// 噛みつき攻撃判定発生時間
-	static constexpr float MELEE_ATTACK_COLLIDER = 22.0f;
-
-	// アニメーションを固定化する座標
-	static constexpr VECTOR LOCK_POS = { 0.0f, 2.0f, 0.0f };
-
-	// アニメーションを固定化するフレーム
-	static constexpr int LOCK_FRAME_NO = 1;
-
-	// 移動速度(通常)
-	static constexpr float SPEED_MOVE = 10.0f;
-	// 移動速度(ダッシュ)
-	static constexpr float SPEED_DASH = 20.0f;
+	float seSpeedPatrol_ = 1.2f;
+	int frameNoMouth_ = 28;
+	VECTOR effectRoarScale_ = { 250.0f, 250.0f, 250.0f };
+	VECTOR effectChargeScale_ = { 150.0f, 150.0f, 150.0f };
+	VECTOR effectBloodScale_ = { 7.5f, 7.5f, 7.5f };
 
 	// 各部位のフレーム
 	static constexpr FramePair ENEMY_CAPSULE_FRAMES[] =
@@ -253,8 +204,8 @@ private:
 		{ PART_TAG::LEG, 2, 4 }, { PART_TAG::LEG, 111, 113 }
 	};
 
-	// ボスの選択距離
-	static constexpr float ATTACK_RANGE_DISTANCES[] = { 500.0f, 1000.0f, 1500.0f };
+	// 選択距離の最大インデックス
+	// ボスの選択距離定数は attackRangeDistances_ へ移動
 
 	// 属性
 	ATTRIBUTE attribute_;
@@ -313,9 +264,6 @@ private:
 	// 前回の移動方向
 	VECTOR preMoveDir_;
 
-	// 被弾後の無敵時間
-	static constexpr float INVINCIBLE_TIME = 1.0f;
-
 	// 被ダメージ適用処理
 	void ApplyDamage(const VECTOR& hitPos, float damageAmount);
 
@@ -334,5 +282,8 @@ private:
 
 	// 指定種別の武器を取得
 	WeaponBase* FindWeapon(WeaponBase::WEAPON_TYPE type) const;
+
+	// JSONからパラメータを読み込む
+	void LoadParam(void);
 
 };

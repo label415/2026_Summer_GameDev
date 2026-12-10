@@ -1,4 +1,5 @@
-﻿#include "../../../Utility/AsoUtility.h"
+﻿#include "pch.h"
+#include "../../../Utility/AsoUtility.h"
 #include "ColliderBox2D.h"
 
 ColliderBox2D::ColliderBox2D(TAG tag, const Vector2F& pos, const Vector2F& size)

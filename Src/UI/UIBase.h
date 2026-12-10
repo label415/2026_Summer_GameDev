@@ -1,5 +1,4 @@
 ﻿#pragma once
-#include <memory>
 #include "../Template/Vector2Template.h"
 #include "../Object/Common/Collider2D/ColliderBase2D.h"
 

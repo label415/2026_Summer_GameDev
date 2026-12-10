@@ -1,7 +1,4 @@
 ﻿#pragma once
-#include <vector>
-#include <map>
-#include <Dxlib.h>
 #include "../../Template/Singleton.h"
 #include "../../Template/Vector2Template.h"
 

@@ -1,4 +1,5 @@
-﻿#include "../../../Manager/Common/ResourceManager.h"
+﻿#include "pch.h"
+#include "../../../Manager/Common/ResourceManager.h"
 #include "../../../Manager/Common/SceneManager.h"
 #include "../../Common/Collider/ColliderModel.h"
 #include "../../Common/Collider/ColliderSphere.h"
@@ -13,14 +14,14 @@ void Stage::Update(void)
 void Stage::Load(void)
 {
 	// ステージモデルの非同期読み込みを要求
-	resMng_.Load(ResourceManager::SRC::MODEL_MAIN_STAGE);
+	resMng_.Load(L"MODEL_MAIN_STAGE");
 }
 
 void Stage::InitResource(void)
 {
 	// 読み込み済みステージモデルを複製設定
 	transform_.SetModel(resMng_.LoadModelDuplicate(
-		ResourceManager::SRC::MODEL_MAIN_STAGE));
+		L"MODEL_MAIN_STAGE"));
 }
 
 void Stage::InitTransform(void)

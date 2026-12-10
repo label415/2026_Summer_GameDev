@@ -1,0 +1,127 @@
+{
+  "transform": {
+    "pos": {
+      "x": 0.0,
+      "y": 0.0,
+      "z": -1000.0
+    },
+    "angleAxisY": 180.0,
+    "avoidanceAngleAxisY": 100.0
+  },
+  "status": {
+    "maxHp": 100.0,
+    "maxSt": 100.0,
+    "minSt": -15.0,
+    "recoveryStSpeed": 20.0,
+    "consumptionStFastRun": 20.0,
+    "consumptionStEvasion": 40.0,
+    "consumptionStAttack": 23.0,
+    "staminaCoolTime": 2.0,
+    "invincibleTime": 2.0,
+    "healHpAmount": 40.0,
+    "initialRecoveryBottleCount": 6,
+    "consumeRecoveryBottleCount": 1
+  },
+  "movement": {
+    "speedMove": 8.0,
+    "speedDash": 12.0,
+    "speedEvasion": 16.0,
+    "rotTargetSlerpRate": 0.1,
+    "attackStepLerpRate": 0.2
+  },
+  "combat": {
+    "damageEnemyBody": 20.0,
+    "damageEnemyWeapon": 35.0
+  },
+  "animation": {
+    "speedIdle": 30.0,
+    "speedRun": 25.0,
+    "speedFastRun": 30.0,
+    "speedAttack1": 40.0,
+    "speedAttack2": 40.0,
+    "speedAttack3": 40.0,
+    "speedEvasion": 80.0,
+    "speedDown": 50.0,
+    "speedUp": 100.0,
+    "speedRecovery": 40.0,
+    "lockFrameNo": 0,
+    "lockPos1": {
+      "x": 0.0,
+      "y": 78.0,
+      "z": 0.0
+    },
+    "lockPos2": {
+      "x": 0.0,
+      "y": 20.0,
+      "z": 0.0
+    },
+    "lockPos4": {
+      "x": 0.0,
+      "y": 30.0,
+      "z": 0.0
+    },
+    "upLockPosYAdd": 0.7
+  },
+  "combo": {
+    "combo1": {
+      "stepInputStart": 20.0,
+      "stepInputEnd": 50.0,
+      "stepColStart": 15.0,
+      "stepColEnd": 38.0,
+      "stepInterrupt": 55.0,
+      "moveSpeed": 8.0
+    },
+    "combo2": {
+      "stepInputStart": 15.0,
+      "stepInputEnd": 40.0,
+      "stepColStart": 18.0,
+      "stepColEnd": 32.0,
+      "stepInterrupt": 50.0,
+      "moveSpeed": 5.0
+    },
+    "combo3": {
+      "stepInputStart": 0.0,
+      "stepInputEnd": 0.0,
+      "stepColStart": 26.0,
+      "stepColEnd": 34.0,
+      "stepInterrupt": 95.0,
+      "moveSpeed": 12.0
+    }
+  },
+  "collider": {
+    "lineStartLocalPos": {
+      "x": 0.0,
+      "y": 80.0,
+      "z": 0.0
+    },
+    "lineEndLocalPos": {
+      "x": 0.0,
+      "y": -10.0,
+      "z": 0.0
+    },
+    "capsuleTopLocalPos": {
+      "x": 0.0,
+      "y": 110.0,
+      "z": 0.0
+    },
+    "capsuleDownLocalPos": {
+      "x": 0.0,
+      "y": 30.0,
+      "z": 0.0
+    },
+    "capsuleRadius": 20.0
+  },
+  "effectAndSound": {
+    "attackSeTriggerStep": 10.0,
+    "recoveryTriggerStep": 10.0,
+    "hitEffectFrameNo": 2,
+    "effectBloodScale": {
+      "x": 5.0,
+      "y": 5.0,
+      "z": 5.0
+    },
+    "effectRecoveryScale": 10.0,
+    "effectRecoveryOffsetY": 100.0
+  },
+  "WeaponFrameNo": 48
+}

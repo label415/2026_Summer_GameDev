@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "../Manager/Common/InputManager.h"
 #include "ImGui/backends/imgui_impl_dx11.h"
 #include "ImGui/backends/imgui_impl_win32.h"
@@ -12,11 +12,12 @@ void ImGuiWrapper::Init(void)
 	// ウインドウへのメッセージ(イベント)を
 	// フックするウインドウプロージャを登録する
 	DxLib::SetHookWinProc(WndProc);
-
+	
 	// ImGuiの初期化
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
-
+	ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+	
 	// Win32 および Direct3D11 バックエンドを初期化
 	ImGui_ImplWin32_Init(DxLib::GetMainWindowHandle());
 	ImGui_ImplDX11_Init(
@@ -97,3 +98,4 @@ void ImGuiWrapper::UpdateNewFrame(void)
 	ImGui_ImplWin32_NewFrame();
 	ImGui::NewFrame();
 }
+

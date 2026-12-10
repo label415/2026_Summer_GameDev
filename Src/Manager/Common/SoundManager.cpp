@@ -1,4 +1,4 @@
-﻿#include <DxLib.h>
+﻿#include "pch.h"
 #include "ResourceManager.h"
 #include "SoundManager.h"
 
@@ -19,28 +19,28 @@ void SoundManager::Init(void)
 	auto& res = ResourceManager::GetInstance();
 
 	// BGM
-	Add(SOUND_ID::BGM_TITLE, res.Load(ResourceManager::SRC::BGM_TITLE).handleId_, BGM_VOLUME, true);
-	Add(SOUND_ID::BGM_GAME, res.Load(ResourceManager::SRC::BGM_GAME).handleId_, BGM_VOLUME, true);
+	Add(SOUND_ID::BGM_TITLE, res.Load(L"BGM_TITLE").handleId_, BGM_VOLUME, true);
+	Add(SOUND_ID::BGM_GAME, res.Load(L"BGM_GAME").handleId_, BGM_VOLUME, true);
 
 	// プレイヤーSE
-	Add(SOUND_ID::PLAYER_WEAPON_SE1, res.Load(ResourceManager::SRC::SE_PLAYER_WEAPON_1).handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_WEAPON_SE2, res.Load(ResourceManager::SRC::SE_ENEMY_HIT_DAMAGE).handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_WALK, res.Load(ResourceManager::SRC::SE_PLAYER_WALK).handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_RUN, res.Load(ResourceManager::SRC::SE_PLAYER_RUN).handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_HEAL, res.Load(ResourceManager::SRC::SE_PLAYER_RECOVERY).handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_EVASION, res.Load(ResourceManager::SRC::SE_PLAYER_EVASION).handleId_, SE_VOLUME);
-	Add(SOUND_ID::PLAYER_DAMAGE, res.Load(ResourceManager::SRC::SE_PLAYER_DAMAGE).handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_WEAPON_SE1, res.Load(L"SE_PLAYER_WEAPON_1").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_WEAPON_SE2, res.Load(L"SE_ENEMY_HIT_DAMAGE").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_WALK, res.Load(L"SE_PLAYER_WALK").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_RUN, res.Load(L"SE_PLAYER_RUN").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_HEAL, res.Load(L"SE_PLAYER_RECOVERY").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_EVASION, res.Load(L"SE_PLAYER_EVASION").handleId_, SE_VOLUME);
+	Add(SOUND_ID::PLAYER_DAMAGE, res.Load(L"SE_PLAYER_DAMAGE").handleId_, SE_VOLUME);
 
 	// エネミーSE
-	Add(SOUND_ID::ENEMY_ROAR, res.Load(ResourceManager::SRC::SE_ENEMY_ROAR).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_WALK, res.Load(ResourceManager::SRC::SE_ENEMY_WALK).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_BREATH1, res.Load(ResourceManager::SRC::SE_ENEMY_BREATH_1).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_BREATH2, res.Load(ResourceManager::SRC::SE_ENEMY_BREATH_2).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_ATTACK, res.Load(ResourceManager::SRC::SE_ENEMY_ATTACK).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_AIR, res.Load(ResourceManager::SRC::SE_ENEMY_FLAP).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_AIR_BREATH1, res.Load(ResourceManager::SRC::SE_ENEMY_AIR_BREATH_1).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_AIR_BREATH2, res.Load(ResourceManager::SRC::SE_ENEMY_AIR_BREATH_2).handleId_, SE_VOLUME);
-	Add(SOUND_ID::ENEMY_FALL, res.Load(ResourceManager::SRC::SE_ENEMY_FALL).handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_ROAR, res.Load(L"SE_ENEMY_ROAR").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_WALK, res.Load(L"SE_ENEMY_WALK").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_BREATH1, res.Load(L"SE_ENEMY_BREATH_1").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_BREATH2, res.Load(L"SE_ENEMY_BREATH_2").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_ATTACK, res.Load(L"SE_ENEMY_ATTACK").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_AIR, res.Load(L"SE_ENEMY_FLAP").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_AIR_BREATH1, res.Load(L"SE_ENEMY_AIR_BREATH_1").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_AIR_BREATH2, res.Load(L"SE_ENEMY_AIR_BREATH_2").handleId_, SE_VOLUME);
+	Add(SOUND_ID::ENEMY_FALL, res.Load(L"SE_ENEMY_FALL").handleId_, SE_VOLUME);
 }
 
 void SoundManager::Release(void)

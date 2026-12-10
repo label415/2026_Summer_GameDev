@@ -1,6 +1,4 @@
 ﻿#pragma once
-#include <map>
-#include <DxLib.h>
 #include "../../Template/Singleton.h"
 
 class EffectManager : public Singleton<EffectManager>

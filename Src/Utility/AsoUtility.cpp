@@ -1,9 +1,4 @@
-﻿#include <string>
-#include <fstream>
-#include <sstream>
-#include <vector>
-#include <math.h>
-#include <DxLib.h>
+﻿#include "pch.h"
 #include "AsoUtility.h"
 
 float AsoUtility::Clamp(float v, float min, float max)

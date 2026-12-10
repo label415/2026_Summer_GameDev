@@ -1,4 +1,5 @@
-﻿#include "../../UI/UIBase.h"
+﻿#include "pch.h"
+#include "../../UI/UIBase.h"
 #include "UIManager.h"
 
 void UIManager::Add(std::unique_ptr<UIBase> ui)
