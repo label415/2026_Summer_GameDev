@@ -12,51 +12,6 @@
     },
     {
       "type": 3,
-      "key": "ANIM_PLAYER_IDLE",
-      "path": "Player/Player_Idle.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_RUN",
-      "path": "Player/Player_Run.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_ATTACK_1",
-      "path": "Player/Player_Attack_1.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_ATTACK_2",
-      "path": "Player/Player_Attack_2.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_ATTACK_3",
-      "path": "Player/Player_Attack_3.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_EVASION",
-      "path": "Player/Player_Running.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_DOWN",
-      "path": "Player/Player_Down.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_UP",
-      "path": "Player/Player_Up.mv1"
-    },
-    {
-      "type": 3,
-      "key": "ANIM_PLAYER_RECOVERY",
-      "path": "Player/Player_Drinking.mv1"
-    },
-    {
-      "type": 3,
       "key": "MODEL_MAIN_STAGE",
       "path": "Stage/Stage.mv1"
     },

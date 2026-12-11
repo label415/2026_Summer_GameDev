@@ -1,93 +1,128 @@
 {
+  // Tranform
   "transform": {
     "pos": {
       "x": 0.0,
       "y": 0.0,
       "z": -1000.0
     },
-    "angleAxisY": 180.0,
-    "avoidanceAngleAxisY": 100.0
+    "scale": 1.0,
+    "angleAxisY": 180.0
   },
-  "status": {
-    "maxHp": 100.0,
-    "maxSt": 100.0,
-    "minSt": -15.0,
-    "recoveryStSpeed": 20.0,
-    "consumptionStFastRun": 20.0,
-    "consumptionStEvasion": 40.0,
-    "consumptionStAttack": 23.0,
-    "staminaCoolTime": 2.0,
-    "invincibleTime": 2.0,
-    "healHpAmount": 40.0,
-    "initialRecoveryBottleCount": 6,
-    "consumeRecoveryBottleCount": 1
-  },
-  "movement": {
-    "speedMove": 8.0,
-    "speedDash": 12.0,
-    "speedEvasion": 16.0,
-    "rotTargetSlerpRate": 0.1,
-    "attackStepLerpRate": 0.2
-  },
-  "combat": {
-    "damageEnemyBody": 20.0,
-    "damageEnemyWeapon": 35.0
-  },
-  "animation": {
-    "speedIdle": 30.0,
-    "speedRun": 25.0,
-    "speedFastRun": 30.0,
-    "speedAttack1": 40.0,
-    "speedAttack2": 40.0,
-    "speedAttack3": 40.0,
-    "speedEvasion": 80.0,
-    "speedDown": 50.0,
-    "speedUp": 100.0,
-    "speedRecovery": 40.0,
-    "lockFrameNo": 0,
-    "lockPos1": {
-      "x": 0.0,
-      "y": 78.0,
-      "z": 0.0
+
+  // 移動速度
+  "moveSpeed": [
+    {
+      "key": "walk",
+      "speed": 8.0
     },
-    "lockPos2": {
-      "x": 0.0,
-      "y": 20.0,
-      "z": 0.0
+    {
+      "key": "run",
+      "speed": 12.0
     },
-    "lockPos4": {
-      "x": 0.0,
-      "y": 30.0,
-      "z": 0.0
+    {
+      "key": "evasion",
+      "speed": 16.0
     },
-    "upLockPosYAdd": 0.7
-  },
-  "combo": {
-    "combo1": {
+    {
+      "key": "combo_1",
+      "speed": 8.0
+    },
+    {
+      "key": "combo_2",
+      "speed": 5.0
+    },
+    {
+      "key": "combo_3",
+      "speed": 12.0
+    }
+  ],
+
+  // アニメーション
+  "animation": [
+    {
+      "key": 0,
+      "speed": 40.0,
+      "id": 0
+    },
+    {
+      "key": 1,
+      "speed": 40.0,
+      "id": 1
+    },
+    {
+      "key": 2,
+      "speed": 40.0,
+      "id": 2
+    },
+    {
+      "key": 3,
+      "speed": 50.0,
+      "id": 3
+    },
+    {
+      "key": 4,
+      "speed": 40.0,
+      "id": 4
+    },
+    {
+      "key": 5,
+      "speed": 30.0,
+      "id": 5
+    },
+    {
+      "key": 6,
+      "speed": 25.0,
+      "id": 6
+    },
+    {
+      "key": 7,
+      "speed": 30.0,
+      "id": 6
+    },
+    {
+      "key": 8,
+      "speed": 80.0,
+      "id": 7
+    },
+    {
+      "key": 9,
+      "speed": 100.0,
+      "id": 8
+    }
+  ],
+
+  // 攻撃コンボ
+  "combo": [
+    {
+      "key": 0,
       "stepInputStart": 20.0,
       "stepInputEnd": 50.0,
       "stepColStart": 15.0,
       "stepColEnd": 38.0,
       "stepInterrupt": 55.0,
-      "moveSpeed": 8.0
+      "NextComboKey": 1
     },
-    "combo2": {
+    {
+      "key": 1,
       "stepInputStart": 15.0,
       "stepInputEnd": 40.0,
       "stepColStart": 18.0,
       "stepColEnd": 32.0,
       "stepInterrupt": 50.0,
-      "moveSpeed": 5.0
+      "NextComboKey": 2
     },
-    "combo3": {
+    {
+      "key": 2,
       "stepInputStart": 0.0,
       "stepInputEnd": 0.0,
       "stepColStart": 26.0,
       "stepColEnd": 34.0,
       "stepInterrupt": 95.0,
-      "moveSpeed": 12.0
+      "NextComboKey": 3
     }
-  },
+  ],
+
   "collider": {
     "lineStartLocalPos": {
       "x": 0.0,
@@ -111,17 +146,70 @@
     },
     "capsuleRadius": 20.0
   },
-  "effectAndSound": {
-    "attackSeTriggerStep": 10.0,
-    "recoveryTriggerStep": 10.0,
-    "hitEffectFrameNo": 2,
-    "effectBloodScale": {
-      "x": 5.0,
-      "y": 5.0,
-      "z": 5.0
-    },
-    "effectRecoveryScale": 10.0,
-    "effectRecoveryOffsetY": 100.0
+
+  // エフェクトトリガータイミング
+  "triggerStep": 10.0,
+  // エフェクトのフレーム番号
+  "hitEffectFrameNo": 2,
+  // 出血エフェクトのスケール
+  "effectBloodScale": {
+    "x": 5.0,
+    "y": 5.0,
+    "z": 5.0
   },
-  "WeaponFrameNo": 48
+  // 回復エフェクトの大きさ
+  "effectRecoveryScale": 10.0,
+  // 回復エフェクトのY座標オフセット
+  "effectRecoveryOffsetY": 100.0,
+
+  // 武器のフレーム番号
+  "WeaponFrameNo": 48,
+
+  // 回避時の角度
+  "avoidanceAngleAxisY": 100.0,
+
+  // 最大体力値
+  "maxHp": 100.0,
+
+  // 最大スタミナ値
+  "maxSt": 100.0,
+  // 最小スタミナ値
+  "minSt": -15.0,
+  // スタミナ回復速度
+  "recoveryStSpeed": 20.0,
+  // スタミナ回復までのクールタイム
+  "staminaCoolTime": 2.0,
+
+  // ダッシュ時のスタミナ消費量
+  "consumptionStFastRun": 20.0,
+  // 回避時のスタミナ消費量
+  "consumptionStEvasion": 40.0,
+  // 攻撃時のスタミナ消費量
+  "consumptionStAttack": 23.0,
+
+  // 無敵時間
+  "invincibleTime": 2.0,
+
+  // 回復薬の個数
+  "initialRecoveryBottleCount": 6,
+  // 回復量
+  "healHpAmount": 40.0,
+
+  // ダメージ量
+  "damageBody": 20.0,
+  "damageWeapon": 35.0,
+
+  // 移動補間率
+  "LerpRate": 0.1,
+
+  // 固定するフレーム番号
+  "lockFrameNo": 0,
+
+  // 固定するY座標
+  "lockPosY": {
+    "x": 0.0,
+    "y": 78.0,
+    "z": 0.0
+  }
+
 }

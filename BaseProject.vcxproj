@@ -71,6 +71,7 @@
       <ForcedIncludeFiles />
     </ClCompile>
     <ClCompile Include="Src\Object\Actor\Character\EnemyDragon.cpp" />
+    <ClCompile Include="Src\Object\Actor\Character\EnemyDragonData.cpp" />
     <ClCompile Include="Src\Scene\Loading\Loading.cpp" />
     <ClCompile Include="Src\Utility\ModelFrameUtility.cpp" />
     <ClCompile Include="Src\Object\Common\Collider\ColliderSphere.cpp" />
@@ -79,6 +80,7 @@
     <ClCompile Include="Src\Object\Common\Collider\ColliderLine.cpp" />
     <ClCompile Include="Src\Object\Common\Collider\ColliderBase.cpp" />
     <ClCompile Include="Src\Object\Actor\Character\Player.cpp" />
+    <ClCompile Include="Src\Object\Actor\Character\PlayerData.cpp" />
     <ClCompile Include="Src\Object\Actor\Character\CharacterBase.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\SkyDome.cpp" />
     <ClCompile Include="Src\Common\FpsController.cpp" />
@@ -220,6 +222,7 @@
     <ClInclude Include="Src\Libs\ImGui\imstb_textedit.h" />
     <ClInclude Include="Src\Libs\ImGui\imstb_truetype.h" />
     <ClInclude Include="Src\Object\Actor\Character\EnemyDragon.h" />
+    <ClInclude Include="Src\Object\Actor\Character\EnemyDragonData.h" />
     <ClInclude Include="Src\Scene\Loading\Loading.h" />
     <ClInclude Include="Src\Template\Singleton.h" />
     <ClInclude Include="Src\Utility\ModelFrameUtility.h" />
@@ -229,6 +232,7 @@
     <ClInclude Include="Src\Object\Common\Collider\ColliderLine.h" />
     <ClInclude Include="Src\Object\Common\Collider\ColliderBase.h" />
     <ClInclude Include="Src\Object\Actor\Character\Player.h" />
+    <ClInclude Include="Src\Object\Actor\Character\PlayerData.h" />
     <ClInclude Include="Src\Object\Actor\Character\CharacterBase.h" />
     <ClInclude Include="Src\Object\Actor\Stage\SkyDome.h" />
     <ClInclude Include="Src\Common\FpsController.h" />

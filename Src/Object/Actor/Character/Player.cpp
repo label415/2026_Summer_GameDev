@@ -22,8 +22,8 @@ Player::Player(void)
 	: CharacterBase()
 	, animLockPos_(AsoUtility::VECTOR_ZERO)
 	, stRecoverTime_(0.0f)
-	, st_(maxSt_)
-	, recoveryBottleCount_(initialRecoveryBottleCount_)
+	, st_(data_.GetParamData().maxSt)
+	, recoveryBottleCount_(data_.GetParamData().initialRecoveryBottleCount)
 	, isComboNext_(false)
 	, stateAtkCombo_(STATE_ATTACK_COMBO::COMBO_1)
 {
@@ -31,23 +31,41 @@ Player::Player(void)
 
 void Player::Load(void)
 {
-	// JSONパラメータ読み込み
-	LoadParam();
+	// パラメータデータ読み込み・登録
+	data_.Load();
 
-	// プレイヤーモデルおよび各アニメーションモデルの非同期読み込みを要求
-	resMng_.Load(L"MODEL_PLAYER");
-	resMng_.Load(L"ANIM_PLAYER_IDLE");
-	resMng_.Load(L"ANIM_PLAYER_RUN");
-	resMng_.Load(L"ANIM_PLAYER_ATTACK_1");
-	resMng_.Load(L"ANIM_PLAYER_ATTACK_2");
-	resMng_.Load(L"ANIM_PLAYER_ATTACK_3");
-	resMng_.Load(L"ANIM_PLAYER_EVASION");
-	resMng_.Load(L"ANIM_PLAYER_DOWN");
-	resMng_.Load(L"ANIM_PLAYER_UP");
-	resMng_.Load(L"ANIM_PLAYER_RECOVERY");
+	const auto& param = data_.GetParamData();
+	maxHp_ = param.maxHp;
+	hp_ = maxHp_;
+	st_ = param.maxSt;
+	recoveryBottleCount_ = param.initialRecoveryBottleCount;
+
+	// 攻撃コンボデータを登録結果から構築
+	atkComboData_.clear();
+	for (const auto& [stateKey, comboParam] : data_.GetAtkComboData())
+	{
+		AttackCombo combo = {
+			static_cast<ANIM_TYPE>(static_cast<int>(ANIM_TYPE::ATTACK_1) + stateKey),
+			comboParam.stepInputStart,
+			comboParam.stepInputEnd,
+			comboParam.stepCollisionStart,
+			comboParam.stepCollisionEnd,
+			comboParam.stepInterrupt,
+			data_.GetComboMoveSpeed(stateKey),
+			static_cast<STATE_ATTACK_COMBO>(comboParam.nextCombo),
+			[this](void) { return false; },
+			false,
+			comboParam.nextCombo == static_cast<int>(STATE_ATTACK_COMBO::MAX),
+			nullptr, nullptr, nullptr, nullptr,
+		};
+		atkComboData_[static_cast<STATE_ATTACK_COMBO>(stateKey)] = combo;
+	}
+
+	// プレイヤーモデルの非同期読み込みを要求
+	resMng_.Load(data_.GetModelKey());
 
 	// 武器
-	auto weaponBlade = std::make_unique<WeaponBlade>(transform_, weaponAttachFrameNo_);
+	auto weaponBlade = std::make_unique<WeaponBlade>(transform_, data_.GetWeaponAttachFrameNo());
 	weapons_.push_back(std::move(weaponBlade));
 	LoadWeapons();
 }
@@ -55,39 +73,41 @@ void Player::Load(void)
 void Player::InitResource(void)
 {
 	// 読み込み済みプレイヤーモデルを複製設定し、アニメーターを生成
-	transform_.SetModel(resMng_.LoadModelDuplicate(
-		L"MODEL_PLAYER"));
+	transform_.SetModel(resMng_.LoadModelDuplicate(data_.GetModelKey()));
 
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
 }
 
 void Player::InitTransform(void)
 {
+	const auto& trans = data_.GetTransformData();
 	// トランスフォームの初期化
-	transform_.scl = AsoUtility::VECTOR_ONE;
+	transform_.scl = VScale(AsoUtility::VECTOR_ONE, trans.scale);
 	transform_.quaRot = Quaternion::Identity();
 	transform_.quaRotLocal = Quaternion::Identity();
 	transform_.quaRotLocal =
 		Quaternion::Mult(transform_.quaRotLocal,
-			Quaternion::AngleAxis(AsoUtility::Deg2RadF(angleAxisY_), AsoUtility::AXIS_Y));
-	transform_.pos = initialPos_;
+			Quaternion::AngleAxis(AsoUtility::Deg2RadF(trans.angleAxisY), AsoUtility::AXIS_Y));
+	transform_.pos = trans.pos;
 	transform_.Update();
 }
 
 void Player::InitCollider(void)
 {
+	const auto& lineParam = data_.GetLineParam();
 	// 線分コライダ
 	std::vector<ColliderBase::TAG> lineTags = { ColliderBase::TAG::STAGE };
 	auto colLine = std::make_shared<ColliderLine>(
 		ColliderBase::TAG::GROUND,
 		lineTags,
 		&transform_,
-		colLineStartLocalPos_,
-		colLineEndLocalPos_);
+		lineParam.localPosStart,
+		lineParam.localPosEnd);
 
 	// 所有コライダーへ登録
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::LINE)].push_back(colLine);
 
+	const auto& capsuleParam = data_.GetCapsuleParam();
 	// カプセルコライダ
 	std::vector<ColliderBase::TAG> capsuleTags = {
 		ColliderBase::TAG::ENEMY,
@@ -99,9 +119,9 @@ void Player::InitCollider(void)
 		ColliderBase::TAG::PLAYER,
 		capsuleTags,
 		&transform_,
-		colCapsuleTopLocalPos_,
-		colCapsuleDownLocalPos_,
-		colCapsuleRadius_);
+		capsuleParam.localPosTop,
+		capsuleParam.localPosDown,
+		capsuleParam.radius);
 
 	// 所有コライダーへ登録
 	ownColliders_[static_cast<int>(ColliderBase::SHAPE::CAPSULE)].push_back(capsuleCollider_);
@@ -109,33 +129,13 @@ void Player::InitCollider(void)
 
 void Player::InitAnimation(void)
 {
-	struct AnimDef
+	// モデル内のアニメーションを登録し、待機を再生
+	for (const auto& def : data_.GetAnimData())
 	{
-		ANIM_TYPE type;
-		float speed;
-		std::wstring src;
-	};
-	const AnimDef animDefs[] = {
-		{ ANIM_TYPE::IDLE,     animSpeedIdle_,     L"ANIM_PLAYER_IDLE" },
-		{ ANIM_TYPE::RUN,      animSpeedRun_,      L"ANIM_PLAYER_RUN" },
-		{ ANIM_TYPE::FAST_RUN, animSpeedFastRun_, L"ANIM_PLAYER_RUN" },
-		{ ANIM_TYPE::ATTACK_1, animSpeedAttack1_, L"ANIM_PLAYER_ATTACK_1" },
-		{ ANIM_TYPE::ATTACK_2, animSpeedAttack2_, L"ANIM_PLAYER_ATTACK_2" },
-		{ ANIM_TYPE::ATTACK_3, animSpeedAttack3_, L"ANIM_PLAYER_ATTACK_3" },
-		{ ANIM_TYPE::EVASION,  animSpeedEvasion_,  L"ANIM_PLAYER_EVASION" },
-		{ ANIM_TYPE::DOWN,     animSpeedDown_,     L"ANIM_PLAYER_DOWN" },
-		{ ANIM_TYPE::UP,       animSpeedUp_,       L"ANIM_PLAYER_UP" },
-		{ ANIM_TYPE::RECOVERY, animSpeedRecovery_, L"ANIM_PLAYER_RECOVERY" },
-	};
-
-	// 各行動用のアニメーションモデルを複製ロードして登録し、待機を再生
-	for (const auto& def : animDefs)
-	{
-		animationController_->Add(
-			static_cast<int>(def.type),
-			def.speed,
-			resMng_.LoadModelDuplicate(def.src));
+		animationController_->AddInFbx(def.type, def.speed, def.animIndex);
 	}
+
+	// 待機アニメーションを再生
 	animationController_->Play(static_cast<int>(ANIM_TYPE::IDLE));
 }
 
@@ -320,7 +320,7 @@ void Player::ChangeStateIdle(void)
 	stateUpdate_ = std::bind(&Player::UpdateIdle, this);
 	moveSpeed_ = 0.0f;
 	movePow_ = AsoUtility::VECTOR_ZERO;
-	animLockPos_ = lockPos1_;
+	animLockPos_ = data_.GetLockData(1).lockPos;
 	ClearWeaponColliders();
 	StopMoveSounds();
 	animationController_->Play(static_cast<int>(ANIM_TYPE::IDLE));
@@ -329,8 +329,8 @@ void Player::ChangeStateIdle(void)
 void Player::ChangeStateRun(void)
 {
 	stateUpdate_ = std::bind(&Player::UpdateRun, this);
-	animLockPos_ = lockPos1_;
-	moveSpeed_ = speedMove_;
+	animLockPos_ = data_.GetLockData(1).lockPos;
+	moveSpeed_ = data_.GetMoveSpeed(static_cast<int>(STATE::RUN));
 	movePow_ = VScale(moveDir_, moveSpeed_);
 	SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_RUN);
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_WALK, true);
@@ -340,9 +340,9 @@ void Player::ChangeStateRun(void)
 void Player::ChangeStateFastRun(void)
 {
 	stateUpdate_ = std::bind(&Player::UpdateFastRun, this);
-	animLockPos_ = lockPos1_;
-	moveSpeed_ = speedDash_;
-	ConsumeSt(consumptionStFastRun_ * SceneManager::GetInstance().GetDeltaTime());
+	animLockPos_ = data_.GetLockData(1).lockPos;
+	moveSpeed_ = data_.GetMoveSpeed(static_cast<int>(STATE::FAST_RUN));
+	ConsumeSt(data_.GetConsumptionSt(static_cast<int>(STATE::FAST_RUN)) * SceneManager::GetInstance().GetDeltaTime());
 	movePow_ = VScale(moveDir_, moveSpeed_);
 	SoundManager::GetInstance().StopSound(SoundManager::SOUND_ID::PLAYER_WALK);
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_RUN, true);
@@ -355,13 +355,13 @@ void Player::ChangeStateAttack(void)
 	StopMoveSounds();
 	moveSpeed_ = 0.0f;
 	movePow_ = AsoUtility::VECTOR_ZERO;
-	animLockPos_ = lockPos1_;
+	animLockPos_ = data_.GetLockData(1).lockPos;
 
 	stateAtkCombo_ = STATE_ATTACK_COMBO::COMBO_1;
 	auto& comboData = atkComboData_.at(stateAtkCombo_);
 	comboData.isNextCombo = false;
 
-	ConsumeSt(consumptionStAttack_);
+	ConsumeSt(data_.GetConsumptionSt(static_cast<int>(STATE::ATTACK)));
 
 	if (comboData.extraInit)
 	{
@@ -375,19 +375,19 @@ void Player::ChangeStateEvasion(void)
 {
 	stateUpdate_ = std::bind(&Player::UpdateEvasion, this);
 	StopMoveSounds();
-	animLockPos_ = lockPos1_;
+	animLockPos_ = data_.GetLockData(1).lockPos;
 
 	lastQrot_ = transform_.quaRotLocal;
 	transform_.quaRotLocal =
 		Quaternion::Mult(transform_.quaRotLocal,
 			Quaternion::AngleAxis(
-				AsoUtility::Deg2RadF(avoidanceAngleAxisY_), AsoUtility::AXIS_Y));
+				AsoUtility::Deg2RadF(data_.GetTransformData().avoidanceAngleAxisY), AsoUtility::AXIS_Y));
 
-	ConsumeSt(consumptionStEvasion_);
+	ConsumeSt(data_.GetConsumptionSt(static_cast<int>(STATE::EVASION)));
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_EVASION);
 
 	isInvincible_ = true;
-	moveSpeed_ = speedEvasion_;
+	moveSpeed_ = data_.GetMoveSpeed(static_cast<int>(STATE::EVASION));
 	movePow_ = VScale(moveDir_, moveSpeed_);
 	animationController_->Play(static_cast<int>(ANIM_TYPE::EVASION), false);
 }
@@ -399,7 +399,7 @@ void Player::ChangeStateDown(void)
 	ClearWeaponColliders();
 	moveSpeed_ = 0.0f;
 	movePow_ = AsoUtility::VECTOR_ZERO;
-	animLockPos_ = lockPos2_;
+	animLockPos_ = data_.GetLockData(2).lockPos;
 	isInvincible_ = true;
 	animationController_->Play(static_cast<int>(ANIM_TYPE::DOWN), false);
 }
@@ -407,7 +407,7 @@ void Player::ChangeStateDown(void)
 void Player::ChangeStateUp(void)
 {
 	stateUpdate_ = std::bind(&Player::UpdateUp, this);
-	invincibleTimer_ = invincibleTime_;
+	invincibleTimer_ = data_.GetParamData().invincibleTime;
 	isInvincible_ = true;
 	animationController_->Play(static_cast<int>(ANIM_TYPE::UP), false);
 }
@@ -418,14 +418,15 @@ void Player::ChangeStateRecovery(void)
 	StopMoveSounds();
 	moveSpeed_ = 0.0f;
 	movePow_ = AsoUtility::VECTOR_ZERO;
-	animLockPos_ = lockPos1_;
+	animLockPos_ = data_.GetLockData(1).lockPos;
 
+	const auto& eff = data_.GetEffectData(static_cast<int>(EffectManager::EFFECT_ID::HP_ABSOLUTE));
 	EffectManager::GetInstance().PlayEffect(
 		EffectManager::EFFECT_ID::HP_ABSOLUTE,
 		VGet(transform_.pos.x, transform_.pos.y
-			+ effectRecoveryOffsetY_, transform_.pos.z),
+			+ eff.effectPos.y, transform_.pos.z),
 		AsoUtility::VECTOR_ZERO,
-		VScale(AsoUtility::VECTOR_ONE, effectRecoveryScale_));
+		VScale(AsoUtility::VECTOR_ONE, eff.effectScale_));
 
 	animationController_->Play(static_cast<int>(ANIM_TYPE::RECOVERY), false);
 }
@@ -437,7 +438,7 @@ void Player::ChangeStateDie(void)
 	ClearWeaponColliders();
 	moveSpeed_ = 0.0f;
 	movePow_ = AsoUtility::VECTOR_ZERO;
-	animLockPos_ = lockPos4_;
+	animLockPos_ = data_.GetLockData(4).lockPos;
 }
 
 void Player::ChangeStateEnd(void)
@@ -458,7 +459,7 @@ void Player::UpdateRun(void)
 	{
 		return;
 	}
-	moveSpeed_ = speedMove_;
+	moveSpeed_ = data_.GetMoveSpeed(static_cast<int>(STATE::RUN));
 	movePow_ = VScale(moveDir_, moveSpeed_);
 }
 
@@ -468,8 +469,8 @@ void Player::UpdateFastRun(void)
 	{
 		return;
 	}
-	moveSpeed_ = speedDash_;
-	ConsumeSt(consumptionStFastRun_ * SceneManager::GetInstance().GetDeltaTime());
+	moveSpeed_ = data_.GetMoveSpeed(static_cast<int>(STATE::FAST_RUN));
+	ConsumeSt(data_.GetConsumptionSt(static_cast<int>(STATE::FAST_RUN)) * SceneManager::GetInstance().GetDeltaTime());
 	movePow_ = VScale(moveDir_, moveSpeed_);
 }
 
@@ -493,7 +494,7 @@ void Player::UpdateAttackStepMove(const AttackCombo& comboData, float currentSte
 	// 向いた正面方向へ向かって踏み込み移動
 	VECTOR forward = transform_.GetForward();
 	VECTOR targetPos = VAdd(transform_.pos, VScale(forward, comboData.moveSpeed));
-	transform_.pos = AsoUtility::Lerp(transform_.pos, targetPos, attackStepLerpRate_);
+	transform_.pos = AsoUtility::Lerp(transform_.pos, targetPos, data_.GetParamData().attackStepLerpRate);
 }
 
 void Player::TryAdvanceAttackCombo(AttackCombo& comboData, bool isAnimEnd)
@@ -506,7 +507,7 @@ void Player::TryAdvanceAttackCombo(AttackCombo& comboData, bool isAnimEnd)
 		auto& nextData = atkComboData_.at(stateAtkCombo_);
 		nextData.isNextCombo = false;
 
-		ConsumeSt(consumptionStAttack_);
+		ConsumeSt(data_.GetConsumptionSt(static_cast<int>(STATE::ATTACK)));
 
 		if (nextData.extraInit)
 		{
@@ -562,7 +563,7 @@ void Player::UpdateAttack(void)
 	}
 
 	// SE再生処理
-	if (currentStep == attackSeTriggerStep_)
+	if (currentStep == data_.GetAttackSeTriggerStep())
 	{
 		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_WEAPON_SE1);
 	}
@@ -583,7 +584,7 @@ void Player::UpdateAttack(void)
 
 void Player::UpdateEvasion(void)
 {
-	moveSpeed_ = speedEvasion_;
+	moveSpeed_ = data_.GetMoveSpeed(static_cast<int>(STATE::EVASION));
 	movePow_ = VScale(moveDir_, moveSpeed_);
 
 	// アニメーション完了でローカル回転を戻して待機へ復帰
@@ -600,7 +601,7 @@ void Player::UpdateDown(void)
 
 	EffectManager::GetInstance().SetPos(
 		effHandle_,
-		MV1GetFramePosition(transform_.modelId, hitEffectFrameNo_));
+		MV1GetFramePosition(transform_.modelId, data_.GetEffectData(static_cast<int>(EffectManager::EFFECT_ID::BLOOD)).EffectFrameNo_));
 
 	if (animationController_->GetPlayType() == static_cast<int>(ANIM_TYPE::DOWN)
 		&& animationController_->GetIsEnd())
@@ -619,7 +620,7 @@ void Player::UpdateDown(void)
 void Player::UpdateUp(void)
 {
 	isInvincible_ = true;
-	animLockPos_.y += upLockPosYAdd_;
+	animLockPos_.y += data_.GetLockData(1).upLockPosYAdd;
 
 	if (animationController_->GetIsEnd())
 	{
@@ -629,13 +630,14 @@ void Player::UpdateUp(void)
 
 void Player::UpdateRecovery(void)
 {
+	const auto& param = data_.GetParamData();
 	// 回復アニメーションの特定ステップで回復処理を実行
-	if (animationController_->GetPlayAnim().step == recoveryTriggerStep_)
+	if (animationController_->GetPlayAnim().step == data_.GetRecoveryTriggerStep())
 	{
-		HealHp(healHpAmount_);
+		HealHp(param.healHpAmount);
 		if (recoveryBottleCount_ > 0)
 		{
-			recoveryBottleCount_ -= consumeRecoveryBottleCount_;
+			recoveryBottleCount_ -= param.consumeRecoveryBottleCount;
 		}
 		SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_HEAL);
 	}
@@ -661,11 +663,12 @@ void Player::ApplyDamage(float damageAmount)
 {
 	TakeDamage(damageAmount);
 
+	const auto& bloodEff = data_.GetEffectData(static_cast<int>(EffectManager::EFFECT_ID::BLOOD));
 	effHandle_ = EffectManager::GetInstance().PlayEffect(
 		EffectManager::EFFECT_ID::BLOOD,
 		transform_.pos,
 		AsoUtility::VECTOR_ZERO,
-		effectBloodScale_);
+		VScale(AsoUtility::VECTOR_ONE, bloodEff.effectScale_));
 
 	SoundManager::GetInstance().PlaySoundId(SoundManager::SOUND_ID::PLAYER_DAMAGE);
 	ChangeState(STATE::DOWN);
@@ -697,16 +700,18 @@ void Player::UpdateProcess(void)
 	// エフェクトの位置をプレイヤーの位置に設定
 	SyncEffectPos();
 
+	const auto& param = data_.GetParamData();
+
 	// スタミナ回復処理
-	if (st_ <= minSt_)
+	if (st_ <= param.minSt)
 	{
-		stRecoverTime_ = staminaCoolTime_;
+		stRecoverTime_ = param.staminaCoolTime;
 	}
 
 	// スタミナ回復処理
 	if (CanRecoverSt())
 	{
-		RecoverSt(recoveryStSpeed_
+		RecoverSt(param.recoverySt
 			* SceneManager::GetInstance().GetDeltaTime());
 	}
 
@@ -726,7 +731,7 @@ void Player::UpdateProcess(void)
 	UpdateWeapons();
 
 	// アニメーションの移動量を無効
-	SetFrameUserLocalPos(animLockPos_, lockFrameNo_);
+	SetFrameUserLocalPos(animLockPos_, data_.GetLockData(1).lockFrameNo);
 }
 
 void Player::UpdateProcessPost(void)
@@ -743,7 +748,7 @@ void Player::UpdateProcessPost(void)
 	Quaternion targetRot =
 		Quaternion::AngleAxis(targetAngleY, AsoUtility::AXIS_Y);
 	transform_.quaRot =
-		Quaternion::Slerp(transform_.quaRot, targetRot, rotTargetSlerpRate_);
+		Quaternion::Slerp(transform_.quaRot, targetRot, data_.GetParamData().rotTargetSlerpRate);
 }
 
 void Player::UpdateHitCollider(void)
@@ -757,6 +762,7 @@ void Player::UpdateHitCollider(void)
 		return;
 	}
 
+	const auto& param = data_.GetParamData();
 	// 受けるダメージ量を保持する変数
 	float damage = 0.0f;
 
@@ -785,7 +791,7 @@ void Player::UpdateHitCollider(void)
 			// 敵本体が攻撃中の場合はダメージを適用
 			if (targetCol->GetIsAction())
 			{
-				damage = (std::max)(damage, damageEnemyBody_);
+				damage = (std::max)(damage, param.damageEnemyBody);
 			}
 			continue;
 		}
@@ -800,7 +806,7 @@ void Player::UpdateHitCollider(void)
 		if (shape == ColliderBase::SHAPE::CAPSULE
 			|| shape == ColliderBase::SHAPE::SPHERE)
 		{
-			damage = (std::max)(damage, damageEnemyWeapon_);
+			damage = (std::max)(damage, param.damageEnemyWeapon);
 		}
 	}
 
@@ -865,17 +871,19 @@ VECTOR Player::GetInputDirection(void)
 
 float Player::GetStRate(void) const
 {
+	const float maxSt = data_.GetParamData().maxSt;
 	// 現在のスタミナ割合を 0.0f〜1.0f で返す
-	if (maxSt_ <= 0.0f || st_ <= 0.0f) { return 0.0f; }
-	return st_ / maxSt_;
+	if (maxSt <= 0.0f || st_ <= 0.0f) { return 0.0f; }
+	return st_ / maxSt;
 }
 
 void Player::ConsumeSt(float delta)
 {
+	const float minSt = data_.GetParamData().minSt;
 	// スタミナを消費し、下限値でクランプする
-	if (st_ < minSt_)
+	if (st_ < minSt)
 	{
-		st_ = minSt_;
+		st_ = minSt;
 		return;
 	}
 	st_ -= delta;
@@ -883,162 +891,12 @@ void Player::ConsumeSt(float delta)
 
 void Player::RecoverSt(float amount)
 {
+	const float maxSt = data_.GetParamData().maxSt;
 	// スタミナを回復し、上限値でクランプする
-	if (st_ > maxSt_)
+	if (st_ > maxSt)
 	{
-		st_ = maxSt_;
+		st_ = maxSt;
 		return;
 	}
 	st_ += amount;
-}
-
-void Player::LoadParam(void)
-{
-	const Json& root = resMng_.GetJson(L"PLAYER_DATA");
-	if (!root.is_object())
-	{
-		return;
-	}
-
-	if (root.contains("transform"))
-	{
-		const auto& t = root["transform"];
-		initialPos_ = JsonUtility::GetVector(t, "initialPos", initialPos_);
-		angleAxisY_ = JsonUtility::GetFloat(t, "angleAxisY", angleAxisY_);
-		avoidanceAngleAxisY_ = JsonUtility::GetFloat(t, "avoidanceAngleAxisY", avoidanceAngleAxisY_);
-	}
-
-	if (root.contains("status"))
-	{
-		const auto& s = root["status"];
-		maxHp_ = JsonUtility::GetFloat(s, "maxHp", maxHp_);
-		maxSt_ = JsonUtility::GetFloat(s, "maxSt", maxSt_);
-		minSt_ = JsonUtility::GetFloat(s, "minSt", minSt_);
-		recoveryStSpeed_ = JsonUtility::GetFloat(s, "recoveryStSpeed", recoveryStSpeed_);
-		consumptionStFastRun_ = JsonUtility::GetFloat(s, "consumptionStFastRun", consumptionStFastRun_);
-		consumptionStEvasion_ = JsonUtility::GetFloat(s, "consumptionStEvasion", consumptionStEvasion_);
-		consumptionStAttack_ = JsonUtility::GetFloat(s, "consumptionStAttack", consumptionStAttack_);
-		staminaCoolTime_ = JsonUtility::GetFloat(s, "staminaCoolTime", staminaCoolTime_);
-		invincibleTime_ = JsonUtility::GetFloat(s, "invincibleTime", invincibleTime_);
-		healHpAmount_ = JsonUtility::GetFloat(s, "healHpAmount", healHpAmount_);
-		initialRecoveryBottleCount_ = JsonUtility::GetInt(s, "initialRecoveryBottleCount", initialRecoveryBottleCount_);
-		consumeRecoveryBottleCount_ = JsonUtility::GetInt(s, "consumeRecoveryBottleCount", consumeRecoveryBottleCount_);
-	}
-
-	if (root.contains("movement"))
-	{
-		const auto& m = root["movement"];
-		speedMove_ = JsonUtility::GetFloat(m, "speedMove", speedMove_);
-		speedDash_ = JsonUtility::GetFloat(m, "speedDash", speedDash_);
-		speedEvasion_ = JsonUtility::GetFloat(m, "speedEvasion", speedEvasion_);
-		rotTargetSlerpRate_ = JsonUtility::GetFloat(m, "rotTargetSlerpRate", rotTargetSlerpRate_);
-		attackStepLerpRate_ = JsonUtility::GetFloat(m, "attackStepLerpRate", attackStepLerpRate_);
-	}
-
-	if (root.contains("combat"))
-	{
-		const auto& c = root["combat"];
-		damageEnemyBody_ = JsonUtility::GetFloat(c, "damageEnemyBody", damageEnemyBody_);
-		damageEnemyWeapon_ = JsonUtility::GetFloat(c, "damageEnemyWeapon", damageEnemyWeapon_);
-	}
-
-	if (root.contains("animation"))
-	{
-		const auto& a = root["animation"];
-		animSpeedIdle_ = JsonUtility::GetFloat(a, "speedIdle", animSpeedIdle_);
-		animSpeedRun_ = JsonUtility::GetFloat(a, "speedRun", animSpeedRun_);
-		animSpeedFastRun_ = JsonUtility::GetFloat(a, "speedFastRun", animSpeedFastRun_);
-		animSpeedAttack1_ = JsonUtility::GetFloat(a, "speedAttack1", animSpeedAttack1_);
-		animSpeedAttack2_ = JsonUtility::GetFloat(a, "speedAttack2", animSpeedAttack2_);
-		animSpeedAttack3_ = JsonUtility::GetFloat(a, "speedAttack3", animSpeedAttack3_);
-		animSpeedEvasion_ = JsonUtility::GetFloat(a, "speedEvasion", animSpeedEvasion_);
-		animSpeedDown_ = JsonUtility::GetFloat(a, "speedDown", animSpeedDown_);
-		animSpeedUp_ = JsonUtility::GetFloat(a, "speedUp", animSpeedUp_);
-		animSpeedRecovery_ = JsonUtility::GetFloat(a, "speedRecovery", animSpeedRecovery_);
-		lockFrameNo_ = JsonUtility::GetInt(a, "lockFrameNo", lockFrameNo_);
-		lockPos1_ = JsonUtility::GetVector(a, "lockPos1", lockPos1_);
-		lockPos2_ = JsonUtility::GetVector(a, "lockPos2", lockPos2_);
-		lockPos4_ = JsonUtility::GetVector(a, "lockPos4", lockPos4_);
-		upLockPosYAdd_ = JsonUtility::GetFloat(a, "upLockPosYAdd", upLockPosYAdd_);
-	}
-
-	// 攻撃コンボデータの登録・読み込み
-	struct ComboDef
-	{
-		STATE_ATTACK_COMBO state;
-		const char* jsonKey;
-		ANIM_TYPE animType;
-		float stepInputStart;
-		float stepInputEnd;
-		float stepColStart;
-		float stepColEnd;
-		float stepInterrupt;
-		float moveSpeed;
-		STATE_ATTACK_COMBO nextCombo;
-		bool isKnockBack;
-	};
-	static const ComboDef comboDefs[] = {
-		{ STATE_ATTACK_COMBO::COMBO_1, "combo1", ANIM_TYPE::ATTACK_1, 20.0f, 50.0f, 15.0f, 38.0f, 55.0f,  8.0f, STATE_ATTACK_COMBO::COMBO_2, false },
-		{ STATE_ATTACK_COMBO::COMBO_2, "combo2", ANIM_TYPE::ATTACK_2, 15.0f, 40.0f, 18.0f, 32.0f, 50.0f,  5.0f, STATE_ATTACK_COMBO::COMBO_3, false },
-		{ STATE_ATTACK_COMBO::COMBO_3, "combo3", ANIM_TYPE::ATTACK_3,  0.0f,  0.0f, 26.0f, 34.0f, 95.0f, 12.0f, STATE_ATTACK_COMBO::MAX,     true  },
-	};
-
-	const bool hasComboJson = root.contains("combo") && root["combo"].is_object();
-	for (const auto& def : comboDefs)
-	{
-		AttackCombo data = {
-			def.animType,
-			def.stepInputStart,
-			def.stepInputEnd,
-			def.stepColStart,
-			def.stepColEnd,
-			def.stepInterrupt,
-			def.moveSpeed,
-			def.nextCombo,
-			[this](void) { return false; },
-			false,
-			def.isKnockBack,
-			nullptr, nullptr, nullptr, nullptr,
-		};
-
-		if (hasComboJson && root["combo"].contains(def.jsonKey))
-		{
-			const auto& c = root["combo"][def.jsonKey];
-			data.stepInputStart = JsonUtility::GetFloat(c, "stepInputStart", data.stepInputStart);
-			data.stepInputEnd = JsonUtility::GetFloat(c, "stepInputEnd", data.stepInputEnd);
-			data.stepCollisionStart = JsonUtility::GetFloat(c, "stepColStart", data.stepCollisionStart);
-			data.stepCollisionEnd = JsonUtility::GetFloat(c, "stepColEnd", data.stepCollisionEnd);
-			data.stepInterrupt = JsonUtility::GetFloat(c, "stepInterrupt", data.stepInterrupt);
-			data.moveSpeed = JsonUtility::GetFloat(c, "moveSpeed", data.moveSpeed);
-		}
-
-		atkComboData_[def.state] = data;
-	}
-
-	if (root.contains("collider"))
-	{
-		const auto& col = root["collider"];
-		colLineStartLocalPos_ = JsonUtility::GetVector(col, "lineStartLocalPos", colLineStartLocalPos_);
-		colLineEndLocalPos_ = JsonUtility::GetVector(col, "lineEndLocalPos", colLineEndLocalPos_);
-		colCapsuleTopLocalPos_ = JsonUtility::GetVector(col, "capsuleTopLocalPos", colCapsuleTopLocalPos_);
-		colCapsuleDownLocalPos_ = JsonUtility::GetVector(col, "capsuleDownLocalPos", colCapsuleDownLocalPos_);
-		colCapsuleRadius_ = JsonUtility::GetFloat(col, "capsuleRadius", colCapsuleRadius_);
-	}
-
-	if (root.contains("effectAndSound"))
-	{
-		const auto& es = root["effectAndSound"];
-		attackSeTriggerStep_ = JsonUtility::GetFloat(es, "attackSeTriggerStep", attackSeTriggerStep_);
-		recoveryTriggerStep_ = JsonUtility::GetFloat(es, "recoveryTriggerStep", recoveryTriggerStep_);
-		weaponAttachFrameNo_ = JsonUtility::GetInt(es, "weaponAttachFrameNo", weaponAttachFrameNo_);
-		hitEffectFrameNo_ = JsonUtility::GetInt(es, "hitEffectFrameNo", hitEffectFrameNo_);
-		effectBloodScale_ = JsonUtility::GetVector(es, "effectBloodScale", effectBloodScale_);
-		effectRecoveryScale_ = JsonUtility::GetFloat(es, "effectRecoveryScale", effectRecoveryScale_);
-		effectRecoveryOffsetY_ = JsonUtility::GetFloat(es, "effectRecoveryOffsetY", effectRecoveryOffsetY_);
-	}
-
-	// 初期ステータスへ反映
-	hp_ = maxHp_;
-	st_ = maxSt_;
-	recoveryBottleCount_ = initialRecoveryBottleCount_;
 }

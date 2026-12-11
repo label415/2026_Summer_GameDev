@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "CharacterBase.h"
+#include "PlayerData.h"
 
 class Camera;
 class WeaponBase;
@@ -13,17 +14,16 @@ public:
 	// アニメーションタイプ
 	enum class ANIM_TYPE
 	{
-		IDLE,
-		RUN,
-		FAST_RUN,
-		ROLLING,
-		ATTACK_1,
-		ATTACK_2,
-		ATTACK_3,
-		EVASION,
-		DOWN,
-		UP,
-		RECOVERY,
+		ATTACK_1 = 0,
+		ATTACK_2 = 1,
+		ATTACK_3 = 2,
+		DOWN = 3,
+		RECOVERY = 4,
+		IDLE = 5,
+		RUN = 6,
+		FAST_RUN = 7,
+		EVASION = 8,
+		UP = 9,
 	};
 
 	// プレイヤー状態
@@ -45,6 +45,7 @@ public:
 	// 攻撃コンボ状態
 	enum class STATE_ATTACK_COMBO
 	{
+		NONE,
 		COMBO_1,
 		COMBO_2,
 		COMBO_3,
@@ -119,7 +120,7 @@ public:
 	// 状態を取得
 	STATE GetState(void) const { return static_cast<STATE>(state_); }
 
-	// スタミナ割合を取得（0.0f～1.0f）
+	// スタミナ割合を取得
 	float GetStRate(void) const;
 
 	// 回復ボトル所持数を取得
@@ -133,7 +134,7 @@ protected:
 	// 大きさ、回転、座標のトランスフォーム初期化
 	void InitTransform(void)override;
 
-	// コライダー（線分・カプセル）の初期化
+	// コライダーの初期化
 	void InitCollider(void)override;
 
 	// アニメーションコントローラーの構築とアニメーション登録
@@ -153,62 +154,11 @@ protected:
 
 private:
 
-	// パラメータ変数（JSON読み込み）
-	VECTOR initialPos_ = { 0.0f, 0.0f, -1000.0f };
-	float angleAxisY_ = 180.0f;
-	float avoidanceAngleAxisY_ = 100.0f;
-
-	float maxSt_ = 100.0f;
-	float minSt_ = -15.0f;
-	float recoveryStSpeed_ = 20.0f;
-	float consumptionStFastRun_ = 20.0f;
-	float consumptionStEvasion_ = 40.0f;
-	float consumptionStAttack_ = 23.0f;
-	float staminaCoolTime_ = 2.0f;
-	float invincibleTime_ = 2.0f;
-	float healHpAmount_ = 40.0f;
-	int initialRecoveryBottleCount_ = 6;
-	int consumeRecoveryBottleCount_ = 1;
-
-	float speedMove_ = 8.0f;
-	float speedDash_ = 12.0f;
-	float speedEvasion_ = 16.0f;
-
-
-	float rotTargetSlerpRate_ = 0.1f;
-	float attackStepLerpRate_ = 0.2f;
-
-
-
-	float damageEnemyBody_ = 20.0f;
-	float damageEnemyWeapon_ = 35.0f;
-
-
-	// アニメーションスピード
-	std::map<int, float> animSpeed_;
-	int lockFrameNo_ = 0;
-	VECTOR lockPos1_ = { 0.0f, 78.0f, 0.0f };
-	VECTOR lockPos2_ = { 0.0f, 20.0f, 0.0f };
-	VECTOR lockPos4_ = { 0.0f, 30.0f, 0.0f };
-	float upLockPosYAdd_ = 0.7f;
-
-	// コライダーのパラメータ
-	ColliderCapsule::Parame capsuleParam_;
-	ColliderLine::Parame lineParam_;
-
-	float attackSeTriggerStep_ = 10.0f;
-	float recoveryTriggerStep_ = 10.0f;
-	int weaponAttachFrameNo_ = 48;
-	int hitEffectFrameNo_ = 2;
-	VECTOR effectBloodScale_ = { 5.0f, 5.0f, 5.0f };
-	float effectRecoveryScale_ = 10.0f;
-	float effectRecoveryOffsetY_ = 100.0f;
+	// パラメータデータ
+	PlayerData data_;
 
 	// 攻撃コンボデータ
 	std::map<STATE_ATTACK_COMBO, AttackCombo> atkComboData_;
-
-	// JSONからパラメータを読み込む
-	void LoadParam(void);
 
 	// 本体カプセルコライダー
 	std::shared_ptr<ColliderCapsule> capsuleCollider_;
